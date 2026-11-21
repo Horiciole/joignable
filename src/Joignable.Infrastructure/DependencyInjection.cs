@@ -5,6 +5,7 @@ using Joignable.Infrastructure.Messaging;
 using Joignable.Infrastructure.Persistence;
 using Joignable.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -26,6 +27,8 @@ public static class DependencyInjection
             }
 
             o.UseNpgsql(connectionString);
+            // Les configurations d’entités arrivent avec les tables métier (M2 à M4).
+            o.ConfigureWarnings(w => w.Ignore(CoreEventId.NoEntityTypeConfigurationsWarning));
         });
 
         services.AddOptions<CryptoOptions>()

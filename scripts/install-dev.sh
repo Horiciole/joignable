@@ -28,6 +28,28 @@ port_free() {
   ! timeout 1 bash -c "exec 3<>/dev/tcp/127.0.0.1/$1" 2>/dev/null
 }
 
+# dotnet watch et ASP.NET ouvrent plusieurs surveillances de fichiers (inotify) ; la limite
+# Ubuntu par défaut (128 instances) est vite atteinte avec un éditeur ouvert.
+raise_inotify_limits() {
+  info "Limites de surveillance de fichiers (dotnet watch)"
+  local instances watches
+  instances="$(cat /proc/sys/fs/inotify/max_user_instances 2>/dev/null || echo 0)"
+  watches="$(cat /proc/sys/fs/inotify/max_user_watches 2>/dev/null || echo 0)"
+  if [ "$instances" -ge 1024 ] && [ "$watches" -ge 524288 ]; then
+    ok "Déjà suffisantes (${instances} instances, ${watches} surveillances)"
+    return
+  fi
+  [ "$instances" -lt 1024 ] && instances=1024
+  [ "$watches" -lt 524288 ] && watches=524288
+  printf '# Joignable : dotnet watch et les éditeurs surveillent beaucoup de fichiers.\nfs.inotify.max_user_instances = %s\nfs.inotify.max_user_watches = %s\n' \
+    "$instances" "$watches" | as_root tee /etc/sysctl.d/60-joignable-inotify.conf >/dev/null
+  if as_root sysctl -q -p /etc/sysctl.d/60-joignable-inotify.conf 2>/dev/null; then
+    ok "Relevées à ${instances} instances et ${watches} surveillances (/etc/sysctl.d/60-joignable-inotify.conf)"
+  else
+    warn "Réglage écrit mais non appliqué (conteneur ?) ; il prendra effet au prochain démarrage."
+  fi
+}
+
 # Port local de la base de dev, par ordre de préférence :
 #  1. celui du conteneur déjà démarré ; 2. JOIGNABLE_DB_PORT ; 3. celui gardé dans .env.dev ;
 #  4. 5432, ou le premier port libre de 5433 à 5450 (un PostgreSQL local occupe souvent 5432).
@@ -60,6 +82,7 @@ install_base_packages
 install_dotnet
 install_docker
 add_user_to_docker_group
+raise_inotify_limits
 
 info "Outils .NET du dépôt (dotnet-ef…) et dépendances NuGet"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1

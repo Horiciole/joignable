@@ -37,9 +37,10 @@ Le script :
 2. installe les paquets de base (`git`, `curl`, `openssl`…) ;
 3. **installe le SDK .NET 10 (C#) s’il n’est pas déjà là** : depuis le dépôt Ubuntu (24.04), sinon le PPA `dotnet/backports` (22.04), sinon le dépôt de paquets Microsoft ;
 4. installe Docker Engine et le greffon Compose depuis le dépôt officiel de Docker, et ajoute votre compte au groupe `docker` ;
-5. restaure les outils du dépôt (`dotnet-ef`, PowerShell pour Playwright) et les paquets NuGet ;
-6. démarre PostgreSQL (`compose.dev.yaml`) sur le port 5432, ou sur le premier port libre de 5433 à 5450 si 5432 est déjà pris (un PostgreSQL installé sur la machine, par exemple). Le port est gardé dans `.env.dev` et la chaîne de connexion de l’application est réglée en conséquence avec `dotnet user-secrets` (hors du dépôt) ;
-7. compile et lance les tests unitaires.
+5. relève les limites de surveillance de fichiers (inotify) nécessaires à `dotnet watch` (`/etc/sysctl.d/60-joignable-inotify.conf`) ;
+6. restaure les outils du dépôt (`dotnet-ef`, PowerShell pour Playwright) et les paquets NuGet ;
+7. démarre PostgreSQL (`compose.dev.yaml`) sur le port 5432, ou sur le premier port libre de 5433 à 5450 si 5432 est déjà pris (un PostgreSQL installé sur la machine, par exemple). Le port est gardé dans `.env.dev` et la chaîne de connexion de l’application est réglée en conséquence avec `dotnet user-secrets` (hors du dépôt) ;
+8. compile et lance les tests unitaires.
 
 Options :
 
@@ -322,6 +323,8 @@ Les valeurs chiffrées avec `k1` restent lisibles ; les nouvelles utilisent `k2`
 
 | Symptôme | Piste |
 | --- | --- |
+| `dotnet watch` : `The configured user limit (128) on the number of inotify instances has been reached` | relancez `./scripts/install-dev.sh`, qui relève la limite durablement ; ou tout de suite : `sudo sysctl fs.inotify.max_user_instances=1024` |
+| Au premier démarrage, erreur `Failed executing DbCommand … __EFMigrationsHistory` | normal sur une base vide : EF Core cherche la table d’historique avant de la créer ; les migrations s’appliquent ensuite |
 | `Lancez ce script sans sudo` | `install-dev.sh` se lance sous votre compte : `./scripts/install-dev.sh` |
 | `apt-get update signale des erreurs sur des dépôts tiers` | un dépôt sans lien avec Joignable est en erreur ; le script continue. Pour le corriger, voir ci-dessous |
 | `a modifié sa valeur « Label »` (PPA par exemple) | accepter le changement une fois : `sudo apt-get update --allow-releaseinfo-change`, ou supprimer le dépôt devenu inutile dans `/etc/apt/sources.list.d/` |
