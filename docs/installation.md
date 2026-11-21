@@ -29,6 +29,8 @@ cd joignable
 ./scripts/install-dev.sh
 ```
 
+**Sans `sudo`** : le script demande le mot de passe lui-même quand il en a besoin. Lancé avec `sudo`, il refuse de continuer, car les fichiers de compilation et le cache NuGet appartiendraient à root.
+
 Le script :
 
 1. vérifie qu’on est sur Ubuntu ;
@@ -304,6 +306,10 @@ Les valeurs chiffrées avec `k1` restent lisibles ; les nouvelles utilisent `k2`
 
 | Symptôme | Piste |
 | --- | --- |
+| `Lancez ce script sans sudo` | `install-dev.sh` se lance sous votre compte : `./scripts/install-dev.sh` |
+| `apt-get update signale des erreurs sur des dépôts tiers` | un dépôt sans lien avec Joignable est en erreur ; le script continue. Pour le corriger, voir ci-dessous |
+| `a modifié sa valeur « Label »` (PPA par exemple) | accepter le changement une fois : `sudo apt-get update --allow-releaseinfo-change`, ou supprimer le dépôt devenu inutile dans `/etc/apt/sources.list.d/` |
+| `NO_PUBKEY …` sur un dépôt tiers | réimporter la clé de ce dépôt selon sa documentation, ou le désactiver dans `/etc/apt/sources.list.d/` |
 | `permission denied` sur Docker | reconnectez-vous après l’ajout au groupe `docker`, ou utilisez `sudo` |
 | `/sante` répond `Unhealthy` | `docker compose ps db` ; en dev, `docker compose -f compose.dev.yaml up -d --wait` |
 | `Crypto:… n’est pas configurée` au démarrage | secrets absents de `deploy/secrets/` (production) ou `appsettings.Development.json` modifié (dev) |

@@ -24,6 +24,7 @@ for arg in "$@"; do
 done
 
 cd "$ROOT"
+refuse_sudo
 require_ubuntu
 install_base_packages
 install_dotnet

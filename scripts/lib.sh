@@ -4,6 +4,10 @@
 
 DOTNET_CHANNEL="10.0"
 
+# Aucun arrêt silencieux : toute commande en échec affiche où et quoi.
+set -o errtrace
+trap 'printf "\033[1;31m ✗\033[0m Échec à la ligne %s : %s\n" "$LINENO" "$BASH_COMMAND" >&2' ERR
+
 info()  { printf '\033[1;36m==>\033[0m %s\n' "$*"; }
 ok()    { printf '\033[1;32m ✓\033[0m %s\n' "$*"; }
 warn()  { printf '\033[1;33m !\033[0m %s\n' "$*" >&2; }
@@ -12,6 +16,14 @@ fail()  { printf '\033[1;31m ✗\033[0m %s\n' "$*" >&2; exit 1; }
 # Exécute une commande en administrateur (sudo si besoin).
 as_root() {
   if [ "$(id -u)" -eq 0 ]; then "$@"; else sudo "$@"; fi
+}
+
+# Pour un poste de développement : refuser « sudo », qui rendrait bin/, obj/ et ~/.nuget propriété de root.
+# (root sans sudo reste accepté : conteneurs, CI.)
+refuse_sudo() {
+  if [ "$(id -u)" -eq 0 ] && [ -n "${SUDO_USER:-}" ]; then
+    fail "Lancez ce script sans sudo : ./scripts/install-dev.sh (le mot de passe sera demandé quand il faut)."
+  fi
 }
 
 require_ubuntu() {
@@ -27,13 +39,23 @@ require_ubuntu() {
   UBUNTU_CODENAME="${VERSION_CODENAME:-${UBUNTU_CODENAME:-}}"
 }
 
+# Met à jour les index apt sans s’arrêter si un dépôt tiers de la machine est en erreur
+# (clé GPG manquante, dépôt modifié, PPA abandonné…) : ces dépôts ne servent pas à Joignable.
+# Si un paquet nécessaire manque vraiment, l’installation qui suit échouera avec un message clair.
+apt_update() {
+  if ! as_root apt-get update -qq; then
+    warn "« apt-get update » signale des erreurs sur des dépôts tiers (voir ci-dessus)."
+    warn "On continue avec les index disponibles. Pour corriger ces dépôts, voir docs/installation.md §3."
+  fi
+}
+
 apt_install() {
   as_root env DEBIAN_FRONTEND=noninteractive apt-get install -y -qq --no-install-recommends "$@"
 }
 
 install_base_packages() {
   info "Paquets de base"
-  as_root apt-get update -qq
+  apt_update
   apt_install ca-certificates curl gnupg git openssl software-properties-common
   ok "Paquets de base installés"
 }
@@ -54,7 +76,7 @@ install_dotnet() {
   fi
 
   local pkg="dotnet-sdk-${DOTNET_CHANNEL}"
-  as_root apt-get update -qq
+  apt_update
   if ! apt-cache policy "$pkg" 2>/dev/null | grep -q 'Candidate: [0-9]'; then
     if [ "${UBUNTU_VERSION}" = "22.04" ]; then
       info "Ajout du PPA dotnet/backports"
@@ -67,7 +89,7 @@ install_dotnet() {
       as_root dpkg -i "$deb"
       rm -f "$deb"
     fi
-    as_root apt-get update -qq
+    apt_update
   fi
 
   apt_install "$pkg"
@@ -86,7 +108,7 @@ install_docker() {
     as_root chmod a+r /etc/apt/keyrings/docker.gpg
     echo "deb [arch=$(dpkg --print-architecture) signed-by=/etc/apt/keyrings/docker.gpg] https://download.docker.com/linux/ubuntu ${UBUNTU_CODENAME} stable" \
       | as_root tee /etc/apt/sources.list.d/docker.list >/dev/null
-    as_root apt-get update -qq
+    apt_update
     apt_install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
     ok "Docker installé"
   fi
