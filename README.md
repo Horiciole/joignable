@@ -36,6 +36,7 @@ Le détail (installation manuelle, tests, mises à jour, sauvegardes, dépannage
 | [Spécifications techniques du MVP](docs/specifications-techniques.md) | architecture, modèle de données, sécurité, jalons |
 | [Charte graphique et écrans](docs/maquettes/charte-graphique-et-ecrans.html) | couleurs, typographie, composants, maquettes des 9 écrans (ouvrir dans un navigateur) |
 | [Installation](docs/installation.md) | développement et production |
+| [Prise en main](docs/prise-en-main/README.md) | pour découvrir le code : bases de C#, d’ASP.NET Core et d’EF Core, architecture du projet, guide pour ajouter une fonctionnalité |
 
 ## Pile technique
 
@@ -59,7 +60,7 @@ tests/
   Joignable.E2E                     parcours navigateur (Playwright, axe-core)
 deploy/                     Caddyfile, rôles PostgreSQL, page de maintenance, secrets (non versionnés)
 scripts/                    installation dev et prod, sauvegarde
-docs/                       cahier des charges, spécifications, maquettes, installation
+docs/                       cahier des charges, spécifications, maquettes, installation, prise en main
 ```
 
 ## État d’avancement
