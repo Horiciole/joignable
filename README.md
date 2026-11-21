@@ -36,6 +36,7 @@ Le détail (installation manuelle, tests, mises à jour, sauvegardes, dépannage
 | [Spécifications techniques du MVP](docs/specifications-techniques.md) | architecture, modèle de données, sécurité, jalons |
 | [Charte graphique et écrans](docs/maquettes/charte-graphique-et-ecrans.html) | couleurs, typographie, composants, maquettes des 9 écrans (ouvrir dans un navigateur) |
 | [Installation](docs/installation.md) | développement et production |
+| [Tickets](tickets/README.md) | tous les tickets jusqu’au MVP : description, décisions, implémentation, remarques |
 
 ## Pile technique
 
@@ -60,11 +61,12 @@ tests/
 deploy/                     Caddyfile, rôles PostgreSQL, page de maintenance, secrets (non versionnés)
 scripts/                    installation dev et prod, sauvegarde
 docs/                       cahier des charges, spécifications, maquettes, installation
+tickets/                    un dossier par ticket, jusqu’au MVP
 ```
 
 ## État d’avancement
 
-Jalon **M1 — Fondations** des spécifications techniques (§12) :
+Le suivi détaillé est dans [`tickets/`](tickets/README.md). Jalon **M1 — Fondations** des spécifications techniques (§12), tickets JOI-001 et JOI-002 :
 
 - [x] solution en couches, gestion centralisée des paquets, analyseurs bloquants ;
 - [x] intégration continue (compilation, tests, dépendances vulnérables, secrets, images Docker) ;
@@ -76,7 +78,7 @@ Jalon **M1 — Fondations** des spécifications techniques (§12) :
 - [x] journaux JSON sans coordonnées, vérification de santé `/sante` ;
 - [ ] déploiement automatique sur la recette (hébergeur à choisir).
 
-Prochain jalon : **M2 — Vérification des numéros** (webhook WhatsApp, table `Verifications`, inscription et connexion, repli SMS).
+Prochain jalon : **M2 — Vérification des numéros** (tickets JOI-010 à JOI-019), en parallèle du cadrage M0 (JOI-003 à JOI-007).
 
 ## Règles de contribution
 
@@ -84,4 +86,4 @@ Prochain jalon : **M2 — Vérification des numéros** (webhook WhatsApp, table 
 - Jamais de coordonnée (numéro, e-mail) dans un journal, une URL ou une notification.
 - Aucun style ni script en ligne : la CSP les bloque.
 - Les textes de l’interface suivent le ton de la charte : vouvoiement chaleureux, phrases courtes, jamais alarmiste.
-- Une branche par sujet, fusion après une CI verte.
+- Une branche par ticket, fusion après une CI verte ; le dossier du ticket est mis à jour dans le même commit que le code.
