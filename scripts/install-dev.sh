@@ -23,6 +23,36 @@ for arg in "$@"; do
   esac
 done
 
+# Vrai si personne n’écoute sur ce port TCP local (test de connexion, sans dépendre de ss ou netstat).
+port_free() {
+  ! timeout 1 bash -c "exec 3<>/dev/tcp/127.0.0.1/$1" 2>/dev/null
+}
+
+# Port local de la base de dev, par ordre de préférence :
+#  1. celui du conteneur déjà démarré ; 2. JOIGNABLE_DB_PORT ; 3. celui gardé dans .env.dev ;
+#  4. 5432, ou le premier port libre de 5433 à 5450 (un PostgreSQL local occupe souvent 5432).
+choose_db_port() {
+  local port saved
+  port="$( { docker_cmd compose -f compose.dev.yaml port db 5432 | sed -n 's/.*:\([0-9]*\)$/\1/p' | head -1; } 2>/dev/null || true)"
+  if [ -n "$port" ]; then echo "$port"; return; fi
+
+  if [ -n "${JOIGNABLE_DB_PORT:-}" ]; then
+    port_free "$JOIGNABLE_DB_PORT" || fail "Le port ${JOIGNABLE_DB_PORT} (JOIGNABLE_DB_PORT) est déjà utilisé."
+    echo "$JOIGNABLE_DB_PORT"; return
+  fi
+
+  saved="$(sed -n 's/^JOIGNABLE_DB_PORT=//p' .env.dev 2>/dev/null || true)"
+  if [ -n "$saved" ] && port_free "$saved"; then echo "$saved"; return; fi
+
+  for port in 5432 $(seq 5433 5450); do
+    if port_free "$port"; then
+      [ "$port" != 5432 ] && warn "Le port 5432 est déjà pris (PostgreSQL local ?) : la base de dev utilisera ${port}."
+      echo "$port"; return
+    fi
+  done
+  fail "Aucun port libre entre 5432 et 5450 pour la base de développement."
+}
+
 cd "$ROOT"
 refuse_sudo
 require_ubuntu
@@ -53,8 +83,17 @@ fi
 
 if [ "$WITH_DB" -eq 1 ]; then
   info "Base PostgreSQL de développement (compose.dev.yaml)"
-  docker_cmd compose -f compose.dev.yaml up -d --wait
-  ok "PostgreSQL écoute sur 127.0.0.1:5432"
+  DB_PORT="$(choose_db_port)"
+  printf 'JOIGNABLE_DB_PORT=%s\n' "$DB_PORT" > .env.dev
+  docker_cmd compose --env-file .env.dev -f compose.dev.yaml up -d --wait
+  ok "PostgreSQL écoute sur 127.0.0.1:${DB_PORT} (port gardé dans .env.dev)"
+
+  # La chaîne de connexion suit le port choisi, via les secrets utilisateur .NET
+  # (hors du dépôt, lus automatiquement en développement).
+  dotnet user-secrets set "ConnectionStrings:Joignable" \
+    "Host=localhost;Port=${DB_PORT};Database=joignable;Username=joignable_migrator;Password=dev-migrator" \
+    --project src/Joignable.Web >/dev/null
+  ok "Application configurée pour ce port (dotnet user-secrets)"
 fi
 
 info "Compilation et tests unitaires"

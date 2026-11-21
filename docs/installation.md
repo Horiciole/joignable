@@ -7,7 +7,7 @@ Ce guide couvre deux cas : un **poste de développement** et un **serveur de pro
 | Script | `scripts/install-dev.sh` | `scripts/install-prod.sh` |
 | Lancement | utilisateur normal (sudo demandé au besoin) | root (`sudo`) |
 | Application | `dotnet run` / `dotnet watch` sur la machine | conteneur Docker derrière Caddy |
-| Base | PostgreSQL en conteneur, publié sur `127.0.0.1:5432` | PostgreSQL en conteneur, sur un réseau interne sans port publié |
+| Base | PostgreSQL en conteneur, publié sur `127.0.0.1:5432` (ou le premier port libre suivant) | PostgreSQL en conteneur, sur un réseau interne sans port publié |
 | Fichier Compose | `compose.dev.yaml` | `compose.yaml` |
 | Configuration | `appsettings.Development.json` (clés de dev publiques) | `.env` + fichiers de `deploy/secrets/` |
 
@@ -38,7 +38,7 @@ Le script :
 3. **installe le SDK .NET 10 (C#) s’il n’est pas déjà là** : depuis le dépôt Ubuntu (24.04), sinon le PPA `dotnet/backports` (22.04), sinon le dépôt de paquets Microsoft ;
 4. installe Docker Engine et le greffon Compose depuis le dépôt officiel de Docker, et ajoute votre compte au groupe `docker` ;
 5. restaure les outils du dépôt (`dotnet-ef`, PowerShell pour Playwright) et les paquets NuGet ;
-6. démarre PostgreSQL (`compose.dev.yaml`) ;
+6. démarre PostgreSQL (`compose.dev.yaml`) sur le port 5432, ou sur le premier port libre de 5433 à 5450 si 5432 est déjà pris (un PostgreSQL installé sur la machine, par exemple). Le port est gardé dans `.env.dev` et la chaîne de connexion de l’application est réglée en conséquence avec `dotnet user-secrets` (hors du dépôt) ;
 7. compile et lance les tests unitaires.
 
 Options :
@@ -64,6 +64,20 @@ dotnet tool restore
 
 ```bash
 docker compose -f compose.dev.yaml up -d --wait
+```
+
+Si le port 5432 est déjà pris, choisissez-en un autre et indiquez-le à l’application :
+
+```bash
+echo "JOIGNABLE_DB_PORT=5433" > .env.dev
+```
+
+```bash
+docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait
+```
+
+```bash
+dotnet user-secrets set "ConnectionStrings:Joignable" "Host=localhost;Port=5433;Database=joignable;Username=joignable_migrator;Password=dev-migrator" --project src/Joignable.Web
 ```
 
 ### 1.3 Lancer l’application
@@ -122,15 +136,17 @@ dotnet ef migrations add NomDeLaMigration -p src/Joignable.Infrastructure -s src
 
 Les migrations doivent rester rétrocompatibles (ajouter d’abord, retirer plus tard) pour permettre un retour arrière.
 
-Repartir d’une base vide :
+Les commandes Compose de développement passent `--env-file .env.dev`, pour garder le port choisi à l’installation. Repartir d’une base vide :
 
 ```bash
-docker compose -f compose.dev.yaml down -v
+docker compose --env-file .env.dev -f compose.dev.yaml down -v
 ```
 
 ```bash
-docker compose -f compose.dev.yaml up -d --wait
+docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait
 ```
+
+Pour `dotnet ef database update`, exportez le même port : `export JOIGNABLE_DB_PORT=5433` (5432 par défaut).
 
 ### 1.6 Faire tourner la pile de production en local
 
@@ -311,9 +327,9 @@ Les valeurs chiffrées avec `k1` restent lisibles ; les nouvelles utilisent `k2`
 | `a modifié sa valeur « Label »` (PPA par exemple) | accepter le changement une fois : `sudo apt-get update --allow-releaseinfo-change`, ou supprimer le dépôt devenu inutile dans `/etc/apt/sources.list.d/` |
 | `NO_PUBKEY …` sur un dépôt tiers | réimporter la clé de ce dépôt selon sa documentation, ou le désactiver dans `/etc/apt/sources.list.d/` |
 | `permission denied` sur Docker | reconnectez-vous après l’ajout au groupe `docker`, ou utilisez `sudo` |
-| `/sante` répond `Unhealthy` | `docker compose ps db` ; en dev, `docker compose -f compose.dev.yaml up -d --wait` |
+| `/sante` répond `Unhealthy` | `docker compose ps db` ; en dev, `docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait`, et vérifiez que `dotnet user-secrets list --project src/Joignable.Web` indique le même port que `.env.dev` |
 | `Crypto:… n’est pas configurée` au démarrage | secrets absents de `deploy/secrets/` (production) ou `appsettings.Development.json` modifié (dev) |
 | Le service `migrate` échoue | `sudo docker compose logs migrate` ; vérifiez `migrator_connection_string` et le mot de passe de `joignable_migrator` |
 | Caddy n’obtient pas de certificat | DNS du domaine, ports 80 et 443 ouverts, `sudo docker compose logs caddy` |
-| Le port 5432 est déjà pris en dev | arrêtez le PostgreSQL local (`sudo systemctl stop postgresql`) ou changez le port dans `compose.dev.yaml` et dans la chaîne de connexion |
+| `address already in use` sur le port de la base | relancez `./scripts/install-dev.sh` : il choisit un port libre et règle l’application ; ou imposez-en un avec `JOIGNABLE_DB_PORT=5440 ./scripts/install-dev.sh` |
 | `NU1301` pendant `docker compose build` | le serveur n’accède pas à `api.nuget.org` : proxy ou pare-feu sortant |

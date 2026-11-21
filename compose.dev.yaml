@@ -1,5 +1,7 @@
 # Développement : seulement PostgreSQL, publié sur la boucle locale.
 # L’application tourne avec « dotnet run » ou « dotnet watch ». Voir docs/installation.md.
+# Port local : JOIGNABLE_DB_PORT, choisi par install-dev.sh et gardé dans .env.dev
+#   docker compose --env-file .env.dev -f compose.dev.yaml up -d
 name: joignable-dev
 
 services:
@@ -14,7 +16,7 @@ services:
       JOIGNABLE_MIGRATOR_PASSWORD: dev-migrator
       JOIGNABLE_APP_PASSWORD: dev-app
     ports:
-      - "127.0.0.1:5432:5432"
+      - "127.0.0.1:${JOIGNABLE_DB_PORT:-5432}:5432"
     volumes:
       - db-dev-data:/var/lib/postgresql/data
       - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro

@@ -16,6 +16,7 @@ test-results/
 
 # Secrets et données locales : ne jamais versionner
 .env
+.env.dev
 *.env.local
 deploy/secrets/*
 !deploy/secrets/README.md
