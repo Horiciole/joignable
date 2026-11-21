@@ -1,0 +1,16 @@
+@page "/erreur/{code:int?}"
+@model ErrorModel
+@{
+    ViewData["Title"] = Model.Title;
+}
+<section class="stack">
+  <h1>@Model.Title</h1>
+  <p class="lead">@Model.Message</p>
+  <div class="actions">
+    <a class="btn btn--secondary" href="/">Revenir à l’accueil</a>
+  </div>
+  @if (Model.RequestId is not null)
+  {
+    <p class="help">Référence de l’incident : <code>@Model.RequestId</code></p>
+  }
+</section>

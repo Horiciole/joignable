@@ -1,0 +1,14 @@
+{
+  "name": "Joignable",
+  "short_name": "joignable",
+  "description": "Joindre les bons proches, vite.",
+  "lang": "fr",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F7F4EC",
+  "theme_color": "#0E6B66",
+  "icons": [
+    { "src": "/img/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }
+  ]
+}

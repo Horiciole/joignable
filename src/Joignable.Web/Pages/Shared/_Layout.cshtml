@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0E6B66">
+  <title>@(ViewData["Title"] is string t ? $"{t} · joignable" : "joignable")</title>
+  <link rel="preload" href="~/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
+  <link rel="icon" href="~/img/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="~/manifest.webmanifest">
+  <script src="~/js/site.js" asp-append-version="true" defer></script>
+  @await RenderSectionAsync("Head", required: false)
+</head>
+<body>
+  <a class="skip-link" href="#contenu">Aller au contenu</a>
+  <header class="app-header">
+    <a class="brand" href="/" aria-label="joignable, accueil">
+      <partial name="_Logo" model="false" />
+      <span class="brand-name">joignable</span>
+    </a>
+  </header>
+
+  <main id="contenu" class="page">
+    @RenderBody()
+  </main>
+
+  <footer class="app-footer">
+    <p>Joignable n’est pas un service d’urgence officiel et ne remplace ni la police, ni les hôpitaux.</p>
+  </footer>
+  @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Développement : seulement PostgreSQL, publié sur la boucle locale.
+# L’application tourne avec « dotnet run » ou « dotnet watch ». Voir docs/installation.md.
+name: joignable-dev
+
+services:
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: joignable
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: dev-admin
+      # Mots de passe de développement, lus par deploy/postgres/init/01-roles.sh.
+      JOIGNABLE_MIGRATOR_PASSWORD: dev-migrator
+      JOIGNABLE_APP_PASSWORD: dev-app
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - db-dev-data:/var/lib/postgresql/data
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d joignable"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+
+volumes:
+  db-dev-data:

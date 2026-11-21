@@ -1,0 +1,137 @@
+# Production (et recette) : un seul serveur, trois services + une tâche de migration.
+# Seul Caddy publie des ports. Voir docs/installation.md.
+name: joignable
+
+services:
+  caddy:
+    image: caddy:2.10-alpine
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp" # HTTP/3
+    environment:
+      JOIGNABLE_DOMAIN: ${JOIGNABLE_DOMAIN:?définir JOIGNABLE_DOMAIN dans .env}
+      ACME_EMAIL: ${ACME_EMAIL:?définir ACME_EMAIL dans .env (contact Let’s Encrypt)}
+    volumes:
+      - ./deploy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./deploy/maintenance:/srv/maintenance:ro
+      - caddy-data:/data
+      - caddy-config:/config
+    networks:
+      edge:
+        ipv4_address: 172.30.0.10
+    depends_on:
+      - app
+
+  app:
+    image: ${JOIGNABLE_IMAGE:-joignable:local}
+    build:
+      context: .
+      target: app
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ReverseProxy__KnownNetworks__0: 172.30.0.0/24
+      Features__RegistrationOpen: ${REGISTRATION_OPEN:-false}
+      Features__SmsFallbackEnabled: ${SMS_FALLBACK_ENABLED:-false}
+      Features__RequesterSignupOpen: ${REQUESTER_SIGNUP_OPEN:-false}
+      Features__ReadOnlyMode: ${READ_ONLY_MODE:-false}
+    secrets:
+      - source: app_connection_string
+        target: ConnectionStrings__Joignable
+      - source: crypto_current_key_id
+        target: Crypto__CurrentKeyId
+      - source: crypto_key_1
+        target: Crypto__EncryptionKeys__k1
+      - source: crypto_lookup_key
+        target: Crypto__LookupKey
+      - source: crypto_pepper
+        target: Crypto__Pepper
+    networks:
+      - edge
+      - internal
+    depends_on:
+      db:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+
+  migrate:
+    image: ${JOIGNABLE_MIGRATOR_IMAGE:-joignable-migrator:local}
+    build:
+      context: .
+      target: migrator
+    restart: "no"
+    read_only: true
+    cap_drop: [ALL]
+    environment:
+      JOIGNABLE_MIGRATIONS_CONNECTION_FILE: /run/secrets/migrator_connection_string
+    secrets:
+      - migrator_connection_string
+    networks:
+      - internal
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: joignable
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_admin_password
+    secrets:
+      - db_admin_password
+      - db_migrator_password
+      - db_app_password
+    volumes:
+      - db-data:/var/lib/postgresql/data
+      - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d joignable"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+    networks:
+      - internal
+
+networks:
+  edge:
+    ipam:
+      config:
+        - subnet: 172.30.0.0/24
+  internal:
+    internal: true # pas d’accès à Internet, aucun port publié
+
+volumes:
+  db-data:
+  caddy-data:
+  caddy-config:
+
+secrets:
+  db_admin_password:
+    file: ./deploy/secrets/db_admin_password
+  db_migrator_password:
+    file: ./deploy/secrets/db_migrator_password
+  db_app_password:
+    file: ./deploy/secrets/db_app_password
+  app_connection_string:
+    file: ./deploy/secrets/app_connection_string
+  migrator_connection_string:
+    file: ./deploy/secrets/migrator_connection_string
+  crypto_current_key_id:
+    file: ./deploy/secrets/crypto_current_key_id
+  crypto_key_1:
+    file: ./deploy/secrets/crypto_key_1
+  crypto_lookup_key:
+    file: ./deploy/secrets/crypto_lookup_key
+  crypto_pepper:
+    file: ./deploy/secrets/crypto_pepper

@@ -1,0 +1,58 @@
+@page "/dev/composants"
+@model ComposantsModel
+@{
+    ViewData["Title"] = "Composants";
+}
+<section class="stack">
+  <h1>Composants de la charte</h1>
+  <p class="help">Page visible en développement uniquement.</p>
+
+  <h2>Boutons</h2>
+  <div class="actions">
+    <button class="btn btn--primary" type="button">Voir le contact prioritaire</button>
+    <button class="btn btn--secondary" type="button">Ajouter un proche</button>
+    <button class="btn btn--danger" type="button">Signaler un abus</button>
+  </div>
+
+  <h2>Champ et choix</h2>
+  <div class="field">
+    <label for="demo-tel">Numéro de téléphone</label>
+    <input id="demo-tel" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="next" value="+237 6">
+    <span class="help">Avec l’indicatif du pays.</span>
+  </div>
+  <fieldset class="chips">
+    <legend>Lien</legend>
+    <label class="chip"><input type="radio" name="kind" value="parent" checked><span>Parent</span></label>
+    <label class="chip"><input type="radio" name="kind" value="conjoint"><span>Conjoint</span></label>
+    <label class="chip"><input type="radio" name="kind" value="ami"><span>Ami</span></label>
+  </fieldset>
+
+  <h2>Statuts et avis</h2>
+  <div class="cluster">
+    <partial name="_StatusPill" model="RelationStatus.Validated" />
+    <partial name="_StatusPill" model="RelationStatus.Pending" />
+    <partial name="_StatusPill" model="RelationStatus.Refused" />
+  </div>
+  <partial name="_Notice" model="@(("Votre numéro n’est jamais affiché publiquement.", false))" />
+  <partial name="_Notice" model="@(("Un faux motif est sanctionnable et peut être transmis aux autorités.", true))" />
+
+  <h2>Carte de profil</h2>
+  <div class="card">
+    <span class="help">Mon code</span>
+    <span class="code">JN-7K4Q-92</span>
+  </div>
+
+  <h2>Liste de proches</h2>
+  <ul class="list">
+    <li class="list-item">
+      <span class="rank">1</span>
+      <span class="list-body"><span class="list-title">Joseph Ngo</span><span class="help">Frère · Accès direct</span></span>
+      <partial name="_StatusPill" model="RelationStatus.Validated" />
+    </li>
+    <li class="list-item">
+      <span class="rank">2</span>
+      <span class="list-body"><span class="list-title">Paul Essomba</span><span class="help">Ami · Invitation envoyée</span></span>
+      <partial name="_StatusPill" model="RelationStatus.Pending" />
+    </li>
+  </ul>
+</section>

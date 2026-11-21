@@ -1,0 +1,10 @@
+@* Deux maillons qui se rejoignent. On ne recolore pas le logo (charte graphique). *@
+@model bool
+<svg class="logo-mark" width="32" height="32" viewBox="0 0 64 64" aria-hidden="true" focusable="false">
+  @if (!Model)
+  {
+    <rect width="64" height="64" rx="16" fill="#0E6B66"></rect>
+  }
+  <rect x="9" y="22" width="28" height="16" rx="8" transform="rotate(-35 23 30)" fill="none" stroke="#FFFFFF" stroke-width="4"></rect>
+  <rect x="27" y="26" width="28" height="16" rx="8" transform="rotate(-35 41 34)" fill="none" stroke="#F6B093" stroke-width="4"></rect>
+</svg>

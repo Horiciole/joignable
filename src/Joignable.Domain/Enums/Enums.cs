@@ -1,0 +1,26 @@
+namespace Joignable.Domain.Enums;
+
+// Les énumérations sont stockées en texte en base (contrainte CHECK), voir spécifications §4.
+// Ne jamais renommer une valeur existante sans migration de données.
+
+public enum UserStatus { Active, Suspended, Banned }
+
+public enum UserRole { Holder, Requester, OrgAgent, SuperAdmin }
+
+public enum RelationMode { Direct, Relay }
+
+public enum RelationStatus { Pending, Validated, Refused, Withdrawn }
+
+public enum VerificationPurpose { Register, Login, Relation, RequesterPhone }
+
+public enum VerificationChannel { WhatsApp, Sms }
+
+public enum VerificationStatus { Pending, Verified, Expired, Failed }
+
+public enum AccessReason { Unreachable, Medical, Accident, Other }
+
+public enum AccessAction { RevealOne, RevealNext, Relay }
+
+public enum IdentityCheckStatus { Submitted, Approved, Rejected }
+
+public enum ReportStatus { New, UnderReview, Upheld, Rejected }

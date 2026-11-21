@@ -1,0 +1,167 @@
+using System.Globalization;
+using System.Net;
+using System.Security.Claims;
+using System.Threading.RateLimiting;
+using Joignable.Domain.Enums;
+using Joignable.Infrastructure.Persistence;
+using Microsoft.AspNetCore.Authentication.Cookies;
+using Microsoft.AspNetCore.DataProtection;
+using Microsoft.AspNetCore.HttpOverrides;
+using Microsoft.AspNetCore.Localization;
+using Microsoft.AspNetCore.ResponseCompression;
+using Microsoft.EntityFrameworkCore;
+
+namespace Joignable.Web.Infrastructure;
+
+internal static class WebSetup
+{
+    private static readonly CultureInfo[] Cultures = [new("fr-CM"), new("fr")];
+
+    public static IServiceCollection AddJoignableWeb(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
+    {
+        services.Configure<FeatureOptions>(configuration.GetSection(FeatureOptions.SectionName));
+
+        services.AddLocalization(o => o.ResourcesPath = "Resources");
+        services.AddRazorPages(o =>
+            {
+                o.Conventions.AuthorizeFolder("/Profile", Policies.RequireHolder);
+                o.Conventions.AuthorizeFolder("/Relations", Policies.RequireHolder);
+                o.Conventions.AuthorizeFolder("/Audit", Policies.RequireHolder);
+                o.Conventions.AuthorizeFolder("/Settings", Policies.RequireHolder);
+                o.Conventions.AuthorizeFolder("/Access", Policies.RequireVerifiedRequester);
+                o.Conventions.AuthorizeFolder("/Admin", Policies.RequireSuperAdmin);
+            })
+            .AddViewLocalization()
+            .AddDataAnnotationsLocalization(o =>
+                o.DataAnnotationLocalizerProvider = (_, factory) => factory.Create(typeof(SharedResource)));
+
+        services.Configure<RequestLocalizationOptions>(o =>
+        {
+            o.DefaultRequestCulture = new RequestCulture(Cultures[0]);
+            o.SupportedCultures = Cultures;
+            o.SupportedUICultures = Cultures;
+            o.RequestCultureProviders.Clear(); // Français uniquement dans le MVP.
+        });
+
+        // Clés de protection des données en base : le serveur reste sans état.
+        services.AddDataProtection()
+            .SetApplicationName("Joignable")
+            .PersistKeysToDbContext<JoignableDbContext>();
+
+        services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
+            .AddCookie(o =>
+            {
+                o.Cookie.Name = "__Host-joignable";
+                o.Cookie.HttpOnly = true;
+                o.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+                o.Cookie.SameSite = SameSiteMode.Lax;
+                o.Cookie.Path = "/";
+                o.LoginPath = "/connexion";
+                o.AccessDeniedPath = "/erreur/403";
+                o.ReturnUrlParameter = "retour";
+                // Durée par défaut d’un titulaire ; les demandeurs (12 h) et le super administrateur
+                // (2 h absolues) recevront une expiration propre à la connexion (jalon M2).
+                o.ExpireTimeSpan = TimeSpan.FromDays(30);
+                o.SlidingExpiration = true;
+            });
+
+        services.AddAuthorizationBuilder()
+            .AddPolicy(Policies.RequireHolder, p => p.RequireAuthenticatedUser().RequireRole(nameof(UserRole.Holder)))
+            .AddPolicy(Policies.RequireVerifiedRequester, p => p
+                .RequireAuthenticatedUser()
+                .RequireRole(nameof(UserRole.Requester))
+                .RequireClaim(JoignableClaims.IdentityVerified))
+            .AddPolicy(Policies.RequireSuperAdmin, p => p
+                .RequireAuthenticatedUser()
+                .RequireRole(nameof(UserRole.SuperAdmin))
+                .RequireClaim(JoignableClaims.SecondFactor));
+
+        services.Configure<ForwardedHeadersOptions>(o =>
+        {
+            o.ForwardedHeaders = ForwardedHeaders.XForwardedFor | ForwardedHeaders.XForwardedProto;
+            o.ForwardLimit = 1;
+            o.KnownIPNetworks.Clear();
+            o.KnownProxies.Clear();
+            var proxy = configuration.GetSection(ReverseProxyOptions.SectionName).Get<ReverseProxyOptions>() ?? new();
+            foreach (var cidr in proxy.KnownNetworks)
+            {
+                o.KnownIPNetworks.Add(System.Net.IPNetwork.Parse(cidr));
+            }
+
+            if (environment.IsDevelopment())
+            {
+                o.KnownProxies.Add(IPAddress.Loopback);
+                o.KnownProxies.Add(IPAddress.IPv6Loopback);
+            }
+        });
+
+        services.AddRateLimiter(o =>
+        {
+            o.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
+            o.AddPolicy(RateLimits.PublicToken, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                ctx.Connection.RemoteIpAddress?.ToString() ?? "inconnu",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
+            o.AddPolicy(RateLimits.Admin, ctx => RateLimitPartition.GetFixedWindowLimiter(
+                ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonyme",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
+        });
+
+        services.AddResponseCompression(o =>
+        {
+            o.EnableForHttps = true;
+            o.Providers.Add<BrotliCompressionProvider>();
+            o.Providers.Add<GzipCompressionProvider>();
+        });
+
+        services.AddHsts(o =>
+        {
+            o.MaxAge = TimeSpan.FromDays(365);
+            o.IncludeSubDomains = true;
+        });
+
+        services.AddHealthChecks().AddDbContextCheck<JoignableDbContext>("base");
+
+        return services;
+    }
+
+    public static async Task ApplyMigrationsIfConfiguredAsync(this WebApplication app)
+    {
+        // En production, les migrations passent par un exécutable dédié lancé avec le rôle
+        // de migration (spécifications §11). Ce raccourci est réservé au développement.
+        if (!app.Configuration.GetValue<bool>("Database:MigrateOnStartup"))
+        {
+            return;
+        }
+
+        await using var scope = app.Services.CreateAsyncScope();
+        var db = scope.ServiceProvider.GetRequiredService<JoignableDbContext>();
+        await db.Database.MigrateAsync();
+    }
+
+    public static WebApplication UseJoignablePipeline(this WebApplication app)
+    {
+        app.UseForwardedHeaders();
+
+        if (!app.Environment.IsDevelopment())
+        {
+            app.UseExceptionHandler("/erreur");
+            app.UseHsts();
+        }
+
+        app.UseMiddleware<SecurityHeadersMiddleware>();
+        app.UseResponseCompression();
+        app.UseStatusCodePagesWithReExecute("/erreur/{0}");
+        app.UseRequestLocalization();
+
+        app.UseRouting();
+        app.UseRateLimiter();
+        app.UseAuthentication();
+        app.UseAuthorization();
+
+        app.MapHealthChecks("/sante").DisableHttpMetrics();
+        app.MapStaticAssets();
+        app.MapRazorPages().WithStaticAssets();
+
+        return app;
+    }
+}

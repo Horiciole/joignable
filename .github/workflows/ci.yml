@@ -1,0 +1,154 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+env:
+  DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+  DOTNET_NOLOGO: "1"
+
+jobs:
+  build-test:
+    name: Compilation et tests
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restauration
+        run: |
+          dotnet tool restore
+          dotnet restore Joignable.sln
+
+      - name: Compilation (analyseurs, avertissements bloquants)
+        run: dotnet build Joignable.sln -c Release --no-restore
+
+      - name: Tests unitaires et d’intégration (PostgreSQL via Testcontainers)
+        run: >
+          dotnet test Joignable.sln -c Release --no-build
+          --logger "trx;LogFilePrefix=results"
+          --results-directory TestResults
+
+      - name: Dépendances vulnérables
+        run: |
+          dotnet list Joignable.sln package --vulnerable --include-transitive | tee vulnerable.txt
+          if grep -q "has the following vulnerable packages" vulnerable.txt; then
+            echo "::error::Des dépendances vulnérables ont été trouvées."
+            exit 1
+          fi
+
+      - name: Vérification du modèle EF (aucune migration manquante)
+        run: dotnet ef migrations has-pending-model-changes -p src/Joignable.Infrastructure -s src/Joignable.Infrastructure -c Release --no-build
+
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: resultats-tests
+          path: TestResults/
+
+  secrets:
+    name: Analyse de secrets
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: gitleaks/gitleaks-action@v2
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  scripts:
+    name: Scripts shell
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: shellcheck -x scripts/*.sh deploy/postgres/init/*.sh
+
+  e2e:
+    name: Parcours complets (Playwright)
+    if: github.event_name == 'pull_request' && github.base_ref == 'main'
+    needs: build-test
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Base de données
+        run: docker compose -f compose.dev.yaml up -d --wait
+
+      - name: Compilation et navigateur
+        run: |
+          dotnet tool restore
+          dotnet build Joignable.sln
+          dotnet tool run pwsh tests/Joignable.E2E/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
+
+      - name: Démarrage de l’application
+        run: |
+          nohup dotnet run --project src/Joignable.Web --no-build > app.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:5080/sante && break; sleep 2; done
+
+      - name: Tests de parcours
+        env:
+          JOIGNABLE_E2E_BASE_URL: http://localhost:5080
+        run: dotnet test tests/Joignable.E2E --no-build
+
+      - if: failure()
+        run: cat app.log
+
+  docker:
+    name: Images Docker
+    needs: [build-test, secrets]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+
+      - name: Connexion au registre (branche principale)
+        if: github.ref == 'refs/heads/main'
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Application
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: app
+          push: ${{ github.ref == 'refs/heads/main' }}
+          tags: ghcr.io/${{ github.repository }}:${{ github.sha }},ghcr.io/${{ github.repository }}:main
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+      - name: Exécutable de migration
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          target: migrator
+          push: ${{ github.ref == 'refs/heads/main' }}
+          tags: ghcr.io/${{ github.repository }}-migrator:${{ github.sha }},ghcr.io/${{ github.repository }}-migrator:main
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+
+  # Déploiement : recette automatique depuis main, production après validation manuelle
+  # (spécifications §11). À brancher quand l’hébergeur sera choisi (question ouverte §12).

@@ -1,0 +1,29 @@
+@page
+@model IndexModel
+@{
+    ViewData["Title"] = "Accueil";
+}
+<section class="stack">
+  <h1>Joindre les bons proches, vite.</h1>
+  <p class="lead">Déclarez les proches à prévenir si vous devenez injoignable. Leurs numéros ne sont jamais publics : seule une personne identifiée, qui donne son motif, peut les joindre, et chaque accès vous est signalé.</p>
+
+  <div class="actions">
+    <a class="btn btn--primary" href="/inscription">Créer mon profil</a>
+    <a class="btn btn--secondary" href="/connexion">Me connecter</a>
+  </div>
+
+  @if (!Model.RegistrationOpen)
+  {
+    <partial name="_Notice" model="@(("Pendant le pilote à Yaoundé, l’inscription se fait sur invitation.", false))" />
+  }
+</section>
+
+<section class="stack">
+  <h2>Comment ça marche</h2>
+  <ol class="steps">
+    <li><strong>Vous créez votre profil</strong> et vérifiez votre numéro par un message WhatsApp.</li>
+    <li><strong>Vous ajoutez vos proches.</strong> Chacun accepte et prouve que le numéro est bien le sien.</li>
+    <li><strong>Vous gardez votre code sur vous</strong>, sur un autocollant QR.</li>
+    <li><strong>En cas de besoin</strong>, une personne identifiée joint votre proche prioritaire. Vous voyez tout dans votre journal.</li>
+  </ol>
+</section>

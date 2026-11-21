@@ -1,0 +1,33 @@
+# Reverse proxy de Joignable : HTTPS automatique (Let’s Encrypt), HTTP/2 et HTTP/3.
+{
+	email {$ACME_EMAIL}
+	servers {
+		# Caddy remplace X-Forwarded-For : l’application ne fait confiance qu’à lui.
+		trusted_proxies static private_ranges
+	}
+}
+
+{$JOIGNABLE_DOMAIN} {
+	encode zstd gzip
+
+	reverse_proxy app:8080 {
+		health_uri /sante
+		health_interval 30s
+	}
+
+	# Page de maintenance pendant un déploiement ou une panne de l’application.
+	handle_errors 502 503 504 {
+		root * /srv/maintenance
+		rewrite * /index.html
+		file_server
+	}
+
+	log {
+		output stdout
+		format json
+	}
+}
+
+www.{$JOIGNABLE_DOMAIN} {
+	redir https://{$JOIGNABLE_DOMAIN}{uri} permanent
+}
