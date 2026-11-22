@@ -87,7 +87,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | [JOI-032](JOI-032-recherche-profil/) | Recherche d’un profil par nom | À faire | JOI-030, JOI-020 |
 | [JOI-033](JOI-033-demande-acces/) | Demande d’accès : motif et déclaration sur l’honneur (écran 7) | À faire | JOI-030, JOI-022 |
 | [JOI-034](JOI-034-revelation-relais/) | Révélation du contact prioritaire et relais (écran 8) | À faire | JOI-033, JOI-035 |
-| [JOI-035](JOI-035-journal-acces-chaine/) | Journal d’accès en ajout seul, chaîné | À faire | JOI-010 |
+| [JOI-035](JOI-035-journal-acces-chaine/) | Journal d’accès en ajout seul, chaîné | Terminé | JOI-010 |
 | [JOI-036](JOI-036-notifications/) | Notifications dans l’application et par e-mail | À faire | JOI-019, JOI-034 |
 | [JOI-037](JOI-037-journal-titulaire/) | Journal d’accès du titulaire (écran 4) | À faire | JOI-035, JOI-036 |
 | [JOI-038](JOI-038-signalement-abus/) | Signalement d’un abus | À faire | JOI-035 |

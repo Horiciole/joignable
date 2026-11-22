@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M4 — Demande d’accès |
 | Dépend de | [JOI-010](../JOI-010-modele-donnees-socle/) |
 | Références | Cahier des charges §8 (contenu du journal, règles)<br>Spécifications techniques §4 (AccessLog, AdminAuditLog), §8 (journaux d’audit à écriture seule) |
@@ -25,4 +25,4 @@ Tables `AccessLog` et `AdminAuditLog` en ajout seul, protégées par une chaîne
 
 ## Critères d’acceptation
 
-- [ ] Test d’intégration : un `UPDATE` sur `AccessLog` avec le rôle de l’application est refusé par PostgreSQL.
+- [x] Test d’intégration : un `UPDATE` sur `AccessLog` avec le rôle de l’application est refusé par PostgreSQL.
