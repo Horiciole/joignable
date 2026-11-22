@@ -105,11 +105,12 @@ if [ "$WITH_E2E" -eq 1 ]; then
 fi
 
 if [ "$WITH_DB" -eq 1 ]; then
-  info "Base PostgreSQL de développement (compose.dev.yaml)"
+  info "Base PostgreSQL et capture des e-mails de développement (compose.dev.yaml)"
   DB_PORT="$(choose_db_port)"
   printf 'JOIGNABLE_DB_PORT=%s\n' "$DB_PORT" > .env.dev
   docker_cmd compose --env-file .env.dev -f compose.dev.yaml up -d --wait
   ok "PostgreSQL écoute sur 127.0.0.1:${DB_PORT} (port gardé dans .env.dev)"
+  ok "Mailpit capture les e-mails : http://localhost:8025"
 
   # La chaîne de connexion suit le port choisi, via les secrets utilisateur .NET
   # (hors du dépôt, lus automatiquement en développement).

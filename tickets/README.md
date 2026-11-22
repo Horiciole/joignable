@@ -47,7 +47,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | --- | --- | --- | --- |
 | [JOI-003](JOI-003-compte-whatsapp-business/) | Compte WhatsApp Business Platform et vérification de l’entreprise | À faire | — |
 | [JOI-004](JOI-004-hebergement-domaine/) | Hébergeur, serveur et nom de domaine | À décider | JOI-007 |
-| [JOI-005](JOI-005-messagerie-email-lws/) | Envoi d’e-mails par une boîte LWS (SMTP) | À faire | JOI-001 |
+| [JOI-005](JOI-005-messagerie-email-lws/) | Envoi d’e-mails par une boîte LWS (SMTP) | En cours | JOI-001 |
 | [JOI-006](JOI-006-fournisseur-sms/) | Choix du fournisseur SMS de repli | À décider | — |
 | [JOI-007](JOI-007-validation-juridique/) | Validation juridique avant le pilote | À faire | — |
 

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | En cours |
 | Jalon | M0 — Cadrage |
 | Dépend de | [JOI-001](../JOI-001-mise-en-place-depot/) |
 | Références | Spécifications techniques §10 (notifications, Outbox), §12 (question ouverte : fournisseur d’e-mail) |
@@ -30,5 +30,5 @@ Remplacer `NullEmailSender` par un envoi SMTP réel via une boîte e-mail LWS, c
 ## Critères d’acceptation
 
 - [ ] Un e-mail de test part de la recette et arrive en boîte de réception (pas en indésirables) chez Gmail et Outlook.
-- [ ] Aucune adresse ni contenu d’e-mail dans les journaux.
-- [ ] Le mot de passe SMTP n’apparaît que dans `deploy/secrets/`.
+- [x] Aucune adresse ni contenu d’e-mail dans les journaux.
+- [x] Le mot de passe SMTP n’apparaît que dans `deploy/secrets/`.

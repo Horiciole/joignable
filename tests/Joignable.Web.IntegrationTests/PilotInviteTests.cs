@@ -107,6 +107,8 @@ public sealed class PilotInviteTests(JoignableFactory factory)
     [InlineData("invitations creer --nombre 0")]
     [InlineData("invitations creer --nombre 501")]
     [InlineData("invitations creer --jours abc")]
+    [InlineData("email")]
+    [InlineData("email tester pas-une-adresse")]
     public async Task Commande_ArgumentsInvalides_AfficheLUsage(string commandLine)
     {
         using var output = new StringWriter();
@@ -117,5 +119,17 @@ public sealed class PilotInviteTests(JoignableFactory factory)
         Assert.Equal(2, exit);
         Assert.Empty(output.ToString());
         Assert.Contains("Usage", error.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public async Task CommandeEmail_SansSmtpConfigure_EchoueSansRienEnvoyer()
+    {
+        using var output = new StringWriter();
+        using var error = new StringWriter();
+
+        var exit = await AdminCommands.RunAsync(Services, ["email", "tester", "essai@exemple.test"], output, error);
+
+        Assert.Equal(1, exit);
+        Assert.Contains("SMTP non configuré", error.ToString(), StringComparison.Ordinal);
     }
 }

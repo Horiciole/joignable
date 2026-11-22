@@ -1,16 +1,18 @@
 using System.Globalization;
+using Joignable.Application.Abstractions;
 using Joignable.Application.Invites;
 
 namespace Joignable.Web.Commands;
 
 /// <summary>
 /// Commandes d’administration lancées avec le même exécutable que l’application, par exemple
-/// <c>docker compose run --rm app invitations creer --nombre 20 --jours 30</c>.
+/// <c>docker compose run --rm app invitations creer --nombre 20 --jours 30</c>
+/// ou <c>docker compose run --rm app email tester boite@exemple.org</c>.
 /// Elles utilisent la configuration et les secrets de l’application, puis s’arrêtent.
 /// </summary>
 internal static class AdminCommands
 {
-    public static bool IsCommand(string[] args) => args is ["invitations", ..];
+    public static bool IsCommand(string[] args) => args is ["invitations", ..] or ["email", ..];
 
     /// <summary>Exécute la commande et renvoie le code de sortie du processus.</summary>
     public static async Task<int> RunAsync(IServiceProvider services, string[] args, TextWriter output, TextWriter error)
@@ -18,6 +20,11 @@ internal static class AdminCommands
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(error);
+
+        if (args is ["email", ..])
+        {
+            return await SendTestEmailAsync(services, args, error);
+        }
 
         if (args is not ["invitations", "creer", .. var options])
         {
@@ -50,8 +57,45 @@ internal static class AdminCommands
         return 0;
     }
 
+    /// <summary>E-mail d’essai (JOI-005) : vérifie la configuration SMTP et la délivrabilité.</summary>
+    private static async Task<int> SendTestEmailAsync(IServiceProvider services, string[] args, TextWriter error)
+    {
+        if (args is not ["email", "tester", var recipient] || !recipient.Contains('@', StringComparison.Ordinal))
+        {
+            await error.WriteLineAsync(Usage);
+            return 2;
+        }
+
+        var sender = services.GetRequiredService<IEmailSender>();
+        if (sender.GetType().Name.StartsWith("Null", StringComparison.Ordinal))
+        {
+            await error.WriteLineAsync("SMTP non configuré (Smtp:Host vide) : aucun e-mail n’est envoyé.");
+            return 1;
+        }
+
+        try
+        {
+            await sender.SendAsync(
+                new EmailMessage(
+                    recipient,
+                    "Joignable : e-mail d’essai",
+                    "Cet e-mail confirme que Joignable peut envoyer des messages. Vous n’avez rien à faire.",
+                    "<p>Cet e-mail confirme que Joignable peut envoyer des messages. Vous n’avez rien à faire.</p>"),
+                CancellationToken.None);
+        }
+        catch (EmailDeliveryException ex)
+        {
+            await error.WriteLineAsync(ex.Message);
+            return 1;
+        }
+
+        await error.WriteLineAsync("E-mail d’essai envoyé : vérifiez qu’il arrive en boîte de réception, pas en indésirables.");
+        return 0;
+    }
+
     private const string Usage =
-        "Usage : invitations creer [--nombre N (1 à 500, défaut 1)] [--jours J (1 à 365, défaut 30)]";
+        "Usage : invitations creer [--nombre N (1 à 500, défaut 1)] [--jours J (1 à 365, défaut 30)]\n" +
+        "        email tester <adresse>";
 
     private static bool TryReadInt(string[] options, string name, int defaultValue, out int value)
     {

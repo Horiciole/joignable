@@ -43,6 +43,12 @@ services:
       Features__SmsFallbackEnabled: ${SMS_FALLBACK_ENABLED:-false}
       Features__RequesterSignupOpen: ${REQUESTER_SIGNUP_OPEN:-false}
       Features__ReadOnlyMode: ${READ_ONLY_MODE:-false}
+      Smtp__Host: ${SMTP_HOST:-}
+      Smtp__Port: ${SMTP_PORT:-465}
+      Smtp__Security: ${SMTP_SECURITY:-SslOnConnect}
+      Smtp__Username: ${SMTP_USERNAME:-}
+      Smtp__FromAddress: ${SMTP_FROM_ADDRESS:-}
+      Smtp__FromName: ${SMTP_FROM_NAME:-Joignable}
       WhatsApp__PhoneNumberId: ${WHATSAPP_PHONE_NUMBER_ID:-}
       WhatsApp__BusinessNumber: ${WHATSAPP_BUSINESS_NUMBER:-}
     secrets:
@@ -56,6 +62,8 @@ services:
         target: Crypto__LookupKey
       - source: crypto_pepper
         target: Crypto__Pepper
+      - source: smtp_password
+        target: Smtp__Password
       - source: whatsapp_app_secret
         target: WhatsApp__AppSecret
       - source: whatsapp_verify_token
@@ -141,6 +149,8 @@ secrets:
     file: ./deploy/secrets/crypto_lookup_key
   crypto_pepper:
     file: ./deploy/secrets/crypto_pepper
+  smtp_password:
+    file: ./deploy/secrets/smtp_password
   whatsapp_app_secret:
     file: ./deploy/secrets/whatsapp_app_secret
   whatsapp_verify_token:

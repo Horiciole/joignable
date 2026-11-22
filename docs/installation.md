@@ -94,7 +94,8 @@ Pages utiles :
 - <http://localhost:5080/> : accueil ;
 - <http://localhost:5080/dev/composants> : vitrine des composants de la charte (développement uniquement) ;
 - <http://localhost:5080/dev/whatsapp> : simulateur WhatsApp (développement uniquement) : ouvre une vérification de test et envoie au webhook un message signé, comme Meta ;
-- <http://localhost:5080/sante> : vérification de santé (base de données comprise).
+- <http://localhost:5080/sante> : vérification de santé (base de données comprise) ;
+- <http://localhost:8025> : Mailpit, la boîte de réception qui capture tous les e-mails envoyés en développement.
 
 **Simuler un message WhatsApp** sans téléphone ni compte Meta, application lancée :
 
@@ -250,6 +251,8 @@ L’application lit ses secrets dans `/run/secrets` (un fichier par clé, `__` s
 | `SMS_FALLBACK_ENABLED` | active le repli SMS |
 | `REQUESTER_SIGNUP_OPEN` | ouvre l’inscription des demandeurs |
 | `READ_ONLY_MODE` | fige l’application en cas d’incident |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` | serveur d’envoi LWS ; `SMTP_HOST` vide : aucun e-mail n’est envoyé |
+| `SMTP_USERNAME`, `SMTP_FROM_ADDRESS`, `SMTP_FROM_NAME` | boîte d’envoi et expéditeur affiché |
 | `WHATSAPP_PHONE_NUMBER_ID` | identifiant Meta du numéro de l’application ; les messages adressés à un autre numéro sont ignorés |
 | `WHATSAPP_BUSINESS_NUMBER` | numéro de l’application en E.164, pour le lien `wa.me` |
 | `BACKUP_AGE_RECIPIENT` | clé publique `age` des sauvegardes |
@@ -317,6 +320,8 @@ sudo docker compose exec -T db pg_restore -U postgres -d joignable --clean --if-
 | Redémarrer l’application | `sudo docker compose restart app` |
 | Console PostgreSQL | `sudo docker compose exec db psql -U postgres -d joignable` |
 | Mode lecture seule | `READ_ONLY_MODE=true` dans `.env`, puis `sudo docker compose up -d` |
+| Codes d’invitation du pilote | `sudo docker compose run --rm app invitations creer --nombre 20 --jours 30` |
+| E-mail d’essai (configuration SMTP) | `sudo docker compose run --rm app email tester <adresse>` |
 
 Supervision : faites surveiller `https://<domaine>/sante` par un service externe avec alerte par e-mail.
 

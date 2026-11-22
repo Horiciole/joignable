@@ -21,7 +21,7 @@ public sealed partial class NullSmsSender(ILogger<NullSmsSender> logger) : ISmsS
 
 public sealed partial class NullEmailSender(ILogger<NullEmailSender> logger) : IEmailSender
 {
-    public Task SendAsync(string recipient, string subject, string textBody, CancellationToken cancellationToken)
+    public Task SendAsync(EmailMessage message, CancellationToken cancellationToken)
     {
         LogSkipped(logger);
         return Task.CompletedTask;

@@ -113,6 +113,9 @@ new_secret crypto_key_1 "$(openssl rand -base64 32)"
 new_secret crypto_lookup_key "$(openssl rand -base64 32)"
 new_secret crypto_pepper "$(openssl rand -base64 32)"
 new_secret whatsapp_verify_token "$(password)"
+# Fourni par LWS (JOI-005) : fichier vide tant que la boîte n’est pas créée.
+[ -e "$SECRETS/smtp_password" ] || { : > "$SECRETS/smtp_password"; echo "   créé (vide) : smtp_password"; }
+chmod 644 "$SECRETS/smtp_password"
 # Fourni par Meta (JOI-003) : fichier vide tant qu’il n’est pas renseigné, le webhook refuse alors tout.
 [ -e "$SECRETS/whatsapp_app_secret" ] || { : > "$SECRETS/whatsapp_app_secret"; echo "   créé (vide) : whatsapp_app_secret"; }
 chmod 644 "$SECRETS/whatsapp_app_secret"

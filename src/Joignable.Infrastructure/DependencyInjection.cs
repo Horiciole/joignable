@@ -62,9 +62,18 @@ public static class DependencyInjection
         services.AddSingleton<IContactMasker, ContactMasker>();
         services.AddSingleton<IAccessDecisionService, AccessDecisionService>();
 
-        // Fournisseurs à choisir (questions ouvertes des spécifications §12).
+        // SMS : fournisseur à choisir (JOI-006). E-mail : SMTP s’il est configuré (JOI-005).
         services.AddSingleton<ISmsSender, NullSmsSender>();
-        services.AddSingleton<IEmailSender, NullEmailSender>();
+        services.AddOptions<SmtpOptions>()
+            .Bind(configuration.GetSection(SmtpOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
+        services.AddSingleton<SmtpEmailSender>();
+        services.AddSingleton<NullEmailSender>();
+        services.AddSingleton<IEmailSender>(sp =>
+            sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<SmtpOptions>>().Value.IsConfigured
+                ? sp.GetRequiredService<SmtpEmailSender>()
+                : sp.GetRequiredService<NullEmailSender>());
 
         return services;
     }
