@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-005](../JOI-005-messagerie-email-lws/), [JOI-010](../JOI-010-modele-donnees-socle/) |
 | Références | Spécifications techniques §1 (tâches de fond), §4 (Outbox), §10 (reprises, tâches de fond) |
@@ -26,5 +26,5 @@ Une table `Outbox` traitée par un `BackgroundService`, et un socle commun pour 
 
 ## Critères d’acceptation
 
-- [ ] Test d’intégration : serveur SMTP indisponible puis rétabli, l’e-mail finit par partir.
-- [ ] Deux instances de l’application n’exécutent pas la même tâche en même temps.
+- [x] Test d’intégration : serveur SMTP indisponible puis rétabli, l’e-mail finit par partir.
+- [x] Deux instances de l’application n’exécutent pas la même tâche en même temps.

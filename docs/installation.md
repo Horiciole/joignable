@@ -253,6 +253,7 @@ L’application lit ses secrets dans `/run/secrets` (un fichier par clé, `__` s
 | `READ_ONLY_MODE` | fige l’application en cas d’incident |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` | serveur d’envoi LWS ; `SMTP_HOST` vide : aucun e-mail n’est envoyé |
 | `SMTP_USERNAME`, `SMTP_FROM_ADDRESS`, `SMTP_FROM_NAME` | boîte d’envoi et expéditeur affiché |
+| `SMTP_MAX_PER_HOUR` | quota horaire de la boîte : au-delà, les e-mails attendent l’heure suivante |
 | `WHATSAPP_PHONE_NUMBER_ID` | identifiant Meta du numéro de l’application ; les messages adressés à un autre numéro sont ignorés |
 | `WHATSAPP_BUSINESS_NUMBER` | numéro de l’application en E.164, pour le lien `wa.me` |
 | `BACKUP_AGE_RECIPIENT` | clé publique `age` des sauvegardes |

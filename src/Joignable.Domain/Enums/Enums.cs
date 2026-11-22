@@ -30,3 +30,7 @@ public enum ConsentDocumentKind { Terms, Privacy, RelationConsent }
 public enum ConsentSubjectKind { Holder, Relation }
 
 public enum ConsentProof { WhatsApp, Sms, Web }
+
+public enum OutboxChannel { Email, Sms }
+
+public enum OutboxStatus { Pending, Sent, Failed }

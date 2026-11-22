@@ -1,11 +1,13 @@
 using Joignable.Application.Abstractions;
 using Joignable.Application.Consents;
 using Joignable.Application.Invites;
+using Joignable.Application.Outbox;
 using Joignable.Application.Users;
 using Joignable.Application.Verifications;
 using Joignable.Domain.Consents;
 using Joignable.Domain.Enums;
 using Joignable.Domain.Invites;
+using Joignable.Domain.Outbox;
 using Joignable.Domain.Users;
 using Joignable.Domain.Verifications;
 using Microsoft.EntityFrameworkCore;
@@ -57,7 +59,28 @@ internal sealed class VerificationRepository(JoignableDbContext db, ILookupHashe
         return db.Verifications.CountAsync(v => v.ExpectedPhoneHash == hash && v.CreatedAt >= since, cancellationToken);
     }
 
+    public Task<int> ExpireDueAsync(DateTimeOffset now, CancellationToken cancellationToken = default) =>
+        db.Verifications
+            .Where(v => v.Status == VerificationStatus.Pending && v.ExpiresAt <= now)
+            .ExecuteUpdateAsync(set => set.SetProperty(v => v.Status, VerificationStatus.Expired), cancellationToken);
+
     public void Add(Verification verification) => db.Verifications.Add(verification);
+}
+
+internal sealed class OutboxRepository(JoignableDbContext db) : IOutboxRepository
+{
+    public void Add(OutboxMessage message) => db.Outbox.Add(message);
+
+    public async Task<IReadOnlyList<OutboxMessage>> ListDueAsync(
+        DateTimeOffset now, int limit, CancellationToken cancellationToken = default) =>
+        await db.Outbox
+            .Where(m => m.Status == OutboxStatus.Pending && m.NextAttemptAt <= now)
+            .OrderBy(m => m.NextAttemptAt)
+            .Take(limit)
+            .ToListAsync(cancellationToken);
+
+    public Task<int> CountSentSinceAsync(OutboxChannel channel, DateTimeOffset since, CancellationToken cancellationToken = default) =>
+        db.Outbox.CountAsync(m => m.Channel == channel && m.SentAt >= since, cancellationToken);
 }
 
 internal sealed class ConsentRepository(JoignableDbContext db) : IConsentRepository

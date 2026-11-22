@@ -74,6 +74,8 @@ public sealed class JoignableFactory : WebApplicationFactory<Program>, IAsyncLif
                 ["Crypto:EncryptionKeys:test"] = _encryptionKey,
                 ["Crypto:LookupKey"] = _lookupKey,
                 ["Crypto:Pepper"] = _pepper,
+                // Tâches de fond lancées à la main par les tests (RunOnceAsync).
+                ["Jobs:Enabled"] = "false",
                 ["WhatsApp:AppSecret"] = WhatsAppAppSecret,
                 ["WhatsApp:VerifyToken"] = WhatsAppVerifyToken,
             });

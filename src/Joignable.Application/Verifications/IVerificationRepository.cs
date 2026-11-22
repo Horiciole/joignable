@@ -18,5 +18,8 @@ public interface IVerificationRepository
     Task<int> CountCreatedForPhoneSinceAsync(
         string phoneE164, DateTimeOffset since, CancellationToken cancellationToken = default);
 
+    /// <summary>Passe à <c>Expired</c> les vérifications en attente arrivées à échéance ; renvoie leur nombre.</summary>
+    Task<int> ExpireDueAsync(DateTimeOffset now, CancellationToken cancellationToken = default);
+
     void Add(Verification verification);
 }

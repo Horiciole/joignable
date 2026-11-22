@@ -13,8 +13,11 @@ try
     builder.Configuration.AddKeyPerFile(
         builder.Configuration["SecretsDirectory"] ?? "/run/secrets", optional: true, reloadOnChange: false);
 
-    builder.Host.UseSerilog((context, services, configuration) =>
-        SerilogSetup.Configure(configuration, context.Configuration, services));
+    // Un journal propre à l’hôte (preserveStaticLogger) : le journal statique reste celui de démarrage,
+    // et plusieurs hôtes dans un même processus (tests) n’écrivent pas dans le puits les uns des autres.
+    builder.Host.UseSerilog(
+        (context, services, configuration) => SerilogSetup.Configure(configuration, context.Configuration, services),
+        preserveStaticLogger: true);
 
     builder.Services.AddJoignableInfrastructure(builder.Configuration);
     builder.Services.AddJoignableWeb(builder.Configuration, builder.Environment);

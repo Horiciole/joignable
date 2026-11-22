@@ -2,11 +2,13 @@ using Joignable.Application.Abstractions;
 using Joignable.Application.Audit;
 using Joignable.Application.Consents;
 using Joignable.Application.Invites;
+using Joignable.Application.Outbox;
 using Joignable.Application.Users;
 using Joignable.Application.Verifications;
 using Joignable.Domain.Access;
 using Joignable.Infrastructure.Audit;
 using Joignable.Infrastructure.Contacts;
+using Joignable.Infrastructure.Jobs;
 using Joignable.Infrastructure.Messaging;
 using Joignable.Infrastructure.Persistence;
 using Joignable.Infrastructure.Persistence.Repositories;
@@ -44,6 +46,21 @@ public static class DependencyInjection
         services.AddScoped<PilotInviteService>();
         services.AddScoped<VerificationService>();
         services.AddScoped<WhatsAppInboundProcessor>();
+        services.AddScoped<IOutboxRepository, OutboxRepository>();
+        services.AddScoped<OutboxWriter>();
+        services.AddScoped<OutboxDispatcher>();
+        services.AddSingleton<EmailTemplateRegistry>();
+        services.AddSingleton<IEmailTemplate, TestEmailTemplate>();
+        services.AddSingleton(sp => sp.GetRequiredService<IConfiguration>()
+            .GetSection(OutboxSettings.SectionName).Get<OutboxSettings>() ?? new OutboxSettings());
+
+        // Tâches de fond (spécifications §10) : enregistrées aussi comme singletons pour RunOnceAsync.
+        services.AddOptions<JobsOptions>().Bind(configuration.GetSection(JobsOptions.SectionName));
+        services.AddScoped<PostgresJobLock>();
+        services.AddSingleton<OutboxDispatchJob>();
+        services.AddSingleton<ExpirationJob>();
+        services.AddHostedService(sp => sp.GetRequiredService<OutboxDispatchJob>());
+        services.AddHostedService(sp => sp.GetRequiredService<ExpirationJob>());
         services.AddScoped<IAuditLog, AuditLog>();
         services.AddScoped<IAuditChainVerifier, AuditChainVerifier>();
 

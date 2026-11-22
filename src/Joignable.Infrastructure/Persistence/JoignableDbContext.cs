@@ -2,6 +2,7 @@ using Joignable.Application.Abstractions;
 using Joignable.Domain.Audit;
 using Joignable.Domain.Consents;
 using Joignable.Domain.Invites;
+using Joignable.Domain.Outbox;
 using Joignable.Domain.Users;
 using Joignable.Domain.Verifications;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
@@ -33,6 +34,8 @@ public sealed class JoignableDbContext(DbContextOptions<JoignableDbContext> opti
     public DbSet<AccessLogEntry> AccessLog => Set<AccessLogEntry>();
 
     public DbSet<AdminAuditEntry> AdminAuditLog => Set<AdminAuditEntry>();
+
+    public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

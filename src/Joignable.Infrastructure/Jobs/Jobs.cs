@@ -1,0 +1,74 @@
+using Joignable.Application.Abstractions;
+using Joignable.Application.Outbox;
+using Joignable.Application.Verifications;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+using Microsoft.Extensions.Options;
+
+namespace Joignable.Infrastructure.Jobs;
+
+/// <summary>Envoi des e-mails de l’Outbox, toutes les 15 secondes.</summary>
+public sealed partial class OutboxDispatchJob(
+    IServiceScopeFactory scopes, IOptionsMonitor<JobsOptions> options, ILogger<OutboxDispatchJob> logger)
+    : ScheduledJob(scopes, options, logger)
+{
+    public override string Name => "Outbox";
+
+    public override TimeSpan Interval => TimeSpan.FromSeconds(15);
+
+    public override long LockKey => 0x4A4F_4943_4A4F_4201; // « JOICJOB » 1
+
+    protected override async Task ExecuteOnceAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var result = await services.GetRequiredService<OutboxDispatcher>().DispatchDueAsync(cancellationToken);
+        if (result.Sent + result.Retried > 0)
+        {
+            LogResult(logger, result.Sent, result.Retried);
+        }
+
+        foreach (var id in result.Abandoned)
+        {
+            // Alerte : niveau Erreur, repris par la supervision (JOI-046). Identifiant seulement.
+            LogAbandoned(logger, id);
+        }
+
+        if (result.QuotaReached)
+        {
+            LogQuota(logger);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Outbox : {Sent} e-mail(s) envoyé(s), {Retried} à réessayer")]
+    private static partial void LogResult(ILogger logger, int sent, int retried);
+
+    [LoggerMessage(Level = LogLevel.Error, Message = "ALERTE Outbox : e-mail {OutboxId} abandonné après ses essais")]
+    private static partial void LogAbandoned(ILogger logger, Guid outboxId);
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "Outbox : quota horaire d’envoi atteint, reprise à l’heure suivante")]
+    private static partial void LogQuota(ILogger logger);
+}
+
+/// <summary>Expiration des vérifications échues, toutes les 10 minutes.</summary>
+public sealed partial class ExpirationJob(
+    IServiceScopeFactory scopes, IOptionsMonitor<JobsOptions> options, ILogger<ExpirationJob> logger)
+    : ScheduledJob(scopes, options, logger)
+{
+    public override string Name => "Expiration";
+
+    public override TimeSpan Interval => TimeSpan.FromMinutes(10);
+
+    public override long LockKey => 0x4A4F_4943_4A4F_4202; // « JOICJOB » 2
+
+    protected override async Task ExecuteOnceAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var now = services.GetRequiredService<IClock>().UtcNow;
+        var verifications = await services.GetRequiredService<IVerificationRepository>().ExpireDueAsync(now, cancellationToken);
+        if (verifications > 0)
+        {
+            LogExpired(logger, verifications);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Expiration : {Count} vérification(s) expirée(s)")]
+    private static partial void LogExpired(ILogger logger, int count);
+}
