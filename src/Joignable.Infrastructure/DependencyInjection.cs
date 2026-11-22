@@ -46,6 +46,8 @@ public static class DependencyInjection
         services.AddScoped<PilotInviteService>();
         services.AddScoped<VerificationService>();
         services.AddScoped<WhatsAppInboundProcessor>();
+        services.AddScoped<LoginService>();
+        services.AddScoped<UserSessions>();
         services.AddScoped<IOutboxRepository, OutboxRepository>();
         services.AddScoped<OutboxWriter>();
         services.AddScoped<OutboxDispatcher>();

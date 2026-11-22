@@ -41,6 +41,12 @@ public sealed class Verification
 
     public DateTimeOffset? VerifiedAt { get; private set; }
 
+    /// <summary>
+    /// Moment où l’effet a été utilisé par la page en attente (session ouverte) : une vérification
+    /// réussie ne sert qu’une fois.
+    /// </summary>
+    public DateTimeOffset? ConsumedAt { get; private set; }
+
     public static Verification Create(
         VerificationPurpose purpose,
         Guid? subjectId,
@@ -99,6 +105,21 @@ public sealed class Verification
         {
             Status = VerificationStatus.Failed;
         }
+    }
+
+    /// <summary>
+    /// Utilisation par la page en attente. Faux si la vérification n’a pas réussi, a déjà servi, ou a
+    /// réussi depuis plus de <paramref name="maxAge"/>.
+    /// </summary>
+    public bool TryConsume(DateTimeOffset now, TimeSpan maxAge)
+    {
+        if (Status != VerificationStatus.Verified || ConsumedAt is not null || VerifiedAt is null || now - VerifiedAt > maxAge)
+        {
+            return false;
+        }
+
+        ConsumedAt = now;
+        return true;
     }
 
     public void ExpireIfDue(DateTimeOffset now)

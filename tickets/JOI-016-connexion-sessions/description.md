@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-012](../JOI-012-webhook-whatsapp/) |
 | Références | Spécifications techniques §5 (session, rôles), §6 (Purpose Login) |
@@ -29,4 +29,4 @@ Se connecter, rester connecté selon son rôle, et pouvoir couper toutes ses ses
 
 ## Critères d’acceptation
 
-- [ ] Tests d’intégration : expiration par rôle, suspension effective à la requête suivante, coupure de toutes les sessions.
+- [x] Tests d’intégration : expiration par rôle, suspension effective à la requête suivante, coupure de toutes les sessions.

@@ -1,0 +1,17 @@
+@page "/deconnexion"
+@model Joignable.Web.Pages.Account.LogoutModel
+@{
+    ViewData["Title"] = "Déconnexion";
+}
+<section class="stack">
+  <h1>Me déconnecter</h1>
+
+  <form method="post" class="stack">
+    <button class="btn btn--primary" type="submit">Me déconnecter de cet appareil</button>
+  </form>
+
+  <form method="post" asp-page-handler="Partout" class="stack">
+    <p class="help">Vous avez perdu un téléphone, ou vous pensez que quelqu’un a utilisé votre compte ? Toutes les sessions ouvertes seront fermées, sur tous les appareils.</p>
+    <button class="btn btn--secondary" type="submit">Me déconnecter de tous les appareils</button>
+  </form>
+</section>

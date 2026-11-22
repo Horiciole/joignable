@@ -1,0 +1,32 @@
+@page "/connexion"
+@model Joignable.Web.Pages.Account.LoginModel
+@{
+    ViewData["Title"] = "Connexion";
+}
+<section class="stack">
+  <h1>Me connecter</h1>
+  <p class="lead">Pas de mot de passe : vous prouvez que le numéro est bien le vôtre par un message WhatsApp.</p>
+
+  <form method="post" class="stack" novalidate>
+    <input type="hidden" asp-for="ReturnUrl" name="retour">
+    <div class="field">
+      <label asp-for="Phone"></label>
+      <input asp-for="Phone" type="tel" inputmode="tel" autocomplete="tel" enterkeyhint="go" placeholder="+237 6…">
+      <span class="help">Avec l’indicatif du pays si ce n’est pas un numéro camerounais.</span>
+      <span asp-validation-for="Phone" class="field-error"></span>
+    </div>
+
+    <div class="card stack">
+      <h2>Comment ça marche</h2>
+      <ol class="steps">
+        <li>Touchez le bouton : WhatsApp s’ouvre avec un message déjà prêt.</li>
+        <li>Envoyez-le tel quel. Aucun SMS à payer.</li>
+        <li>Revenez ici : vous êtes connecté.</li>
+      </ol>
+    </div>
+
+    <button class="btn btn--primary" type="submit">Continuer avec WhatsApp</button>
+  </form>
+
+  <p class="help">Pas encore de compte ? <a href="/inscription">Créer mon profil</a></p>
+</section>

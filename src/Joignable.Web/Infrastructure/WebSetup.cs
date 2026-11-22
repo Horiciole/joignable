@@ -3,7 +3,9 @@ using System.Net;
 using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Joignable.Domain.Enums;
+using Joignable.Application.Users;
 using Joignable.Infrastructure.Persistence;
+using Joignable.Web.Account;
 using Joignable.Web.Webhooks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
@@ -21,6 +23,11 @@ internal static class WebSetup
     public static IServiceCollection AddJoignableWeb(this IServiceCollection services, IConfiguration configuration, IWebHostEnvironment environment)
     {
         services.Configure<FeatureOptions>(configuration.GetSection(FeatureOptions.SectionName));
+
+        // Pages en français : les lettres accentuées sortent telles quelles (« reçu », pas « re&#xE7;u »).
+        // Les caractères dangereux en HTML (<, >, &, guillemets) restent encodés.
+        services.AddWebEncoders(o => o.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(
+            System.Text.Unicode.UnicodeRanges.All));
 
         services.AddLocalization(o => o.ResourcesPath = "Resources");
         services.AddRazorPages(o =>
@@ -60,11 +67,20 @@ internal static class WebSetup
                 o.LoginPath = "/connexion";
                 o.AccessDeniedPath = "/erreur/403";
                 o.ReturnUrlParameter = "retour";
-                // Durée par défaut d’un titulaire ; les demandeurs (12 h) et le super administrateur
-                // (2 h absolues) recevront une expiration propre à la connexion (jalon M2).
-                o.ExpireTimeSpan = TimeSpan.FromDays(30);
+                // Durée glissante d’un titulaire ; les autres rôles reçoivent une expiration fixe à la
+                // connexion, sans prolongation (AllowRefresh = false, voir SessionSignIn).
+                o.ExpireTimeSpan = SessionPolicy.Holder;
                 o.SlidingExpiration = true;
+                o.Events.OnValidatePrincipal = context =>
+                    context.HttpContext.RequestServices.GetRequiredService<SessionValidator>().ValidateAsync(context);
             });
+
+        services.AddMemoryCache();
+        services.AddSingleton<SessionValidator>();
+        services.AddSingleton<IUserSessionInvalidator>(sp => sp.GetRequiredService<SessionValidator>());
+        services.AddSingleton<SessionSignIn>();
+        services.AddSingleton<PendingVerificationCookie>();
+        services.AddScoped<WhatsAppLink>();
 
         services.AddAuthorizationBuilder()
             .AddPolicy(Policies.RequireHolder, p => p.RequireAuthenticatedUser().RequireRole(nameof(UserRole.Holder)))
@@ -105,6 +121,13 @@ internal static class WebSetup
             o.AddPolicy(RateLimits.Admin, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonyme",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
+            // Création de vérifications : 20 par heure et par adresse (spécifications §10). Les
+            // affichages (GET) ne comptent pas.
+            o.AddPolicy(RateLimits.VerificationStart, ctx => HttpMethods.IsPost(ctx.Request.Method)
+                ? RateLimitPartition.GetFixedWindowLimiter(
+                    ctx.Connection.RemoteIpAddress?.ToString() ?? "inconnu",
+                    _ => new FixedWindowRateLimiterOptions { PermitLimit = 20, Window = TimeSpan.FromHours(1) })
+                : RateLimitPartition.GetNoLimiter("lecture"));
             // Limite globale : tous les appels viennent de Meta, l’adresse ne distingue rien.
             o.AddPolicy(RateLimits.WhatsAppWebhook, _ => RateLimitPartition.GetFixedWindowLimiter(
                 "whatsapp",

@@ -80,4 +80,20 @@ public sealed class EntityTests
         Assert.True(invite.TryUse(Guid.CreateVersion7(), Now));
         Assert.False(invite.IsUsableAt(Now));
     }
+
+    [Fact]
+    public void Verification_UtiliseeUneSeuleFoisEtSeulementApresReussite()
+    {
+        var now = new DateTimeOffset(2026, 11, 22, 6, 0, 0, TimeSpan.Zero);
+        var verification = Joignable.Domain.Verifications.Verification.Create(
+            Joignable.Domain.Enums.VerificationPurpose.Login, null, [1], [2],
+            Joignable.Domain.Enums.VerificationChannel.WhatsApp, now, TimeSpan.FromMinutes(30));
+
+        Assert.False(verification.TryConsume(now, TimeSpan.FromMinutes(10)));
+        Assert.True(verification.TryVerify("wamid.1", now.AddMinutes(1)));
+        Assert.False(verification.TryConsume(now.AddMinutes(12), TimeSpan.FromMinutes(10)));
+        Assert.True(verification.TryConsume(now.AddMinutes(5), TimeSpan.FromMinutes(10)));
+        Assert.False(verification.TryConsume(now.AddMinutes(6), TimeSpan.FromMinutes(10)));
+    }
 }
+
