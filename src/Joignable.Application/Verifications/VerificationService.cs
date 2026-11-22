@@ -1,0 +1,48 @@
+using Joignable.Application.Abstractions;
+using Joignable.Domain.Enums;
+using Joignable.Domain.Verifications;
+
+namespace Joignable.Application.Verifications;
+
+/// <summary>Vérification ouverte et son code en clair, à afficher une seule fois.</summary>
+public sealed record StartedVerification(Verification Verification, string Code);
+
+/// <summary>Création des vérifications par WhatsApp (spécifications §6, étape 1).</summary>
+public sealed class VerificationService(
+    IVerificationRepository verifications,
+    IUnitOfWork unitOfWork,
+    ISecretGenerator generator,
+    ISecretHasher secretHasher,
+    ILookupHasher lookupHasher,
+    IClock clock)
+{
+    public static readonly TimeSpan Lifetime = TimeSpan.FromMinutes(30);
+
+    /// <summary>Plafond par numéro et par heure (spécifications §6, « Limites et cas d’erreur »).</summary>
+    public const int MaxPerPhonePerHour = 5;
+
+    /// <summary>
+    /// Ouvre une vérification pour un numéro déjà normalisé. Renvoie <c>null</c> si le plafond horaire
+    /// du numéro est atteint.
+    /// </summary>
+    public async Task<StartedVerification?> StartAsync(
+        VerificationPurpose purpose, Guid? subjectId, string phoneE164, CancellationToken cancellationToken = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(phoneE164);
+
+        var now = clock.UtcNow;
+        var recent = await verifications.CountCreatedForPhoneSinceAsync(phoneE164, now.AddHours(-1), cancellationToken);
+        if (recent >= MaxPerPhonePerHour)
+        {
+            return null;
+        }
+
+        var code = generator.NewCode(VerificationCode.Length);
+        var verification = Verification.Create(
+            purpose, subjectId, lookupHasher.Hash(phoneE164), secretHasher.Hash(code),
+            VerificationChannel.WhatsApp, now, Lifetime);
+        verifications.Add(verification);
+        await unitOfWork.SaveChangesAsync(cancellationToken);
+        return new StartedVerification(verification, code);
+    }
+}

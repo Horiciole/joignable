@@ -112,6 +112,11 @@ new_secret crypto_current_key_id "k1"
 new_secret crypto_key_1 "$(openssl rand -base64 32)"
 new_secret crypto_lookup_key "$(openssl rand -base64 32)"
 new_secret crypto_pepper "$(openssl rand -base64 32)"
+new_secret whatsapp_verify_token "$(password)"
+# Fourni par Meta (JOI-003) : fichier vide tant qu’il n’est pas renseigné, le webhook refuse alors tout.
+[ -e "$SECRETS/whatsapp_app_secret" ] || { : > "$SECRETS/whatsapp_app_secret"; echo "   créé (vide) : whatsapp_app_secret"; }
+chmod 644 "$SECRETS/whatsapp_app_secret"
+[ -s "$SECRETS/whatsapp_app_secret" ] || warn "deploy/secrets/whatsapp_app_secret est vide : y mettre le secret de l’application Meta."
 ok "Secrets en place"
 warn "Copiez deploy/secrets/ dans un coffre hors du serveur : sans ces clés, les données chiffrées sont perdues."
 

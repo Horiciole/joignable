@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-010](../JOI-010-modele-donnees-socle/), [JOI-003](../JOI-003-compte-whatsapp-business/) |
 | Références | Cahier des charges §5<br>Spécifications techniques §6 (déroulé technique, limites et cas d’erreur), §10 (limites de débit) |
@@ -32,5 +32,5 @@ Recevoir les messages, vérifier leur authenticité et faire correspondre le cod
 
 ## Critères d’acceptation
 
-- [ ] Tests d’intégration : signature valide, invalide, absente ; corps trop gros ; message rejoué ; bon code depuis un autre numéro (ignoré) ; mauvais code depuis le bon numéro (essai compté).
-- [ ] Aucun corps de message ni numéro dans les journaux, seulement des identifiants.
+- [x] Tests d’intégration : signature valide, invalide, absente ; corps trop gros ; message rejoué ; bon code depuis un autre numéro (ignoré) ; mauvais code depuis le bon numéro (essai compté).
+- [x] Aucun corps de message ni numéro dans les journaux, seulement des identifiants.

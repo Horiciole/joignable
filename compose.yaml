@@ -43,6 +43,8 @@ services:
       Features__SmsFallbackEnabled: ${SMS_FALLBACK_ENABLED:-false}
       Features__RequesterSignupOpen: ${REQUESTER_SIGNUP_OPEN:-false}
       Features__ReadOnlyMode: ${READ_ONLY_MODE:-false}
+      WhatsApp__PhoneNumberId: ${WHATSAPP_PHONE_NUMBER_ID:-}
+      WhatsApp__BusinessNumber: ${WHATSAPP_BUSINESS_NUMBER:-}
     secrets:
       - source: app_connection_string
         target: ConnectionStrings__Joignable
@@ -54,6 +56,10 @@ services:
         target: Crypto__LookupKey
       - source: crypto_pepper
         target: Crypto__Pepper
+      - source: whatsapp_app_secret
+        target: WhatsApp__AppSecret
+      - source: whatsapp_verify_token
+        target: WhatsApp__VerifyToken
     networks:
       - edge
       - internal
@@ -135,3 +141,7 @@ secrets:
     file: ./deploy/secrets/crypto_lookup_key
   crypto_pepper:
     file: ./deploy/secrets/crypto_pepper
+  whatsapp_app_secret:
+    file: ./deploy/secrets/whatsapp_app_secret
+  whatsapp_verify_token:
+    file: ./deploy/secrets/whatsapp_verify_token

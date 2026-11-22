@@ -11,6 +11,7 @@ using Joignable.Infrastructure.Messaging;
 using Joignable.Infrastructure.Persistence;
 using Joignable.Infrastructure.Persistence.Repositories;
 using Joignable.Infrastructure.Security;
+using Joignable.Infrastructure.WhatsApp;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -41,9 +42,12 @@ public static class DependencyInjection
         services.AddScoped<IPilotInviteRepository, PilotInviteRepository>();
         services.AddScoped<UserContacts>();
         services.AddScoped<PilotInviteService>();
+        services.AddScoped<VerificationService>();
+        services.AddScoped<WhatsAppInboundProcessor>();
         services.AddScoped<IAuditLog, AuditLog>();
         services.AddScoped<IAuditChainVerifier, AuditChainVerifier>();
 
+        services.AddOptions<WhatsAppOptions>().Bind(configuration.GetSection(WhatsAppOptions.SectionName));
         services.AddOptions<CryptoOptions>()
             .Bind(configuration.GetSection(CryptoOptions.SectionName))
             .ValidateOnStart();

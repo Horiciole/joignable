@@ -30,6 +30,14 @@ public sealed class JoignableFactory : WebApplicationFactory<Program>, IAsyncLif
             FilePath.Of("/docker-entrypoint-initdb.d/01-roles.sh"))
         .Build();
 
+    public const string WhatsAppAppSecret = "test-whatsapp-secret";
+    public const string WhatsAppVerifyToken = "test-verify-token";
+
+    // Une seule fois par instance : un hôte dérivé (WithWebHostBuilder) lit et écrit les mêmes données.
+    private readonly string _encryptionKey = Key();
+    private readonly string _lookupKey = Key();
+    private readonly string _pepper = Key();
+
     /// <summary>Connexion du rôle de l’application (droits limités).</summary>
     public string AppConnectionString => ConnectionFor("joignable_app", AppPassword);
 
@@ -58,18 +66,21 @@ public sealed class JoignableFactory : WebApplicationFactory<Program>, IAsyncLif
         builder.UseEnvironment("Testing");
         builder.ConfigureAppConfiguration((_, config) =>
         {
-            static string Key() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Joignable"] = AppConnectionString,
                 ["Database:MigrateOnStartup"] = "false",
                 ["Crypto:CurrentKeyId"] = "test",
-                ["Crypto:EncryptionKeys:test"] = Key(),
-                ["Crypto:LookupKey"] = Key(),
-                ["Crypto:Pepper"] = Key(),
+                ["Crypto:EncryptionKeys:test"] = _encryptionKey,
+                ["Crypto:LookupKey"] = _lookupKey,
+                ["Crypto:Pepper"] = _pepper,
+                ["WhatsApp:AppSecret"] = WhatsAppAppSecret,
+                ["WhatsApp:VerifyToken"] = WhatsAppVerifyToken,
             });
         });
     }
+
+    private static string Key() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
 
     private string ConnectionFor(string username, string password) =>
         new NpgsqlConnectionStringBuilder(_db.GetConnectionString()) { Username = username, Password = password }

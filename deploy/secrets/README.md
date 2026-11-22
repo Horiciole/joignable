@@ -15,6 +15,8 @@ Le script `scripts/install-prod.sh` les génère s’ils n’existent pas. Pour 
 | `crypto_key_1` | Clé AES-256 : `openssl rand -base64 32` |
 | `crypto_lookup_key` | Clé HMAC des empreintes : `openssl rand -base64 32` |
 | `crypto_pepper` | Poivre des codes et jetons : `openssl rand -base64 32` |
+| `whatsapp_app_secret` | Secret de l’application Meta (tableau de bord Meta, « Paramètres de l’application ») : clé de la signature `X-Hub-Signature-256`. Vide, le webhook refuse tout. |
+| `whatsapp_verify_token` | Jeton choisi pour l’inscription du webhook chez Meta (`hub.verify_token`) : `openssl rand -base64 24` |
 
 Règles :
 

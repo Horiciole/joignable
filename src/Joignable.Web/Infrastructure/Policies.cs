@@ -26,4 +26,5 @@ public static class RateLimits
 {
     public const string PublicToken = nameof(PublicToken);
     public const string Admin = nameof(Admin);
+    public const string WhatsAppWebhook = nameof(WhatsAppWebhook);
 }

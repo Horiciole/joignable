@@ -4,6 +4,7 @@ using System.Security.Claims;
 using System.Threading.RateLimiting;
 using Joignable.Domain.Enums;
 using Joignable.Infrastructure.Persistence;
+using Joignable.Web.Webhooks;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.HttpOverrides;
@@ -104,6 +105,10 @@ internal static class WebSetup
             o.AddPolicy(RateLimits.Admin, ctx => RateLimitPartition.GetFixedWindowLimiter(
                 ctx.User.FindFirstValue(ClaimTypes.NameIdentifier) ?? "anonyme",
                 _ => new FixedWindowRateLimiterOptions { PermitLimit = 30, Window = TimeSpan.FromMinutes(1) }));
+            // Limite globale : tous les appels viennent de Meta, l’adresse ne distingue rien.
+            o.AddPolicy(RateLimits.WhatsAppWebhook, _ => RateLimitPartition.GetFixedWindowLimiter(
+                "whatsapp",
+                _ => new FixedWindowRateLimiterOptions { PermitLimit = 600, Window = TimeSpan.FromMinutes(1) }));
         });
 
         services.AddResponseCompression(o =>
@@ -159,6 +164,7 @@ internal static class WebSetup
         app.UseAuthorization();
 
         app.MapHealthChecks("/sante").DisableHttpMetrics();
+        app.MapWhatsAppWebhook();
         app.MapStaticAssets();
         app.MapRazorPages().WithStaticAssets();
 
