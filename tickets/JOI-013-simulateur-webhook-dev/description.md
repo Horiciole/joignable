@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | En cours |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-012](../JOI-012-webhook-whatsapp/) |
 | Références | Spécifications techniques §11 (environnements : simulateur de webhook) |

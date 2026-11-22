@@ -124,6 +124,8 @@ internal static class WebSetup
             o.IncludeSubDomains = true;
         });
 
+        services.AddHttpClient();
+
         services.AddHealthChecks().AddDbContextCheck<JoignableDbContext>("base");
 
         return services;

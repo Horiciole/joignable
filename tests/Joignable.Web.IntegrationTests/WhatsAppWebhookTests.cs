@@ -1,6 +1,5 @@
 using System.Net;
 using System.Text;
-using System.Text.Json;
 using Joignable.Application.Verifications;
 using Joignable.Domain.Enums;
 using Joignable.Domain.Verifications;
@@ -40,41 +39,8 @@ public sealed class WhatsAppWebhookTests(JoignableFactory factory)
         return Assert.IsType<Verification>(verification);
     }
 
-    internal static byte[] Payload(string fromE164, string text, string messageId) =>
-        JsonSerializer.SerializeToUtf8Bytes(new
-        {
-            @object = "whatsapp_business_account",
-            entry = new[]
-            {
-                new
-                {
-                    id = "0",
-                    changes = new[]
-                    {
-                        new
-                        {
-                            field = "messages",
-                            value = new
-                            {
-                                messaging_product = "whatsapp",
-                                metadata = new { display_phone_number = "237600000000", phone_number_id = "0" },
-                                messages = new[]
-                                {
-                                    new
-                                    {
-                                        from = fromE164.TrimStart('+'),
-                                        id = messageId,
-                                        timestamp = "0",
-                                        type = "text",
-                                        text = new { body = text },
-                                    },
-                                },
-                            },
-                        },
-                    },
-                },
-            },
-        });
+    private static byte[] Payload(string fromE164, string text, string messageId) =>
+        WhatsAppPayload.BuildTextMessage(fromE164, text, messageId);
 
     private static Task<HttpResponseMessage> PostAsync(HttpClient client, byte[] body, string? signature)
     {

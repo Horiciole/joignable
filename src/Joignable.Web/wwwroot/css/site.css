@@ -420,6 +420,11 @@ svg {
   color: var(--lagune-profonde);
   font-size: 0.9375rem;
   line-height: 1.47;
+  overflow-wrap: anywhere; /* identifiants longs sans espace */
+}
+
+.notice p {
+  min-width: 0;
 }
 
 .notice svg {

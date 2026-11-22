@@ -93,7 +93,16 @@ Pages utiles :
 
 - <http://localhost:5080/> : accueil ;
 - <http://localhost:5080/dev/composants> : vitrine des composants de la charte (développement uniquement) ;
+- <http://localhost:5080/dev/whatsapp> : simulateur WhatsApp (développement uniquement) : ouvre une vérification de test et envoie au webhook un message signé, comme Meta ;
 - <http://localhost:5080/sante> : vérification de santé (base de données comprise).
+
+**Simuler un message WhatsApp** sans téléphone ni compte Meta, application lancée :
+
+```bash
+scripts/simulate-whatsapp.sh +237670000001 "Joignable : mon code est ABCD-EFGH"
+```
+
+Le script (qui demande `jq`) signe le message avec le secret de développement ; `JOIGNABLE_WHATSAPP_SECRET` et `JOIGNABLE_URL` permettent de viser une autre instance.
 
 Les journaux sortent en JSON sur la console (Serilog). Aucune coordonnée ne doit y apparaître : les propriétés nommées comme un numéro ou un e-mail sont masquées.
 
@@ -115,7 +124,7 @@ Les tests de parcours sont ignorés tant que `JOIGNABLE_E2E_BASE_URL` n’est pa
 JOIGNABLE_E2E_BASE_URL=http://localhost:5080 dotnet test tests/Joignable.E2E
 ```
 
-Si Chromium est déjà installé ailleurs, indiquez son chemin dans `JOIGNABLE_E2E_CHROMIUM`.
+Si Chromium est déjà installé ailleurs, indiquez son chemin dans `JOIGNABLE_E2E_CHROMIUM`. Les parcours qui passent par WhatsApp utilisent `WhatsAppSimulator` (requête signée) : l’application doit tourner en `Development`, ou `JOIGNABLE_E2E_WHATSAPP_SECRET` doit contenir son secret.
 
 ### 1.5 Base de données
 
@@ -241,6 +250,8 @@ L’application lit ses secrets dans `/run/secrets` (un fichier par clé, `__` s
 | `SMS_FALLBACK_ENABLED` | active le repli SMS |
 | `REQUESTER_SIGNUP_OPEN` | ouvre l’inscription des demandeurs |
 | `READ_ONLY_MODE` | fige l’application en cas d’incident |
+| `WHATSAPP_PHONE_NUMBER_ID` | identifiant Meta du numéro de l’application ; les messages adressés à un autre numéro sont ignorés |
+| `WHATSAPP_BUSINESS_NUMBER` | numéro de l’application en E.164, pour le lien `wa.me` |
 | `BACKUP_AGE_RECIPIENT` | clé publique `age` des sauvegardes |
 | `BACKUP_DIR` | dossier local des sauvegardes |
 

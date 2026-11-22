@@ -14,4 +14,8 @@
   <ItemGroup>
     <Using Include="Xunit" />
   </ItemGroup>
+  <ItemGroup>
+    <!-- Format et signature des messages WhatsApp simulés (JOI-013). -->
+    <ProjectReference Include="..\..\src\Joignable.Infrastructure\Joignable.Infrastructure.csproj" />
+  </ItemGroup>
 </Project>

@@ -1,0 +1,43 @@
+@page "/dev/whatsapp"
+@model WhatsAppModel
+@{
+    ViewData["Title"] = "Simulateur WhatsApp";
+}
+<section class="stack">
+  <h1>Simulateur WhatsApp</h1>
+  <p class="help">Page visible en développement uniquement. Le message est signé avec <code>WhatsApp:AppSecret</code> et envoyé au webhook comme le ferait Meta.</p>
+
+  @if (Model.Result is not null)
+  {
+    <partial name="_Notice" model="@((Model.Result, false))" />
+  }
+
+  <form method="post" class="stack" novalidate>
+    <div asp-validation-summary="ModelOnly" class="help"></div>
+    <div class="field">
+      <label asp-for="From"></label>
+      <input asp-for="From" type="tel" inputmode="tel" autocomplete="off">
+      <span asp-validation-for="From" class="help"></span>
+    </div>
+
+    <fieldset class="chips">
+      <legend>Usage d’une vérification de test</legend>
+      @foreach (var purpose in Enum.GetValues<VerificationPurpose>())
+      {
+        <label class="chip"><input type="radio" asp-for="Purpose" value="@purpose"><span>@purpose</span></label>
+      }
+    </fieldset>
+    <div class="actions">
+      <button class="btn btn--secondary" type="submit" asp-page-handler="Start">Ouvrir une vérification de test</button>
+    </div>
+
+    <div class="field">
+      <label asp-for="Text"></label>
+      <textarea asp-for="Text" rows="3"></textarea>
+      <span class="help">Collez le message pré-rempli de la page d’attente, ou modifiez le code pour simuler une erreur.</span>
+    </div>
+    <div class="actions">
+      <button class="btn btn--primary" type="submit" asp-page-handler="Send">Envoyer le message</button>
+    </div>
+  </form>
+</section>

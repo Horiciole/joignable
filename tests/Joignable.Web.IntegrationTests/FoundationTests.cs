@@ -70,10 +70,12 @@ public sealed class FoundationTests(JoignableFactory factory)
         Assert.NotEqual(HttpStatusCode.OK, response.StatusCode);
     }
 
-    [Fact]
-    public async Task VitrineDesComposants_InvisibleHorsDeveloppement()
+    [Theory]
+    [InlineData("/dev/composants")]
+    [InlineData("/dev/whatsapp")]
+    public async Task PagesDeDeveloppement_InvisiblesHorsDeveloppement(string path)
     {
-        var response = await Client().GetAsync(new Uri("/dev/composants", UriKind.Relative));
+        var response = await Client().GetAsync(new Uri(path, UriKind.Relative));
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
     }
