@@ -1,4 +1,5 @@
 using Joignable.Application.Abstractions;
+using Joignable.Domain.Audit;
 using Joignable.Domain.Consents;
 using Joignable.Domain.Invites;
 using Joignable.Domain.Users;
@@ -28,6 +29,10 @@ public sealed class JoignableDbContext(DbContextOptions<JoignableDbContext> opti
     public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
 
     public DbSet<PilotInvite> PilotInvites => Set<PilotInvite>();
+
+    public DbSet<AccessLogEntry> AccessLog => Set<AccessLogEntry>();
+
+    public DbSet<AdminAuditEntry> AdminAuditLog => Set<AdminAuditEntry>();
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

@@ -1,9 +1,11 @@
 using Joignable.Application.Abstractions;
+using Joignable.Application.Audit;
 using Joignable.Application.Consents;
 using Joignable.Application.Invites;
 using Joignable.Application.Users;
 using Joignable.Application.Verifications;
 using Joignable.Domain.Access;
+using Joignable.Infrastructure.Audit;
 using Joignable.Infrastructure.Contacts;
 using Joignable.Infrastructure.Messaging;
 using Joignable.Infrastructure.Persistence;
@@ -39,6 +41,8 @@ public static class DependencyInjection
         services.AddScoped<IPilotInviteRepository, PilotInviteRepository>();
         services.AddScoped<UserContacts>();
         services.AddScoped<PilotInviteService>();
+        services.AddScoped<IAuditLog, AuditLog>();
+        services.AddScoped<IAuditChainVerifier, AuditChainVerifier>();
 
         services.AddOptions<CryptoOptions>()
             .Bind(configuration.GetSection(CryptoOptions.SectionName))

@@ -1,22 +1,51 @@
 using System.Security.Cryptography;
+using DotNet.Testcontainers.Builders;
+using Joignable.Infrastructure.Persistence;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
+using Npgsql;
 using Testcontainers.PostgreSql;
 
 namespace Joignable.Web.IntegrationTests;
 
 /// <summary>
-/// Démarre l’application sur une vraie base PostgreSQL jetable (Testcontainers).
+/// Démarre l’application sur une vraie base PostgreSQL jetable (Testcontainers), avec les mêmes rôles
+/// qu’en production : <c>deploy/postgres/init/01-roles.sh</c> les crée, les migrations passent par
+/// <c>joignable_migrator</c> et l’application se connecte en <c>joignable_app</c>.
 /// Exige Docker sur la machine qui lance les tests.
 /// </summary>
 public sealed class JoignableFactory : WebApplicationFactory<Program>, IAsyncLifetime
 {
+    private const string MigratorPassword = "test-migrator";
+    private const string AppPassword = "test-app";
+
     private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:17-alpine")
         .WithDatabase("joignable")
+        .WithEnvironment("JOIGNABLE_MIGRATOR_PASSWORD", MigratorPassword)
+        .WithEnvironment("JOIGNABLE_APP_PASSWORD", AppPassword)
+        .WithResourceMapping(
+            File.ReadAllBytes(Path.Combine(RepositoryRoot(), "deploy", "postgres", "init", "01-roles.sh")),
+            FilePath.Of("/docker-entrypoint-initdb.d/01-roles.sh"))
         .Build();
 
-    public async Task InitializeAsync() => await _db.StartAsync();
+    /// <summary>Connexion du rôle de l’application (droits limités).</summary>
+    public string AppConnectionString => ConnectionFor("joignable_app", AppPassword);
+
+    /// <summary>Connexion du superutilisateur du conteneur, pour préparer ou inspecter la base.</summary>
+    public string AdminConnectionString => _db.GetConnectionString();
+
+    public async Task InitializeAsync()
+    {
+        await _db.StartAsync();
+
+        var options = new DbContextOptionsBuilder<JoignableDbContext>()
+            .UseNpgsql(ConnectionFor("joignable_migrator", MigratorPassword))
+            .Options;
+        await using var context = new JoignableDbContext(options);
+        await context.Database.MigrateAsync();
+    }
 
     async Task IAsyncLifetime.DisposeAsync()
     {
@@ -32,14 +61,31 @@ public sealed class JoignableFactory : WebApplicationFactory<Program>, IAsyncLif
             static string Key() => Convert.ToBase64String(RandomNumberGenerator.GetBytes(32));
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
-                ["ConnectionStrings:Joignable"] = _db.GetConnectionString(),
-                ["Database:MigrateOnStartup"] = "true",
+                ["ConnectionStrings:Joignable"] = AppConnectionString,
+                ["Database:MigrateOnStartup"] = "false",
                 ["Crypto:CurrentKeyId"] = "test",
                 ["Crypto:EncryptionKeys:test"] = Key(),
                 ["Crypto:LookupKey"] = Key(),
                 ["Crypto:Pepper"] = Key(),
             });
         });
+    }
+
+    private string ConnectionFor(string username, string password) =>
+        new NpgsqlConnectionStringBuilder(_db.GetConnectionString()) { Username = username, Password = password }
+            .ConnectionString;
+
+    private static string RepositoryRoot()
+    {
+        for (var dir = new DirectoryInfo(AppContext.BaseDirectory); dir is not null; dir = dir.Parent)
+        {
+            if (File.Exists(Path.Combine(dir.FullName, "Joignable.sln")))
+            {
+                return dir.FullName;
+            }
+        }
+
+        throw new InvalidOperationException("Racine du dépôt introuvable (Joignable.sln).");
     }
 }
 
