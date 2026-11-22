@@ -418,11 +418,11 @@ Le MVP se construit en sept jalons, chacun fermant sur un critère vérifiable ;
 **Questions techniques ouvertes.**
 
 - [ ] Hébergeur et région du serveur : latence depuis Yaoundé, résidence des données, avis du juriste.
-- [ ] Fournisseur de SMS pour le repli : couverture au Cameroun, coût, délivrabilité.
-- [ ] Fournisseur d’e-mail transactionnel ou serveur SMTP.
+- [ ] Fournisseur de SMS pour le repli : couverture au Cameroun, coût, délivrabilité ; chercher un opérateur avec un palier gratuit si possible (ticket JOI-006).
+- [x] Fournisseur d’e-mail : une boîte e-mail LWS en SMTP pour commencer, vu le faible nombre d’utilisateurs (ticket JOI-005).
 - [ ] API Cloud de Meta en direct, ou via un partenaire.
 - [ ] Qui développe et qui exploite : compétences .NET disponibles et temps de maintenance.
 - [ ] Service de captcha.
 - [ ] Stockage des pièces d’identité : disque chiffré ou stockage objet.
 - [ ] Qui contrôle les identités à la main pendant le pilote, et avec quelle disponibilité.
-- [ ] Version exacte de .NET au démarrage et rythme des mises à jour.
+- [x] Version exacte de .NET au démarrage : .NET 10 (LTS), paquets figés sur la ligne 10.x (ticket JOI-001).
