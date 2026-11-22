@@ -217,11 +217,10 @@ public sealed class DataModelTests(JoignableFactory factory)
         await using (var scope = Scope())
         {
             var sp = scope.ServiceProvider;
-            var invite = await sp.GetRequiredService<IPilotInviteRepository>().FindByCodeAsync(code);
-            Assert.NotNull(invite);
-            Assert.True(invite.TryUse(userId, now));
-            Assert.False(invite.TryUse(userId, now));
-            await sp.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+            var repo = sp.GetRequiredService<IPilotInviteRepository>();
+            Assert.NotNull(await repo.FindByCodeAsync(code));
+            Assert.True(await repo.TryConsumeAsync(code, userId, now));
+            Assert.False(await repo.TryConsumeAsync(code, userId, now));
         }
 
         await using (var scope = Scope())

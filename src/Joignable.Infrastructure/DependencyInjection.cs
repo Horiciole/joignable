@@ -38,6 +38,7 @@ public static class DependencyInjection
         services.AddScoped<IConsentRepository, ConsentRepository>();
         services.AddScoped<IPilotInviteRepository, PilotInviteRepository>();
         services.AddScoped<UserContacts>();
+        services.AddScoped<PilotInviteService>();
 
         services.AddOptions<CryptoOptions>()
             .Bind(configuration.GetSection(CryptoOptions.SectionName))

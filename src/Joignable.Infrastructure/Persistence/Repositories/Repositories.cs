@@ -85,7 +85,19 @@ internal sealed class PilotInviteRepository(JoignableDbContext db, ISecretHasher
     public Task<PilotInvite?> FindByCodeAsync(string code, CancellationToken cancellationToken = default)
     {
         var hash = hasher.Hash(code);
-        return db.PilotInvites.FirstOrDefaultAsync(i => i.CodeHash == hash, cancellationToken);
+        return db.PilotInvites.AsNoTracking().FirstOrDefaultAsync(i => i.CodeHash == hash, cancellationToken);
+    }
+
+    public async Task<bool> TryConsumeAsync(
+        string code, Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var hash = hasher.Hash(code);
+        var updated = await db.PilotInvites
+            .Where(i => i.CodeHash == hash && i.UsedAt == null && i.ExpiresAt > now)
+            .ExecuteUpdateAsync(
+                set => set.SetProperty(i => i.UsedAt, now).SetProperty(i => i.UsedByUserId, userId),
+                cancellationToken);
+        return updated == 1;
     }
 
     public void Add(PilotInvite invite) => db.PilotInvites.Add(invite);

@@ -1,0 +1,69 @@
+using System.Globalization;
+using Joignable.Application.Invites;
+
+namespace Joignable.Web.Commands;
+
+/// <summary>
+/// Commandes d’administration lancées avec le même exécutable que l’application, par exemple
+/// <c>docker compose run --rm app invitations creer --nombre 20 --jours 30</c>.
+/// Elles utilisent la configuration et les secrets de l’application, puis s’arrêtent.
+/// </summary>
+internal static class AdminCommands
+{
+    public static bool IsCommand(string[] args) => args is ["invitations", ..];
+
+    /// <summary>Exécute la commande et renvoie le code de sortie du processus.</summary>
+    public static async Task<int> RunAsync(IServiceProvider services, string[] args, TextWriter output, TextWriter error)
+    {
+        ArgumentNullException.ThrowIfNull(args);
+        ArgumentNullException.ThrowIfNull(output);
+        ArgumentNullException.ThrowIfNull(error);
+
+        if (args is not ["invitations", "creer", .. var options])
+        {
+            await error.WriteLineAsync(Usage);
+            return 2;
+        }
+
+        if (!TryReadInt(options, "--nombre", 1, out var count)
+            || !TryReadInt(options, "--jours", 30, out var days)
+            || count is < 1 or > PilotInviteService.MaxBatchSize
+            || days is < 1 or > 365)
+        {
+            await error.WriteLineAsync(Usage);
+            return 2;
+        }
+
+        await using var scope = services.CreateAsyncScope();
+        var invites = scope.ServiceProvider.GetRequiredService<PilotInviteService>();
+        var codes = await invites.CreateBatchAsync(count, TimeSpan.FromDays(days), createdBy: null);
+
+        // Sortie standard uniquement : les codes ne passent jamais par les journaux.
+        foreach (var code in codes)
+        {
+            await output.WriteLineAsync(code);
+        }
+
+        await error.WriteLineAsync(string.Create(
+            CultureInfo.GetCultureInfo("fr"),
+            $"{codes.Count} code(s) créé(s), valables {days} jour(s). Ils ne seront plus jamais affichés."));
+        return 0;
+    }
+
+    private const string Usage =
+        "Usage : invitations creer [--nombre N (1 à 500, défaut 1)] [--jours J (1 à 365, défaut 30)]";
+
+    private static bool TryReadInt(string[] options, string name, int defaultValue, out int value)
+    {
+        var index = Array.IndexOf(options, name);
+        if (index < 0)
+        {
+            value = defaultValue;
+            return true;
+        }
+
+        value = 0;
+        return index + 1 < options.Length
+            && int.TryParse(options[index + 1], NumberStyles.None, CultureInfo.InvariantCulture, out value);
+    }
+}

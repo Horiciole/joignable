@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-010](../JOI-010-modele-donnees-socle/) |
 | Références | Spécifications techniques §4 (PilotInvites), §11 (RegistrationOpen) |
@@ -24,4 +24,4 @@ Générer, distribuer et consommer des codes d’invitation à usage unique.
 
 ## Critères d’acceptation
 
-- [ ] Un code ne sert qu’une fois, même avec deux inscriptions simultanées.
+- [x] Un code ne sert qu’une fois, même avec deux inscriptions simultanées.

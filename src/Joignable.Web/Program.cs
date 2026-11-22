@@ -1,4 +1,5 @@
 using Joignable.Infrastructure;
+using Joignable.Web.Commands;
 using Joignable.Web.Infrastructure;
 using Serilog;
 
@@ -19,6 +20,12 @@ try
     builder.Services.AddJoignableWeb(builder.Configuration, builder.Environment);
 
     var app = builder.Build();
+
+    if (AdminCommands.IsCommand(args))
+    {
+        Environment.ExitCode = await AdminCommands.RunAsync(app.Services, args, Console.Out, Console.Error);
+        return;
+    }
 
     await app.ApplyMigrationsIfConfiguredAsync();
     app.UseJoignablePipeline();
