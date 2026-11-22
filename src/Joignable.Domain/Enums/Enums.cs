@@ -24,3 +24,9 @@ public enum AccessAction { RevealOne, RevealNext, Relay }
 public enum IdentityCheckStatus { Submitted, Approved, Rejected }
 
 public enum ReportStatus { New, UnderReview, Upheld, Rejected }
+
+public enum ConsentDocumentKind { Terms, Privacy, RelationConsent }
+
+public enum ConsentSubjectKind { Holder, Relation }
+
+public enum ConsentProof { WhatsApp, Sms, Web }

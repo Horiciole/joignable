@@ -1,0 +1,92 @@
+using Joignable.Application.Abstractions;
+using Joignable.Application.Consents;
+using Joignable.Application.Invites;
+using Joignable.Application.Users;
+using Joignable.Application.Verifications;
+using Joignable.Domain.Consents;
+using Joignable.Domain.Enums;
+using Joignable.Domain.Invites;
+using Joignable.Domain.Users;
+using Joignable.Domain.Verifications;
+using Microsoft.EntityFrameworkCore;
+
+namespace Joignable.Infrastructure.Persistence.Repositories;
+
+internal sealed class UserRepository(JoignableDbContext db, ILookupHasher hasher) : IUserRepository
+{
+    public Task<User?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        db.Users.FirstOrDefaultAsync(u => u.Id == id, cancellationToken);
+
+    public Task<User?> FindByPhoneAsync(string phoneE164, CancellationToken cancellationToken = default)
+    {
+        var hash = hasher.Hash(phoneE164);
+        return db.Users.FirstOrDefaultAsync(u => u.PhoneHash == hash, cancellationToken);
+    }
+
+    public Task<User?> FindByEmailAsync(string email, CancellationToken cancellationToken = default)
+    {
+        var hash = hasher.Hash(email);
+        return db.Users.FirstOrDefaultAsync(u => u.EmailHash == hash, cancellationToken);
+    }
+
+    public void Add(User user) => db.Users.Add(user);
+}
+
+internal sealed class VerificationRepository(JoignableDbContext db, ILookupHasher hasher) : IVerificationRepository
+{
+    public Task<Verification?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default) =>
+        db.Verifications.FirstOrDefaultAsync(v => v.Id == id, cancellationToken);
+
+    public Task<bool> ProviderMessageExistsAsync(string providerMessageId, CancellationToken cancellationToken = default) =>
+        db.Verifications.AnyAsync(v => v.ProviderMessageId == providerMessageId, cancellationToken);
+
+    public async Task<IReadOnlyList<Verification>> ListOpenForPhoneAsync(
+        string phoneE164, DateTimeOffset now, CancellationToken cancellationToken = default)
+    {
+        var hash = hasher.Hash(phoneE164);
+        return await db.Verifications
+            .Where(v => v.ExpectedPhoneHash == hash && v.Status == VerificationStatus.Pending && v.ExpiresAt > now)
+            .OrderByDescending(v => v.CreatedAt)
+            .ToListAsync(cancellationToken);
+    }
+
+    public Task<int> CountCreatedForPhoneSinceAsync(
+        string phoneE164, DateTimeOffset since, CancellationToken cancellationToken = default)
+    {
+        var hash = hasher.Hash(phoneE164);
+        return db.Verifications.CountAsync(v => v.ExpectedPhoneHash == hash && v.CreatedAt >= since, cancellationToken);
+    }
+
+    public void Add(Verification verification) => db.Verifications.Add(verification);
+}
+
+internal sealed class ConsentRepository(JoignableDbContext db) : IConsentRepository
+{
+    public Task<ConsentDocument?> FindLatestAsync(ConsentDocumentKind kind, CancellationToken cancellationToken = default) =>
+        db.ConsentDocuments.Where(d => d.Kind == kind).OrderByDescending(d => d.Version).FirstOrDefaultAsync(cancellationToken);
+
+    public Task<ConsentDocument?> FindAsync(ConsentDocumentKind kind, int version, CancellationToken cancellationToken = default) =>
+        db.ConsentDocuments.FirstOrDefaultAsync(d => d.Kind == kind && d.Version == version, cancellationToken);
+
+    public async Task<IReadOnlyList<ConsentRecord>> ListRecordsAsync(
+        ConsentSubjectKind subjectKind, Guid subjectId, CancellationToken cancellationToken = default) =>
+        await db.ConsentRecords
+            .Where(r => r.SubjectKind == subjectKind && r.SubjectId == subjectId)
+            .OrderBy(r => r.AcceptedAt)
+            .ToListAsync(cancellationToken);
+
+    public void Add(ConsentDocument document) => db.ConsentDocuments.Add(document);
+
+    public void Add(ConsentRecord record) => db.ConsentRecords.Add(record);
+}
+
+internal sealed class PilotInviteRepository(JoignableDbContext db, ISecretHasher hasher) : IPilotInviteRepository
+{
+    public Task<PilotInvite?> FindByCodeAsync(string code, CancellationToken cancellationToken = default)
+    {
+        var hash = hasher.Hash(code);
+        return db.PilotInvites.FirstOrDefaultAsync(i => i.CodeHash == hash, cancellationToken);
+    }
+
+    public void Add(PilotInvite invite) => db.PilotInvites.Add(invite);
+}

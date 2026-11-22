@@ -1,21 +1,49 @@
+using Joignable.Application.Abstractions;
+using Joignable.Domain.Consents;
+using Joignable.Domain.Invites;
+using Joignable.Domain.Users;
+using Joignable.Domain.Verifications;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace Joignable.Infrastructure.Persistence;
 
 /// <summary>
-/// Contexte EF Core. Les tables métier (spécifications §4) arrivent avec les jalons M2 à M4 ;
-/// pour l’instant il porte les clés de protection des données, gardées en base pour que
-/// le serveur reste sans état.
+/// Contexte EF Core (spécifications §4). Il porte aussi les clés de protection des données,
+/// gardées en base pour que le serveur reste sans état.
 /// </summary>
 public sealed class JoignableDbContext(DbContextOptions<JoignableDbContext> options)
-    : DbContext(options), IDataProtectionKeyContext
+    : DbContext(options), IDataProtectionKeyContext, IUnitOfWork
 {
     public DbSet<DataProtectionKey> DataProtectionKeys => Set<DataProtectionKey>();
+
+    public DbSet<User> Users => Set<User>();
+
+    public DbSet<UserRoleAssignment> UserRoles => Set<UserRoleAssignment>();
+
+    public DbSet<Verification> Verifications => Set<Verification>();
+
+    public DbSet<ConsentDocument> ConsentDocuments => Set<ConsentDocument>();
+
+    public DbSet<ConsentRecord> ConsentRecords => Set<ConsentRecord>();
+
+    public DbSet<PilotInvite> PilotInvites => Set<PilotInvite>();
+
+    protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
+    {
+        ArgumentNullException.ThrowIfNull(configurationBuilder);
+
+        // Énumérations en texte : la base reste lisible et l’ordre des valeurs peut changer sans migration.
+        foreach (var enumType in EnumConventions.DomainEnums)
+        {
+            configurationBuilder.Properties(enumType).HaveConversion<string>();
+        }
+    }
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
         ArgumentNullException.ThrowIfNull(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(JoignableDbContext).Assembly);
+        EnumConventions.AddCheckConstraints(modelBuilder);
     }
 }

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-001](../JOI-001-mise-en-place-depot/) |
 | Références | Spécifications techniques §4 (Users, UserRoles, Verifications, ConsentDocuments, ConsentRecords, PilotInvites) |
@@ -30,6 +30,6 @@ Créer les entités, leurs configurations EF Core et la migration, selon les con
 
 ## Critères d’acceptation
 
-- [ ] Migration générée, rétrocompatible, appliquée sur une base vide.
-- [ ] Test d’intégration : une valeur `PhoneEnc` copiée d’une ligne à l’autre ne se déchiffre pas.
-- [ ] `dotnet ef migrations has-pending-model-changes` ne signale rien en CI.
+- [x] Migration générée, rétrocompatible, appliquée sur une base vide.
+- [x] Test d’intégration : une valeur `PhoneEnc` copiée d’une ligne à l’autre ne se déchiffre pas.
+- [x] `dotnet ef migrations has-pending-model-changes` ne signale rien en CI.

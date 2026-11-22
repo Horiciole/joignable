@@ -1,11 +1,15 @@
 using Joignable.Application.Abstractions;
+using Joignable.Application.Consents;
+using Joignable.Application.Invites;
+using Joignable.Application.Users;
+using Joignable.Application.Verifications;
 using Joignable.Domain.Access;
 using Joignable.Infrastructure.Contacts;
 using Joignable.Infrastructure.Messaging;
 using Joignable.Infrastructure.Persistence;
+using Joignable.Infrastructure.Persistence.Repositories;
 using Joignable.Infrastructure.Security;
 using Microsoft.EntityFrameworkCore;
-using Microsoft.EntityFrameworkCore.Diagnostics;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 
@@ -27,9 +31,13 @@ public static class DependencyInjection
             }
 
             o.UseNpgsql(connectionString);
-            // Les configurations d’entités arrivent avec les tables métier (M2 à M4).
-            o.ConfigureWarnings(w => w.Ignore(CoreEventId.NoEntityTypeConfigurationsWarning));
         });
+        services.AddScoped<IUnitOfWork>(sp => sp.GetRequiredService<JoignableDbContext>());
+        services.AddScoped<IUserRepository, UserRepository>();
+        services.AddScoped<IVerificationRepository, VerificationRepository>();
+        services.AddScoped<IConsentRepository, ConsentRepository>();
+        services.AddScoped<IPilotInviteRepository, PilotInviteRepository>();
+        services.AddScoped<UserContacts>();
 
         services.AddOptions<CryptoOptions>()
             .Bind(configuration.GetSection(CryptoOptions.SectionName))

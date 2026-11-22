@@ -55,7 +55,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 
 | Ticket | Titre | Statut | Dépend de |
 | --- | --- | --- | --- |
-| [JOI-010](JOI-010-modele-donnees-socle/) | Modèle de données socle : utilisateurs, vérifications, consentements, invitations | À faire | JOI-001 |
+| [JOI-010](JOI-010-modele-donnees-socle/) | Modèle de données socle : utilisateurs, vérifications, consentements, invitations | Terminé | JOI-001 |
 | [JOI-011](JOI-011-documents-consentement/) | CGU, politique de confidentialité et consentements versionnés | À faire | JOI-010, JOI-007 |
 | [JOI-012](JOI-012-webhook-whatsapp/) | Webhook WhatsApp entrant | À faire | JOI-010, JOI-003 |
 | [JOI-013](JOI-013-simulateur-webhook-dev/) | Simulateur de webhook WhatsApp pour le développement | À faire | JOI-012 |
