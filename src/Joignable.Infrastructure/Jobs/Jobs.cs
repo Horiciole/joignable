@@ -1,6 +1,7 @@
 using Joignable.Application.Abstractions;
 using Joignable.Application.Outbox;
 using Joignable.Application.Verifications;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using Microsoft.Extensions.Options;
@@ -71,4 +72,62 @@ public sealed partial class ExpirationJob(
 
     [LoggerMessage(Level = LogLevel.Information, Message = "Expiration : {Count} vérification(s) expirée(s)")]
     private static partial void LogExpired(ILogger logger, int count);
+}
+
+/// <summary>
+/// Réécriture, chaque jour, des valeurs chiffrées avec une ancienne clé (rotation, spécifications §8) :
+/// coordonnées et secrets des comptes, destinataires de l’Outbox en attente. Par lots, sans tout charger.
+/// </summary>
+public sealed partial class ReencryptionJob(
+    IServiceScopeFactory scopes, IOptionsMonitor<JobsOptions> options, ILogger<ReencryptionJob> logger)
+    : ScheduledJob(scopes, options, logger)
+{
+    private const int BatchSize = 200;
+
+    public override string Name => "Rechiffrement";
+
+    public override TimeSpan Interval => TimeSpan.FromDays(1);
+
+    public override long LockKey => 0x4A4F_4943_4A4F_4203; // « JOICJOB » 3
+
+    protected override async Task ExecuteOnceAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var db = services.GetRequiredService<Persistence.JoignableDbContext>();
+        var contacts = services.GetRequiredService<Application.Users.UserContacts>();
+        var encryptor = services.GetRequiredService<IFieldEncryptor>();
+        var rewritten = 0;
+
+        var after = Guid.Empty;
+        while (true)
+        {
+            var batch = await db.Users.Where(u => u.Id.CompareTo(after) > 0).OrderBy(u => u.Id).Take(BatchSize)
+                .ToListAsync(cancellationToken);
+            if (batch.Count == 0)
+            {
+                break;
+            }
+
+            rewritten += batch.Count(contacts.Reencrypt);
+            await db.SaveChangesAsync(cancellationToken);
+            db.ChangeTracker.Clear();
+            after = batch[^1].Id;
+        }
+
+        var pending = await db.Outbox.Where(m => m.Status == Domain.Enums.OutboxStatus.Pending).ToListAsync(cancellationToken);
+        foreach (var message in pending.Where(m => encryptor.NeedsReencryption(m.ToEnc)))
+        {
+            message.ReplaceRecipientCiphertext(encryptor.Encrypt(
+                encryptor.Decrypt(message.ToEnc, message.Id, OutboxWriter.ToColumn), message.Id, OutboxWriter.ToColumn));
+            rewritten++;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        if (rewritten > 0)
+        {
+            LogRewritten(logger, rewritten);
+        }
+    }
+
+    [LoggerMessage(Level = LogLevel.Information, Message = "Rechiffrement : {Count} ligne(s) réécrite(s) avec la clé courante")]
+    private static partial void LogRewritten(ILogger logger, int count);
 }

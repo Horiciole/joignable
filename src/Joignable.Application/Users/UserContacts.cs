@@ -67,4 +67,28 @@ public sealed class UserContacts(IFieldEncryptor encryptor, ILookupHasher hasher
             ? null
             : encryptor.Decrypt(user.TotpSecretEnc, user.Id, nameof(User.TotpSecretEnc));
     }
+
+    /// <summary>
+    /// Rechiffre avec la clé courante les coordonnées et le secret TOTP chiffrés avec une ancienne clé.
+    /// Renvoie vrai si quelque chose a changé.
+    /// </summary>
+    public bool Reencrypt(User user)
+    {
+        ArgumentNullException.ThrowIfNull(user);
+        var stale = encryptor.NeedsReencryption(user.PhoneEnc)
+            || (user.EmailEnc is not null && encryptor.NeedsReencryption(user.EmailEnc))
+            || (user.TotpSecretEnc is not null && encryptor.NeedsReencryption(user.TotpSecretEnc));
+        if (!stale)
+        {
+            return false;
+        }
+
+        var email = ReadEmail(user);
+        var totp = ReadTotpSecret(user);
+        user.ReplaceCiphertexts(
+            encryptor.Encrypt(ReadPhone(user), user.Id, nameof(User.PhoneEnc)),
+            email is null ? null : encryptor.Encrypt(email, user.Id, nameof(User.EmailEnc)),
+            totp is null ? null : encryptor.Encrypt(totp, user.Id, nameof(User.TotpSecretEnc)));
+        return true;
+    }
 }

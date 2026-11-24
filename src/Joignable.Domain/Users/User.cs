@@ -138,6 +138,18 @@ public sealed class User
         RotateSecurityStamp();
     }
 
+    /// <summary>
+    /// Réécriture des valeurs chiffrées avec la clé courante (rotation, spécifications §8). Les valeurs en
+    /// clair sont les mêmes : l’empreinte de sécurité ne change pas.
+    /// </summary>
+    public void ReplaceCiphertexts(byte[] phoneEnc, byte[]? emailEnc, byte[]? totpSecretEnc)
+    {
+        ArgumentNullException.ThrowIfNull(phoneEnc);
+        PhoneEnc = phoneEnc;
+        EmailEnc = emailEnc;
+        TotpSecretEnc = totpSecretEnc;
+    }
+
     public void RotateSecurityStamp() => SecurityStamp = NewStamp();
 
     private static string NewStamp() => Guid.NewGuid().ToString("N");

@@ -8,6 +8,7 @@ using Joignable.Infrastructure.WhatsApp;
 using Joignable.Web.Account;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.DependencyInjection.Extensions;
 using OtpNet;
@@ -40,7 +41,7 @@ public sealed partial class AdminTests(JoignableFactory factory) : IClassFixture
     }
 
     /// <summary>Instance dont <paramref name="adminPhones"/> sont les super administrateurs désignés.</summary>
-    private Instance Start(string[] adminPhones, string? allowedNetwork = null)
+    private Instance Start(string[] adminPhones, string? allowedNetwork = null, Action<IWebHostBuilderLike>? configure = null)
     {
         var hashes = adminPhones.Select(HashOf).ToArray();
         var time = new LoginTests.TestTimeProvider();
@@ -61,6 +62,7 @@ public sealed partial class AdminTests(JoignableFactory factory) : IClassFixture
                 s.RemoveAll<TimeProvider>();
                 s.AddSingleton<TimeProvider>(time);
             });
+            configure?.Invoke(new IWebHostBuilderLike(b));
         });
         _ = app.Server;
         return new Instance(app, time);
@@ -331,4 +333,184 @@ public sealed partial class AdminTests(JoignableFactory factory) : IClassFixture
 
     [GeneratedRegex("<li class=\"code\">([^<]+)</li>")]
     private static partial Regex RecoveryCodePattern();
+
+    /// <summary>Accès restreint au constructeur d’hôte pour les réglages propres à un test.</summary>
+    public sealed class IWebHostBuilderLike(Microsoft.AspNetCore.Hosting.IWebHostBuilder builder)
+    {
+        /// <summary>Ajouté après la configuration du factory : l’emporte sur elle.</summary>
+        public void Setting(string key, string value) =>
+            builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection([new KeyValuePair<string, string?>(key, value)]));
+
+        public void Services(Action<IServiceCollection> configure) => builder.ConfigureServices(configure);
+    }
+
+    /// <summary>Compte les déchiffrements de coordonnées (hors clés Data Protection).</summary>
+    private sealed class SpyEncryptor(IFieldEncryptor inner) : IFieldEncryptor
+    {
+        private int _contactDecryptions;
+
+        public int ContactDecryptions => Volatile.Read(ref _contactDecryptions);
+
+        public byte[] Encrypt(string plaintext, Guid rowId, string column) => inner.Encrypt(plaintext, rowId, column);
+
+        public string Decrypt(byte[] ciphertext, Guid rowId, string column)
+        {
+            if (column is "PhoneEnc" or "EmailEnc")
+            {
+                Interlocked.Increment(ref _contactDecryptions);
+            }
+
+            return inner.Decrypt(ciphertext, rowId, column);
+        }
+
+        public bool NeedsReencryption(byte[] ciphertext) => inner.NeedsReencryption(ciphertext);
+    }
+
+    private (Instance Instance, SpyEncryptor Spy) StartWithSpy(string adminPhone)
+    {
+        SpyEncryptor? spy = null;
+        var instance = Start([adminPhone], configure: b => b.Services(s =>
+        {
+            s.RemoveAll<IFieldEncryptor>();
+            s.AddSingleton<IFieldEncryptor>(sp => spy = new SpyEncryptor(new Joignable.Infrastructure.Security.AesGcmFieldEncryptor(
+                sp.GetRequiredService<Microsoft.Extensions.Options.IOptions<Joignable.Infrastructure.Security.CryptoOptions>>())));
+        }));
+        _ = instance.Services.GetRequiredService<IFieldEncryptor>();
+        return (instance, spy!);
+    }
+
+    private static async Task<Guid> CreateHolderAsync(Instance instance, string phone)
+    {
+        await using var scope = instance.Services.CreateAsyncScope();
+        var user = scope.ServiceProvider.GetRequiredService<UserContacts>().NewUser(phone);
+        user.AddRole(UserRole.Holder);
+        scope.ServiceProvider.GetRequiredService<IUserRepository>().Add(user);
+        await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
+        return user.Id;
+    }
+
+    [Fact]
+    public async Task Coordonnees_SansMotif_RefuseesEtRienNEstDechiffre()
+    {
+        var adminPhone = NewPhone();
+        var (instance, spy) = StartWithSpy(adminPhone);
+        await using var _ = instance;
+        var browser = await LogInAsync(instance, adminPhone);
+        await EnrollAsync(instance, browser);
+        var target = await CreateHolderAsync(instance, NewPhone());
+        var before = spy.ContactDecryptions;
+
+        var page = await PageAsync(browser, $"/admin/coordonnees/{target}");
+        var empty = await PostAsync(browser, $"/admin/coordonnees/{target}", page);
+        var withContact = await PostAsync(browser, $"/admin/coordonnees/{target}", page,
+            ("Reason", "Requisition"), ("Detail", "Réquisition pour le +237 6 70 00 00 01"));
+
+        Assert.Contains("Choisissez le motif", await empty.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Contains("ni numéro ni adresse", await withContact.Content.ReadAsStringAsync(), StringComparison.Ordinal);
+        Assert.Equal(before, spy.ContactDecryptions);
+        await using var scope = instance.Services.CreateAsyncScope();
+        Assert.False(await scope.ServiceProvider.GetRequiredService<JoignableDbContext>().AdminAuditLog
+            .AnyAsync(e => e.Action == "ContactViewed" && e.TargetId == target.ToString()));
+    }
+
+    [Fact]
+    public async Task Coordonnees_SecondFacteurDePlusDeQuinzeMinutes_RedemandeLeCode()
+    {
+        var adminPhone = NewPhone();
+        var (instance, spy) = StartWithSpy(adminPhone);
+        await using var _ = instance;
+        var browser = await LogInAsync(instance, adminPhone);
+        var (secret, _) = await EnrollAsync(instance, browser);
+        var target = await CreateHolderAsync(instance, NewPhone());
+        var page = await PageAsync(browser, $"/admin/coordonnees/{target}");
+        var before = spy.ContactDecryptions;
+
+        instance.Time.Advance(TimeSpan.FromMinutes(16));
+        var get = await browser.GetAsync(new Uri($"/admin/coordonnees/{target}", UriKind.Relative));
+        var post = await PostAsync(browser, $"/admin/coordonnees/{target}", page, ("Reason", "TechnicalIncident"), ("Detail", "Incident numéro INC-2026-04"));
+
+        Assert.StartsWith("/compte/second-facteur?retour=", get.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Contains("recent=1", get.Headers.Location?.OriginalString, StringComparison.Ordinal);
+        Assert.Equal(HttpStatusCode.Redirect, post.StatusCode);
+        Assert.Equal(before, spy.ContactDecryptions);
+
+        // Un code frais rouvre l’accès et ramène à la page demandée.
+        var verified = await VerifyAsync(browser, CurrentCode(secret, instance.Time.GetUtcNow()), $"/admin/coordonnees/{target}");
+        Assert.Equal($"/admin/coordonnees/{target}", verified.Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public async Task Coordonnees_AvecMotif_JournaliseesPuisAffichees()
+    {
+        var adminPhone = NewPhone();
+        var (instance, spy) = StartWithSpy(adminPhone);
+        await using var _ = instance;
+        var browser = await LogInAsync(instance, adminPhone);
+        await EnrollAsync(instance, browser);
+        var targetPhone = NewPhone();
+        var target = await CreateHolderAsync(instance, targetPhone);
+
+        var page = await PageAsync(browser, $"/admin/coordonnees/{target}");
+        Assert.DoesNotContain(targetPhone, WebUtility.HtmlDecode(page), StringComparison.Ordinal);
+        var response = await PostAsync(browser, $"/admin/coordonnees/{target}", page, ("Reason", "UpheldReport"), ("Detail", "Signalement SIG-0042 instruit"));
+
+        var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+        Assert.Contains(targetPhone, html, StringComparison.Ordinal);
+        Assert.True(response.Headers.CacheControl?.NoStore);
+        Assert.Equal(1, spy.ContactDecryptions);
+
+        await using var scope = instance.Services.CreateAsyncScope();
+        var entry = await scope.ServiceProvider.GetRequiredService<JoignableDbContext>().AdminAuditLog
+            .Where(e => e.Action == "ContactViewed" && e.TargetId == target.ToString()).SingleAsync();
+        Assert.Equal("UpheldReport : Signalement SIG-0042 instruit", entry.Reason);
+    }
+
+    [Fact]
+    public async Task ClesDeProtectionDesDonnees_ChiffreesEnBase()
+    {
+        await using var instance = Start([]);
+        await PageAsync(instance.NewBrowser(), "/connexion"); // crée la clé si besoin
+
+        await using var scope = instance.Services.CreateAsyncScope();
+        var keys = await scope.ServiceProvider.GetRequiredService<JoignableDbContext>().DataProtectionKeys.Select(k => k.Xml).ToListAsync();
+        Assert.NotEmpty(keys);
+        Assert.All(keys, xml =>
+        {
+            Assert.Contains("joignableEncryptedKey", xml, StringComparison.Ordinal);
+            Assert.DoesNotContain("<value>", xml, StringComparison.Ordinal);
+        });
+    }
+
+    [Fact]
+    public async Task Rotation_LaTacheRechiffreAvecLaNouvelleCle()
+    {
+        var phone = NewPhone();
+        Guid id;
+        await using (var before = Start([]))
+        {
+            id = await CreateHolderAsync(before, phone);
+        }
+
+        var newKey = Convert.ToBase64String(System.Security.Cryptography.RandomNumberGenerator.GetBytes(32));
+        await using var after = Start([], configure: b =>
+        {
+            b.Setting("Crypto:EncryptionKeys:k2", newKey);
+            b.Setting("Crypto:CurrentKeyId", "k2");
+        });
+        var encryptor = after.Services.GetRequiredService<IFieldEncryptor>();
+        await using (var scope = after.Services.CreateAsyncScope())
+        {
+            var user = await scope.ServiceProvider.GetRequiredService<IUserRepository>().FindByIdAsync(id);
+            Assert.True(encryptor.NeedsReencryption(user!.PhoneEnc));
+        }
+
+        Assert.True(await after.Services.GetRequiredService<Joignable.Infrastructure.Jobs.ReencryptionJob>().RunOnceAsync());
+
+        await using (var scope = after.Services.CreateAsyncScope())
+        {
+            var user = await scope.ServiceProvider.GetRequiredService<IUserRepository>().FindByIdAsync(id);
+            Assert.False(encryptor.NeedsReencryption(user!.PhoneEnc));
+            Assert.Equal(phone, scope.ServiceProvider.GetRequiredService<UserContacts>().ReadPhone(user));
+        }
+    }
 }

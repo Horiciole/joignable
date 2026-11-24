@@ -98,7 +98,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | Ticket | Titre | Statut | Dépend de |
 | --- | --- | --- | --- |
 | [JOI-041](JOI-041-instruction-signalements/) | Instruction des signalements et sanctions | À faire | JOI-038, JOI-040 |
-| [JOI-042](JOI-042-consultation-coordonnees-cles/) | Consultation journalisée des coordonnées et protection des clés | À faire | JOI-040 |
+| [JOI-042](JOI-042-consultation-coordonnees-cles/) | Consultation journalisée des coordonnées et protection des clés | Terminé | JOI-040 |
 | [JOI-043](JOI-043-anti-abus/) | Détection d’abus, limites de débit complètes et captcha | À faire | JOI-033, JOI-038 |
 | [JOI-044](JOI-044-retention-integrite/) | Rétention, purges et intégrité des journaux | À faire | JOI-035, JOI-030, JOI-007 |
 | [JOI-045](JOI-045-deploiement-continu/) | Déploiement continu sur la recette et la production | À faire | JOI-004 |

@@ -71,6 +71,8 @@ public static class DependencyInjection
         services.AddSingleton<ExpirationJob>();
         services.AddHostedService(sp => sp.GetRequiredService<OutboxDispatchJob>());
         services.AddHostedService(sp => sp.GetRequiredService<ExpirationJob>());
+        services.AddSingleton<ReencryptionJob>();
+        services.AddHostedService(sp => sp.GetRequiredService<ReencryptionJob>());
         services.AddScoped<IAuditLog, AuditLog>();
         services.AddScoped<IAuditChainVerifier, AuditChainVerifier>();
 

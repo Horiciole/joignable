@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M5 — Administration et durcissement |
 | Dépend de | [JOI-040](../JOI-040-super-administrateur-2fa/) |
 | Références | Cahier des charges §10 (accès aux coordonnées en clair)<br>Spécifications techniques §3 (route `/admin/coordonnees/{id}`), §8 (gestion des clés) |
@@ -29,4 +29,4 @@ Déchiffrement encadré pour le super administrateur, et chiffrement des clés d
 
 ## Critères d’acceptation
 
-- [ ] Une consultation sans motif ou sans second facteur récent est refusée et rien n’est déchiffré.
+- [x] Une consultation sans motif ou sans second facteur récent est refusée et rien n’est déchiffré.

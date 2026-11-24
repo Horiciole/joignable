@@ -64,6 +64,13 @@ public sealed class OutboxMessage
         };
     }
 
+    /// <summary>Destinataire rechiffré avec la clé courante (rotation).</summary>
+    public void ReplaceRecipientCiphertext(byte[] toEnc)
+    {
+        ArgumentNullException.ThrowIfNull(toEnc);
+        ToEnc = toEnc;
+    }
+
     public void MarkSent(DateTimeOffset now)
     {
         Status = OutboxStatus.Sent;

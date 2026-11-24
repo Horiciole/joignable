@@ -58,6 +58,10 @@ internal static class WebSetup
         services.AddDataProtection()
             .SetApplicationName("Joignable")
             .PersistKeysToDbContext<JoignableDbContext>();
+        // Clés chiffrées au repos par le chiffreur des champs (JOI-042).
+        services.AddOptions<Microsoft.AspNetCore.DataProtection.KeyManagement.KeyManagementOptions>()
+            .Configure<Joignable.Application.Abstractions.IFieldEncryptor>((o, encryptor) =>
+                o.XmlEncryptor = new Joignable.Infrastructure.Security.FieldXmlEncryptor(encryptor));
 
         services.AddAuthentication(CookieAuthenticationDefaults.AuthenticationScheme)
             .AddCookie(o =>

@@ -1,0 +1,44 @@
+@page "/admin/coordonnees/{id:guid}"
+@model Joignable.Web.Pages.Admin.ContactModel
+@using Joignable.Web.Pages.Admin
+@{
+    ViewData["Title"] = "Coordonnées";
+}
+<section class="stack">
+  <h1>Coordonnées d’un compte</h1>
+  <p class="help">Compte <span class="code">@Model.Account!.Id</span> · @Model.Account.Status · créé le @CameroonTime.ToLocal(Model.Account.CreatedAt).ToString("d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("fr"))</p>
+
+  @if (Model.Phone is not null)
+  {
+    <partial name="_Notice" model="@(("Consultation enregistrée dans le journal d’administration. Ne recopiez ces coordonnées nulle part ailleurs que dans le dossier qui la justifie.", true))" />
+    <dl class="stack">
+      <dt>Téléphone</dt>
+      <dd class="code">@Model.Phone</dd>
+      <dt>E-mail</dt>
+      <dd class="code">@(Model.Email ?? "—")</dd>
+    </dl>
+    <a class="btn btn--secondary" href="/admin">Retour à l’administration</a>
+  }
+  else
+  {
+    <partial name="_Notice" model="@(("Lire une coordonnée en clair est une exception du lancement. La consultation est journalisée avec votre motif.", true))" />
+    <form method="post" class="stack" novalidate>
+      <div asp-validation-summary="ModelOnly" class="field-error"></div>
+      <fieldset class="chips">
+        <legend>Motif</legend>
+        @foreach (var reason in Enum.GetValues<ContactViewReason>())
+        {
+          <label class="chip"><input type="radio" asp-for="Reason" value="@reason"><span>@ContactModel.Label(reason)</span></label>
+        }
+      </fieldset>
+      <span asp-validation-for="Reason" class="field-error"></span>
+      <div class="field">
+        <label asp-for="Detail"></label>
+        <textarea asp-for="Detail" rows="3"></textarea>
+        <span class="help">Numéro de réquisition, identifiant du signalement ou de l’incident. Aucune coordonnée.</span>
+        <span asp-validation-for="Detail" class="field-error"></span>
+      </div>
+      <button class="btn btn--danger" type="submit">Afficher les coordonnées</button>
+    </form>
+  }
+</section>
