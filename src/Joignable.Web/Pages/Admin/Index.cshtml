@@ -1,0 +1,43 @@
+@page "/admin"
+@model Joignable.Web.Pages.Admin.IndexModel
+@{
+    ViewData["Title"] = "Administration";
+}
+<section class="stack">
+  <h1>Administration</h1>
+
+  @if (Model.RecoveryCodesLeft < 3)
+  {
+    <partial name="_Notice" model="@(($"Il vous reste {Model.RecoveryCodesLeft} code(s) de secours. Réactivez le second facteur pour en obtenir de nouveaux.", true))" />
+  }
+  @if (Model.OutboxFailedLastWeek > 0)
+  {
+    <partial name="_Notice" model="@(($"{Model.OutboxFailedLastWeek} e-mail(s) abandonné(s) cette semaine : vérifiez la configuration SMTP.", true))" />
+  }
+
+  <h2>Files en attente</h2>
+  <ul class="list">
+    <li class="list-item"><span class="list-body">E-mails en attente d’envoi</span> <strong>@Model.OutboxPending</strong></li>
+    <li class="list-item"><span class="list-body">Identités à vérifier</span> <span class="help">bientôt (JOI-031)</span></li>
+    <li class="list-item"><span class="list-body">Signalements à instruire</span> <span class="help">bientôt (JOI-041)</span></li>
+  </ul>
+
+  <h2>Dernières actions d’administration</h2>
+  @if (Model.RecentActions.Count == 0)
+  {
+    <p class="help">Aucune action enregistrée.</p>
+  }
+  else
+  {
+    <ul class="list">
+      @foreach (var entry in Model.RecentActions)
+      {
+        <li class="list-item"><span class="list-body">@CameroonTime.ToLocal(entry.At).ToString("d MMM HH:mm", System.Globalization.CultureInfo.GetCultureInfo("fr")) · @entry.Action</span></li>
+      }
+    </ul>
+  }
+
+  <form method="post" asp-page="/Account/Logout">
+    <button class="btn btn--secondary" type="submit">Me déconnecter</button>
+  </form>
+</section>

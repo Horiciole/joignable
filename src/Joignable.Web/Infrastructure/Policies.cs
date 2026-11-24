@@ -6,6 +6,9 @@ public static class Policies
     public const string RequireHolder = nameof(RequireHolder);
     public const string RequireVerifiedRequester = nameof(RequireVerifiedRequester);
     public const string RequireSuperAdmin = nameof(RequireSuperAdmin);
+
+    /// <summary>Rôle seul, sans second facteur : pages d’enrôlement et de saisie du code.</summary>
+    public const string RequireSuperAdminRole = nameof(RequireSuperAdminRole);
 }
 
 /// <summary>Noms des revendications propres à Joignable.</summary>
@@ -14,7 +17,7 @@ public static class JoignableClaims
     /// <summary>Présente quand la pièce d’identité du demandeur est approuvée.</summary>
     public const string IdentityVerified = "joignable:identity_verified";
 
-    /// <summary>Présente quand le second facteur a été validé pendant la session.</summary>
+    /// <summary>Présente quand le second facteur a été validé pendant la session ; valeur : heure Unix de la validation.</summary>
     public const string SecondFactor = "joignable:mfa";
 
     /// <summary>Copie de <c>SecurityStamp</c>, comparée à la base pour couper les sessions.</summary>

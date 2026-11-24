@@ -1,0 +1,67 @@
+@page "/compte/second-facteur"
+@model Joignable.Web.Pages.Account.SecondFactorModel
+@using Joignable.Web.Pages.Account
+@{
+    ViewData["Title"] = "Second facteur";
+}
+<section class="stack">
+  @if (Model.Mode == SecondFactorModel.View.RecoveryCodes)
+  {
+    <h1>Codes de secours</h1>
+    <partial name="_Notice" model="@(("Imprimez ou recopiez ces codes maintenant et rangez-les en lieu sûr : ils ne seront plus jamais affichés. Chacun ne sert qu’une fois, si vous n’avez plus votre téléphone.", true))" />
+    <ol class="list" aria-label="Codes de secours">
+      @foreach (var code in Model.RecoveryCodes)
+      {
+        <li class="code">@code</li>
+      }
+    </ol>
+    <a class="btn btn--primary" href="@Model.SafeReturn()">J’ai rangé mes codes, continuer</a>
+  }
+  else if (Model.Mode == SecondFactorModel.View.Enroll)
+  {
+    <h1>Activer le second facteur</h1>
+    <p class="lead">L’administration exige une application d’authentification (par exemple Aegis, FreeOTP ou Google Authenticator).</p>
+    <ol class="steps">
+      <li>Dans l’application, ajoutez un compte en scannant ce QR code.</li>
+      <li>Saisissez ci-dessous le code à 6 chiffres qu’elle affiche.</li>
+    </ol>
+    <img class="qr" src="@Model.QrDataUri" width="220" height="220" alt="QR code à scanner avec l’application d’authentification">
+    <p class="help">Sans appareil photo, saisissez cette clé dans l’application :</p>
+    <p class="code" data-testid="totp-secret">@Model.SecretForDisplay</p>
+
+    <form method="post" asp-page-handler="Enroll" class="stack" novalidate>
+      <input type="hidden" asp-for="PendingSecret">
+      <input type="hidden" asp-for="ReturnUrl" name="retour">
+      <div class="field">
+        <label for="Code">Code à 6 chiffres</label>
+        <input id="Code" name="Code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="7" required>
+        @if (Model.Error is not null)
+        {
+          <span class="field-error">@Model.Error</span>
+        }
+      </div>
+      <button class="btn btn--primary" type="submit">Activer</button>
+    </form>
+  }
+  else
+  {
+    <h1>Code de vérification</h1>
+    @if (Model.AskedForRecent)
+    {
+      <partial name="_Notice" model="@(("Cette action sensible demande un code récent.", false))" />
+    }
+    <form method="post" asp-page-handler="Verify" class="stack" novalidate>
+      <input type="hidden" asp-for="ReturnUrl" name="retour">
+      <div class="field">
+        <label for="Code">Code de l’application d’authentification</label>
+        <input id="Code" name="Code" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="11" required>
+        <span class="help">Ou un code de secours (10 signes).</span>
+        @if (Model.Error is not null)
+        {
+          <span class="field-error">@Model.Error</span>
+        }
+      </div>
+      <button class="btn btn--primary" type="submit">Valider</button>
+    </form>
+  }
+</section>

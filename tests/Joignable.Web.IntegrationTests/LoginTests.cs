@@ -31,14 +31,27 @@ public sealed partial class LoginTests(JoignableFactory factory) : IClassFixture
         public ValueTask DisposeAsync() => app.DisposeAsync();
     }
 
-    private Instance Start()
+    /// <param name="superAdminPhone">Numéro désigné super administrateur par la configuration (JOI-040).</param>
+    private Instance Start(string? superAdminPhone = null)
     {
         var time = new TestTimeProvider();
-        var app = factory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+        _ = factory.Server;
+        var adminHash = superAdminPhone is null
+            ? null
+            : Convert.ToBase64String(factory.Services.GetRequiredService<Joignable.Application.Abstractions.ILookupHasher>().Hash(superAdminPhone));
+        var app = factory.WithWebHostBuilder(b =>
         {
-            s.RemoveAll<TimeProvider>();
-            s.AddSingleton<TimeProvider>(time);
-        }));
+            if (adminHash is not null)
+            {
+                b.UseSetting("Admin:SuperAdminPhoneHashes:0", adminHash);
+            }
+
+            b.ConfigureServices(s =>
+            {
+                s.RemoveAll<TimeProvider>();
+                s.AddSingleton<TimeProvider>(time);
+            });
+        });
         _ = app.Server;
         return new Instance(app, time);
     }
@@ -237,8 +250,8 @@ public sealed partial class LoginTests(JoignableFactory factory) : IClassFixture
     [Fact]
     public async Task SuperAdministrateur_DeuxHeuresAbsolues()
     {
-        await using var instance = Start();
         var phone = NewPhone();
+        await using var instance = Start(superAdminPhone: phone);
         await CreateUserAsync(instance, phone, UserRole.SuperAdmin, UserRole.Holder);
         var browser = await LogInAsync(instance, phone);
 

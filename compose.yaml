@@ -43,6 +43,9 @@ services:
       Features__SmsFallbackEnabled: ${SMS_FALLBACK_ENABLED:-false}
       Features__RequesterSignupOpen: ${REQUESTER_SIGNUP_OPEN:-false}
       Features__ReadOnlyMode: ${READ_ONLY_MODE:-false}
+      Admin__SuperAdminPhoneHashes__0: ${SUPER_ADMIN_PHONE_HASH:-}
+      Admin__SuperAdminPhoneHashes__1: ${SUPER_ADMIN_BACKUP_PHONE_HASH:-}
+      Admin__AllowedNetworks__0: ${ADMIN_ALLOWED_NETWORK:-}
       Smtp__Host: ${SMTP_HOST:-}
       Smtp__Port: ${SMTP_PORT:-465}
       Smtp__Security: ${SMTP_SECURITY:-SslOnConnect}

@@ -581,3 +581,13 @@ svg {
     background: var(--blanc);
   }
 }
+
+/* QR code d’enrôlement du second facteur : fond blanc pour la lecture par l’appareil photo. */
+.qr {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  padding: 8px;
+  background: #fff;
+  border-radius: var(--rayon-champ);
+}

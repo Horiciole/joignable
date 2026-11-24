@@ -91,7 +91,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | [JOI-036](JOI-036-notifications/) | Notifications dans l’application et par e-mail | À faire | JOI-019, JOI-034 |
 | [JOI-037](JOI-037-journal-titulaire/) | Journal d’accès du titulaire (écran 4) | À faire | JOI-035, JOI-036 |
 | [JOI-038](JOI-038-signalement-abus/) | Signalement d’un abus | À faire | JOI-035 |
-| [JOI-040](JOI-040-super-administrateur-2fa/) | Espace super administrateur et second facteur | À faire | JOI-016, JOI-035 |
+| [JOI-040](JOI-040-super-administrateur-2fa/) | Espace super administrateur et second facteur | Terminé | JOI-016, JOI-035 |
 
 ### M5 — Administration et durcissement
 

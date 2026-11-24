@@ -41,3 +41,26 @@ public interface ISecretGenerator
     /// <summary>Code numérique pour le repli SMS.</summary>
     string NewNumericCode(int digits);
 }
+
+/// <summary>Mots de passe à usage unique basés sur le temps (RFC 6238, 30 secondes, 6 chiffres).</summary>
+public interface ITotp
+{
+    /// <summary>Nouveau secret de 160 bits, en base32.</summary>
+    string NewSecret();
+
+    /// <summary>
+    /// Pas de temps du code s’il est valable maintenant (un pas d’écart toléré de chaque côté pour
+    /// l’horloge du téléphone), sinon <c>null</c>.
+    /// </summary>
+    long? Match(string base32Secret, string? code, DateTimeOffset now);
+
+    /// <summary>Adresse <c>otpauth://</c> lue par les applications d’authentification (QR code).</summary>
+    string ProvisioningUri(string base32Secret, string accountLabel);
+}
+
+/// <summary>Super administrateurs désignés par la configuration au déploiement (au plus deux : titulaire et secours).</summary>
+public interface ISuperAdminDirectory
+{
+    /// <remarks><c>phoneHash</c> : empreinte <see cref="ILookupHasher"/> du numéro normalisé.</remarks>
+    bool IsDesignated(byte[] phoneHash);
+}

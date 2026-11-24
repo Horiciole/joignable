@@ -48,6 +48,14 @@ public static class DependencyInjection
         services.AddScoped<WhatsAppInboundProcessor>();
         services.AddScoped<LoginService>();
         services.AddScoped<UserSessions>();
+        services.AddScoped<SecondFactorService>();
+        services.AddScoped<IRecoveryCodeRepository, RecoveryCodeRepository>();
+        services.AddSingleton<ITotp, TotpService>();
+        services.AddSingleton<ISuperAdminDirectory, SuperAdminDirectory>();
+        services.AddOptions<AdminOptions>()
+            .Bind(configuration.GetSection(AdminOptions.SectionName))
+            .ValidateDataAnnotations()
+            .ValidateOnStart();
         services.AddScoped<IOutboxRepository, OutboxRepository>();
         services.AddScoped<OutboxWriter>();
         services.AddScoped<OutboxDispatcher>();

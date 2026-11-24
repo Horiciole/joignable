@@ -35,3 +35,16 @@ internal sealed class UserRoleAssignmentConfiguration : IEntityTypeConfiguration
         builder.HasKey(r => new { r.UserId, r.Role });
     }
 }
+
+internal sealed class RecoveryCodeConfiguration : IEntityTypeConfiguration<RecoveryCode>
+{
+    public void Configure(EntityTypeBuilder<RecoveryCode> builder)
+    {
+        builder.ToTable("RecoveryCodes");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Id).ValueGeneratedNever();
+        builder.Property(c => c.CodeHash).IsRequired();
+        builder.HasOne<User>().WithMany().HasForeignKey(c => c.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(c => new { c.UserId, c.CodeHash }).IsUnique();
+    }
+}

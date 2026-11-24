@@ -34,6 +34,9 @@ public sealed class User
 
     public byte[]? TotpSecretEnc { get; private set; }
 
+    /// <summary>Dernier pas de temps TOTP accepté : un code déjà utilisé ne sert pas une seconde fois.</summary>
+    public long? TotpLastStep { get; private set; }
+
     /// <summary>Change à chaque événement qui doit couper toutes les sessions (spécifications §5).</summary>
     public string SecurityStamp { get; private set; } = string.Empty;
 
@@ -105,10 +108,23 @@ public sealed class User
     public void SetTotpSecret(byte[]? totpSecretEnc)
     {
         TotpSecretEnc = totpSecretEnc;
+        TotpLastStep = null;
         RotateSecurityStamp();
     }
 
     public void RecordLogin(DateTimeOffset now) => LastLoginAt = now;
+
+    /// <summary>Accepte un code TOTP de ce pas de temps s’il est postérieur au dernier utilisé (pas de rejeu).</summary>
+    public bool TryUseTotpStep(long step)
+    {
+        if (TotpLastStep is { } last && step <= last)
+        {
+            return false;
+        }
+
+        TotpLastStep = step;
+        return true;
+    }
 
     /// <summary>Suspension ou bannissement : les sessions ouvertes tombent à la requête suivante.</summary>
     public void ChangeStatus(UserStatus status)

@@ -39,7 +39,12 @@ public static class SessionPolicy
 /// <summary>Ouverture et fermeture de session par cookie.</summary>
 public sealed class SessionSignIn(TimeProvider time)
 {
-    public async Task SignInAsync(HttpContext context, User user)
+    /// <summary>
+    /// Ouvre (ou réémet) la session. <paramref name="secondFactorAt"/> : moment où le second facteur vient
+    /// d’être validé. <paramref name="keepExpiresUtc"/> : échéance de la session en cours, conservée pour ne
+    /// pas repousser une durée absolue.
+    /// </summary>
+    public async Task SignInAsync(HttpContext context, User user, DateTimeOffset? secondFactorAt = null, DateTimeOffset? keepExpiresUtc = null)
     {
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(user);
@@ -50,6 +55,11 @@ public sealed class SessionSignIn(TimeProvider time)
             new(JoignableClaims.SecurityStamp, user.SecurityStamp),
         };
         claims.AddRange(user.Roles.Select(r => new Claim(ClaimTypes.Role, r.Role.ToString())));
+        if (secondFactorAt is { } at)
+        {
+            claims.Add(new Claim(JoignableClaims.SecondFactor, at.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture)));
+        }
+
         var principal = new ClaimsPrincipal(new ClaimsIdentity(claims, CookieAuthenticationDefaults.AuthenticationScheme));
 
         var (lifetime, sliding) = SessionPolicy.For(user.Roles.Select(r => r.Role));
@@ -58,7 +68,7 @@ public sealed class SessionSignIn(TimeProvider time)
         {
             IsPersistent = true,
             IssuedUtc = now,
-            ExpiresUtc = now + lifetime,
+            ExpiresUtc = keepExpiresUtc is { } keep && keep < now + lifetime ? keep : now + lifetime,
             // Faux : le gestionnaire de cookies ne prolonge jamais la session (durée absolue).
             AllowRefresh = sliding,
         };

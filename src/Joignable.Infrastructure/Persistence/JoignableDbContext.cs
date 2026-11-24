@@ -23,6 +23,8 @@ public sealed class JoignableDbContext(DbContextOptions<JoignableDbContext> opti
 
     public DbSet<UserRoleAssignment> UserRoles => Set<UserRoleAssignment>();
 
+    public DbSet<RecoveryCode> RecoveryCodes => Set<RecoveryCode>();
+
     public DbSet<Verification> Verifications => Set<Verification>();
 
     public DbSet<ConsentDocument> ConsentDocuments => Set<ConsentDocument>();

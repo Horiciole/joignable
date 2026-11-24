@@ -33,6 +33,9 @@ public sealed class LoginService(
     IUserRepository users,
     IVerificationRepository verifications,
     VerificationService verificationService,
+    UserContacts contacts,
+    ILookupHasher lookupHasher,
+    ISuperAdminDirectory superAdmins,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -46,6 +49,15 @@ public sealed class LoginService(
     public async Task<StartedVerification?> StartAsync(string phoneE164, CancellationToken cancellationToken = default)
     {
         var user = await users.FindByPhoneAsync(phoneE164, cancellationToken);
+        if (user is null && superAdmins.IsDesignated(lookupHasher.Hash(phoneE164)))
+        {
+            // Super administrateur désigné sans compte (premier déploiement) : le compte est créé ici,
+            // sans rôle ni numéro vérifié ; il ne s’ouvre qu’après la preuve WhatsApp.
+            user = contacts.NewUser(phoneE164);
+            users.Add(user);
+            await unitOfWork.SaveChangesAsync(cancellationToken);
+        }
+
         return await verificationService.StartAsync(VerificationPurpose.Login, user?.Id, phoneE164, cancellationToken);
     }
 
@@ -93,6 +105,17 @@ public sealed class LoginService(
         {
             await unitOfWork.SaveChangesAsync(cancellationToken);
             return new LoginResult(LoginState.Refused);
+        }
+
+        // La désignation suit la configuration à chaque connexion : un numéro retiré perd le rôle.
+        if (superAdmins.IsDesignated(user.PhoneHash))
+        {
+            user.AddRole(UserRole.SuperAdmin);
+            user.MarkPhoneVerified(now);
+        }
+        else
+        {
+            user.RemoveRole(UserRole.SuperAdmin);
         }
 
         user.RecordLogin(now);

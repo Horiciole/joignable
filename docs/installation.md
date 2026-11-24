@@ -254,6 +254,8 @@ L’application lit ses secrets dans `/run/secrets` (un fichier par clé, `__` s
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` | serveur d’envoi LWS ; `SMTP_HOST` vide : aucun e-mail n’est envoyé |
 | `SMTP_USERNAME`, `SMTP_FROM_ADDRESS`, `SMTP_FROM_NAME` | boîte d’envoi et expéditeur affiché |
 | `SMTP_MAX_PER_HOUR` | quota horaire de la boîte : au-delà, les e-mails attendent l’heure suivante |
+| `SUPER_ADMIN_PHONE_HASH`, `SUPER_ADMIN_BACKUP_PHONE_HASH` | empreintes des numéros du super administrateur et de son secours (`admin empreinte`, ci-dessous) |
+| `ADMIN_ALLOWED_NETWORK` | facultatif : seul réseau (CIDR) d’où `/admin` répond |
 | `WHATSAPP_PHONE_NUMBER_ID` | identifiant Meta du numéro de l’application ; les messages adressés à un autre numéro sont ignorés |
 | `WHATSAPP_BUSINESS_NUMBER` | numéro de l’application en E.164, pour le lien `wa.me` |
 | `BACKUP_AGE_RECIPIENT` | clé publique `age` des sauvegardes |
@@ -322,6 +324,7 @@ sudo docker compose exec -T db pg_restore -U postgres -d joignable --clean --if-
 | Console PostgreSQL | `sudo docker compose exec db psql -U postgres -d joignable` |
 | Mode lecture seule | `READ_ONLY_MODE=true` dans `.env`, puis `sudo docker compose up -d` |
 | Codes d’invitation du pilote | `sudo docker compose run --rm app invitations creer --nombre 20 --jours 30` |
+| Empreinte du numéro du super administrateur | `sudo docker compose run --rm app admin empreinte <numéro>` |
 | E-mail d’essai (configuration SMTP) | `sudo docker compose run --rm app email tester <adresse>` |
 
 Supervision : faites surveiller `https://<domaine>/sante` par un service externe avec alerte par e-mail.

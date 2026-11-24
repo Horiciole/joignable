@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M4 — Demande d’accès |
 | Dépend de | [JOI-016](../JOI-016-connexion-sessions/), [JOI-035](../JOI-035-journal-acces-chaine/) |
 | Références | Cahier des charges §2 (super administrateur), §10<br>Spécifications techniques §5 (second facteur, rôles) |
@@ -26,4 +26,4 @@ Accès administrateur protégé par TOTP, journalisé, à session courte.
 
 ## Critères d’acceptation
 
-- [ ] Sans second facteur validé, aucune page `/admin` n’est accessible (politique `RequireSuperAdmin`).
+- [x] Sans second facteur validé, aucune page `/admin` n’est accessible (politique `RequireSuperAdmin`).

@@ -12,7 +12,7 @@ namespace Joignable.Web.Commands;
 /// </summary>
 internal static class AdminCommands
 {
-    public static bool IsCommand(string[] args) => args is ["invitations", ..] or ["email", ..];
+    public static bool IsCommand(string[] args) => args is ["invitations", ..] or ["email", ..] or ["admin", ..];
 
     /// <summary>Exécute la commande et renvoie le code de sortie du processus.</summary>
     public static async Task<int> RunAsync(IServiceProvider services, string[] args, TextWriter output, TextWriter error)
@@ -20,6 +20,11 @@ internal static class AdminCommands
         ArgumentNullException.ThrowIfNull(args);
         ArgumentNullException.ThrowIfNull(output);
         ArgumentNullException.ThrowIfNull(error);
+
+        if (args is ["admin", ..])
+        {
+            return await PrintPhoneHashAsync(services, args, output, error);
+        }
 
         if (args is ["email", ..])
         {
@@ -54,6 +59,24 @@ internal static class AdminCommands
         await error.WriteLineAsync(string.Create(
             CultureInfo.GetCultureInfo("fr"),
             $"{codes.Count} code(s) créé(s), valables {days} jour(s). Ils ne seront plus jamais affichés."));
+        return 0;
+    }
+
+    /// <summary>
+    /// Empreinte d’un numéro pour <c>Admin:SuperAdminPhoneHashes</c> (JOI-040) : le numéro n’est jamais écrit
+    /// dans la configuration. Dépend de <c>Crypto:LookupKey</c> : à lancer sur le serveur visé.
+    /// </summary>
+    private static async Task<int> PrintPhoneHashAsync(IServiceProvider services, string[] args, TextWriter output, TextWriter error)
+    {
+        if (args is not ["admin", "empreinte", var input]
+            || !services.GetRequiredService<IPhoneNormalizer>().TryNormalize(input, out var phone))
+        {
+            await error.WriteLineAsync(Usage);
+            return 2;
+        }
+
+        await output.WriteLineAsync(Convert.ToBase64String(services.GetRequiredService<ILookupHasher>().Hash(phone)));
+        await error.WriteLineAsync("À mettre dans SUPER_ADMIN_PHONE_HASH (ou SUPER_ADMIN_BACKUP_PHONE_HASH) du fichier .env.");
         return 0;
     }
 
@@ -95,7 +118,8 @@ internal static class AdminCommands
 
     private const string Usage =
         "Usage : invitations creer [--nombre N (1 à 500, défaut 1)] [--jours J (1 à 365, défaut 30)]\n" +
-        "        email tester <adresse>";
+        "        email tester <adresse>\n" +
+        "        admin empreinte <numéro>";
 
     private static bool TryReadInt(string[] options, string name, int defaultValue, out int value)
     {

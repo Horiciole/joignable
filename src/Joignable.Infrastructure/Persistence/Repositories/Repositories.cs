@@ -34,6 +34,20 @@ internal sealed class UserRepository(JoignableDbContext db, ILookupHasher hasher
     public void Add(User user) => db.Users.Add(user);
 }
 
+internal sealed class RecoveryCodeRepository(JoignableDbContext db) : IRecoveryCodeRepository
+{
+    public void Add(RecoveryCode code) => db.RecoveryCodes.Add(code);
+
+    public Task<RecoveryCode?> FindUnusedAsync(Guid userId, byte[] codeHash, CancellationToken cancellationToken = default) =>
+        db.RecoveryCodes.FirstOrDefaultAsync(c => c.UserId == userId && c.CodeHash == codeHash && c.UsedAt == null, cancellationToken);
+
+    public Task<int> CountUnusedAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.RecoveryCodes.CountAsync(c => c.UserId == userId && c.UsedAt == null, cancellationToken);
+
+    public Task DeleteAllAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.RecoveryCodes.Where(c => c.UserId == userId).ExecuteDeleteAsync(cancellationToken);
+}
+
 internal sealed class VerificationRepository(JoignableDbContext db, ILookupHasher hasher) : IVerificationRepository
 {
     public Task<Verification?> FindByIdAsync(Guid id, CancellationToken cancellationToken = default) =>

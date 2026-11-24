@@ -38,6 +38,9 @@ internal static class WebSetup
                 o.Conventions.AuthorizeFolder("/Settings", Policies.RequireHolder);
                 o.Conventions.AuthorizeFolder("/Access", Policies.RequireVerifiedRequester);
                 o.Conventions.AuthorizeFolder("/Admin", Policies.RequireSuperAdmin);
+                // 30 requêtes par minute et par utilisateur sur l’administration (spécifications §10).
+                o.Conventions.AddFolderApplicationModelConvention("/Admin", m =>
+                    m.EndpointMetadata.Add(new Microsoft.AspNetCore.RateLimiting.EnableRateLimitingAttribute(RateLimits.Admin)));
             })
             .AddViewLocalization()
             .AddDataAnnotationsLocalization(o =>
@@ -71,6 +74,7 @@ internal static class WebSetup
                 // connexion, sans prolongation (AllowRefresh = false, voir SessionSignIn).
                 o.ExpireTimeSpan = SessionPolicy.Holder;
                 o.SlidingExpiration = true;
+                o.Events.OnRedirectToAccessDenied = SecondFactorRedirect.OnAccessDeniedAsync;
                 o.Events.OnValidatePrincipal = context =>
                     context.HttpContext.RequestServices.GetRequiredService<SessionValidator>().ValidateAsync(context);
             });
@@ -88,6 +92,7 @@ internal static class WebSetup
                 .RequireAuthenticatedUser()
                 .RequireRole(nameof(UserRole.Requester))
                 .RequireClaim(JoignableClaims.IdentityVerified))
+            .AddPolicy(Policies.RequireSuperAdminRole, p => p.RequireAuthenticatedUser().RequireRole(nameof(UserRole.SuperAdmin)))
             .AddPolicy(Policies.RequireSuperAdmin, p => p
                 .RequireAuthenticatedUser()
                 .RequireRole(nameof(UserRole.SuperAdmin))
@@ -183,6 +188,7 @@ internal static class WebSetup
         app.UseStatusCodePagesWithReExecute("/erreur/{0}");
         app.UseRequestLocalization();
 
+        app.UseMiddleware<AdminNetworkFilter>();
         app.UseRouting();
         app.UseRateLimiter();
         app.UseAuthentication();
