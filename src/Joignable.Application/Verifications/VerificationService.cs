@@ -21,6 +21,19 @@ public sealed class VerificationService(
     /// <summary>Plafond par numéro et par heure (spécifications §6, « Limites et cas d’erreur »).</summary>
     public const int MaxPerPhonePerHour = 5;
 
+    /// <summary>État d’une vérification de cet usage, pour l’interrogation de la page en attente.</summary>
+    public async Task<VerificationStatus?> StatusAsync(Guid id, VerificationPurpose purpose, CancellationToken cancellationToken = default)
+    {
+        var verification = await verifications.FindByIdAsync(id, cancellationToken);
+        if (verification is null || verification.Purpose != purpose)
+        {
+            return null;
+        }
+
+        verification.ExpireIfDue(clock.UtcNow);
+        return verification.Status;
+    }
+
     /// <summary>
     /// Ouvre une vérification pour un numéro déjà normalisé. Renvoie <c>null</c> si le plafond horaire
     /// du numéro est atteint.

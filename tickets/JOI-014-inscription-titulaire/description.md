@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-011](../JOI-011-documents-consentement/), [JOI-012](../JOI-012-webhook-whatsapp/), [JOI-017](../JOI-017-invitations-pilote/) |
 | Références | Cahier des charges §4.1<br>Spécifications techniques §3 (routes `/inscription`, `/inscription/verifier`), §6<br>Maquette : écran 1 |
@@ -30,6 +30,6 @@ Un titulaire invité crée son compte de bout en bout depuis un vrai téléphone
 
 ## Critères d’acceptation
 
-- [ ] Parcours Playwright complet avec le simulateur, à 360 × 640.
-- [ ] Un numéro déjà inscrit ne crée pas de second compte (message neutre, pas d’énumération).
-- [ ] Page utilisable sans JavaScript.
+- [x] Parcours Playwright complet avec le simulateur, à 360 × 640.
+- [x] Un numéro déjà inscrit ne crée pas de second compte (message neutre, pas d’énumération).
+- [x] Page utilisable sans JavaScript.

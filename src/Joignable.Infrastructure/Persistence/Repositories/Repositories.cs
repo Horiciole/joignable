@@ -34,6 +34,14 @@ internal sealed class UserRepository(JoignableDbContext db, ILookupHasher hasher
     public void Add(User user) => db.Users.Add(user);
 }
 
+internal sealed class ProfileRepository(JoignableDbContext db) : IProfileRepository
+{
+    public void Add(Joignable.Domain.Profiles.Profile profile) => db.Profiles.Add(profile);
+
+    public Task<Joignable.Domain.Profiles.Profile?> FindByUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.Profiles.FirstOrDefaultAsync(p => p.UserId == userId && p.DeletedAt == null, cancellationToken);
+}
+
 internal sealed class RecoveryCodeRepository(JoignableDbContext db) : IRecoveryCodeRepository
 {
     public void Add(RecoveryCode code) => db.RecoveryCodes.Add(code);

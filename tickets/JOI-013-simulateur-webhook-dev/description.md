@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | En cours |
+| Statut | Terminé |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-012](../JOI-012-webhook-whatsapp/) |
 | Références | Spécifications techniques §11 (environnements : simulateur de webhook) |
@@ -23,4 +23,4 @@ Pouvoir « envoyer » un message WhatsApp signé vers l’application locale.
 
 ## Critères d’acceptation
 
-- [ ] Un parcours d’inscription complet se fait en local sans téléphone.
+- [x] Un parcours d’inscription complet se fait en local sans téléphone.

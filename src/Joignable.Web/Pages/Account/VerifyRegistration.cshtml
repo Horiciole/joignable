@@ -1,0 +1,32 @@
+@page "/inscription/verifier/{handler?}"
+@model Joignable.Web.Pages.Account.VerifyRegistrationModel
+@{
+    ViewData["Title"] = "Vérification";
+}
+<section class="stack">
+  <h1>Envoyez le message WhatsApp</h1>
+
+  @if (Model.Problem is not null)
+  {
+    <partial name="_Notice" model="@((Model.Problem, false))" />
+  }
+
+  @if (Model.Ended)
+  {
+    <div class="actions">
+      @if (Model.AlreadyRegistered)
+      {
+        <a class="btn btn--primary" href="/connexion">Me connecter</a>
+      }
+      else
+      {
+        <a class="btn btn--primary" href="/inscription">Recommencer</a>
+      }
+    </div>
+  }
+  else
+  {
+    <partial name="_WhatsAppWaiting" model="@((Model.Code, Model.WhatsAppUrl, Url.Page("/Account/VerifyRegistration", "Statut")!, (string?)null))" />
+    <p class="help"><a href="/inscription">Modifier mes informations</a></p>
+  }
+</section>

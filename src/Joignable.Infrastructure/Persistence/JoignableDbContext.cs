@@ -3,6 +3,7 @@ using Joignable.Domain.Audit;
 using Joignable.Domain.Consents;
 using Joignable.Domain.Invites;
 using Joignable.Domain.Outbox;
+using Joignable.Domain.Profiles;
 using Joignable.Domain.Users;
 using Joignable.Domain.Verifications;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
@@ -25,6 +26,8 @@ public sealed class JoignableDbContext(DbContextOptions<JoignableDbContext> opti
 
     public DbSet<RecoveryCode> RecoveryCodes => Set<RecoveryCode>();
 
+    public DbSet<Profile> Profiles => Set<Profile>();
+
     public DbSet<Verification> Verifications => Set<Verification>();
 
     public DbSet<ConsentDocument> ConsentDocuments => Set<ConsentDocument>();
@@ -38,6 +41,25 @@ public sealed class JoignableDbContext(DbContextOptions<JoignableDbContext> opti
     public DbSet<AdminAuditEntry> AdminAuditLog => Set<AdminAuditEntry>();
 
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
+
+    public async Task<T> InTransactionAsync<T>(
+        Func<CancellationToken, Task<(T Result, bool Commit)>> work, CancellationToken cancellationToken = default)
+    {
+        ArgumentNullException.ThrowIfNull(work);
+        await using var transaction = await Database.BeginTransactionAsync(cancellationToken);
+        var (result, commit) = await work(cancellationToken);
+        if (commit)
+        {
+            await transaction.CommitAsync(cancellationToken);
+        }
+        else
+        {
+            await transaction.RollbackAsync(cancellationToken);
+            ChangeTracker.Clear();
+        }
+
+        return result;
+    }
 
     protected override void ConfigureConventions(ModelConfigurationBuilder configurationBuilder)
     {

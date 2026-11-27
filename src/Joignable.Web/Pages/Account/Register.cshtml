@@ -1,0 +1,72 @@
+@page "/inscription"
+@model Joignable.Web.Pages.Account.RegisterModel
+@{
+    ViewData["Title"] = "Inscription";
+}
+<section class="stack">
+  <h1>Créer mon profil</h1>
+  <p class="lead">Votre numéro sera vérifié par un message WhatsApp, pour que vos proches puissent se fier à votre profil. Il n’est jamais affiché publiquement.</p>
+
+  <form method="post" class="stack" novalidate>
+    <div asp-validation-summary="ModelOnly" class="field-error"></div>
+    <input type="hidden" asp-for="TermsVersion">
+    <input type="hidden" asp-for="PrivacyVersion">
+
+    @if (Model.InviteRequired)
+    {
+      <div class="field">
+        <label asp-for="InviteCode"></label>
+        <input asp-for="InviteCode" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="ABCD-EFGH-JKMN">
+        <span class="help">Pendant le pilote, l’inscription se fait sur invitation.</span>
+        <span asp-validation-for="InviteCode" class="field-error"></span>
+      </div>
+    }
+
+    <div class="field">
+      <label asp-for="Phone"></label>
+      <input asp-for="Phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+237 6…">
+      <span class="help">Avec l’indicatif du pays si ce n’est pas un numéro camerounais.</span>
+      <span asp-validation-for="Phone" class="field-error"></span>
+    </div>
+
+    <div class="field">
+      <label asp-for="FirstName"></label>
+      <input asp-for="FirstName" autocomplete="given-name">
+      <span asp-validation-for="FirstName" class="field-error"></span>
+    </div>
+
+    <div class="field">
+      <label asp-for="LastName"></label>
+      <input asp-for="LastName" autocomplete="family-name">
+      <span asp-validation-for="LastName" class="field-error"></span>
+    </div>
+
+    <div class="field">
+      <label asp-for="City"></label>
+      <input asp-for="City" autocomplete="address-level2">
+      <span asp-validation-for="City" class="field-error"></span>
+    </div>
+
+    <div class="field">
+      <label asp-for="Email"></label>
+      <input asp-for="Email" type="email" inputmode="email" autocomplete="email">
+      <span class="help">Facultatif, mais recommandé : c’est là que vous serez prévenu de chaque accès à votre profil.</span>
+      <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+
+    <label class="check">
+      <input type="checkbox" asp-for="ShowFirstName">
+      <span>Afficher mon prénom sur ma page publique</span>
+    </label>
+
+    <label class="check">
+      <input type="checkbox" asp-for="AcceptTerms">
+      <span>J’ai lu et j’accepte les <a href="/cgu" target="_blank">conditions d’utilisation</a> (version @Model.Terms.Version) et la <a href="/confidentialite" target="_blank">politique de confidentialité</a> (version @Model.Privacy.Version). J’ai 18 ans ou plus.</span>
+    </label>
+    <span asp-validation-for="AcceptTerms" class="field-error"></span>
+
+    <button class="btn btn--primary" type="submit">Vérifier avec WhatsApp</button>
+  </form>
+
+  <p class="help">Déjà inscrit ? <a href="/connexion">Me connecter</a></p>
+</section>

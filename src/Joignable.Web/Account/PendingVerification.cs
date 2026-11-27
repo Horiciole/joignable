@@ -4,8 +4,13 @@ using Microsoft.AspNetCore.DataProtection;
 
 namespace Joignable.Web.Account;
 
-/// <summary>Vérification en cours dans ce navigateur : identifiant, usage et code à envoyer.</summary>
-public sealed record PendingVerification(Guid VerificationId, VerificationPurpose Purpose, string Code, DateTimeOffset ExpiresAt);
+/// <summary>
+/// Vérification en cours dans ce navigateur : identifiant, usage, code à envoyer et, pour une inscription,
+/// le formulaire saisi (chiffré avec le reste du cookie).
+/// </summary>
+public sealed record PendingVerification(
+    Guid VerificationId, VerificationPurpose Purpose, string Code, DateTimeOffset ExpiresAt,
+    Joignable.Application.Users.RegistrationDraft? Registration = null);
 
 /// <summary>
 /// Cookie chiffré et signé (protection des données) qui lie la vérification au navigateur qui l’a

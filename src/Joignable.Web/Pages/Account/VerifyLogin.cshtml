@@ -20,24 +20,7 @@
   }
   else
   {
-    <p class="lead">Envoyez ce message depuis le téléphone qui a ce numéro. Il contient votre code :</p>
-    <p class="code" aria-label="Code : @string.Join(" ", Model.Code.ToCharArray())">@Joignable.Application.Verifications.VerificationCode.Format(Model.Code)</p>
-
-    @if (Model.WhatsAppUrl is not null)
-    {
-      <a class="btn btn--primary" href="@Model.WhatsAppUrl" rel="noopener noreferrer">Ouvrir WhatsApp</a>
-    }
-    else
-    {
-      <partial name="_Notice" model="@(("Le numéro WhatsApp de Joignable n’est pas configuré : envoyez le message à la main.", true))" />
-    }
-
-    <form method="post" class="stack" data-poll="@Url.Page("/Account/VerifyLogin", "Statut")" novalidate>
-      <input type="hidden" asp-for="ReturnUrl" name="retour">
-      <p class="help" data-poll-status role="status" aria-live="polite">Une fois le message envoyé, revenez sur cette page.</p>
-      <button class="btn btn--secondary" type="submit">J’ai envoyé le message</button>
-    </form>
-
-    <p class="help">Le code est valable 30 minutes. <a href="/connexion">Utiliser un autre numéro</a></p>
+    <partial name="_WhatsAppWaiting" model="@((Model.Code, Model.WhatsAppUrl, Url.Page("/Account/VerifyLogin", "Statut")!, Model.ReturnUrl))" />
+    <p class="help"><a href="/connexion">Utiliser un autre numéro</a></p>
   }
 </section>

@@ -125,7 +125,7 @@ Les tests de parcours sont ignorés tant que `JOIGNABLE_E2E_BASE_URL` n’est pa
 JOIGNABLE_E2E_BASE_URL=http://localhost:5080 dotnet test tests/Joignable.E2E
 ```
 
-Si Chromium est déjà installé ailleurs, indiquez son chemin dans `JOIGNABLE_E2E_CHROMIUM`. Les parcours qui passent par WhatsApp utilisent `WhatsAppSimulator` (requête signée) : l’application doit tourner en `Development`, ou `JOIGNABLE_E2E_WHATSAPP_SECRET` doit contenir son secret.
+Si Chromium est déjà installé ailleurs, indiquez son chemin dans `JOIGNABLE_E2E_CHROMIUM`. Si l’inscription est fermée (pilote), fournissez des codes d’invitation dans `JOIGNABLE_E2E_INVITE_CODES` (séparés par des virgules). Les parcours qui passent par WhatsApp utilisent `WhatsAppSimulator` (requête signée) : l’application doit tourner en `Development`, ou `JOIGNABLE_E2E_WHATSAPP_SECRET` doit contenir son secret.
 
 ### 1.5 Base de données
 

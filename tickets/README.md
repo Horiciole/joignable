@@ -58,8 +58,8 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | [JOI-010](JOI-010-modele-donnees-socle/) | Modèle de données socle : utilisateurs, vérifications, consentements, invitations | Terminé | JOI-001 |
 | [JOI-011](JOI-011-documents-consentement/) | CGU, politique de confidentialité et consentements versionnés | En cours | JOI-010, JOI-007 |
 | [JOI-012](JOI-012-webhook-whatsapp/) | Webhook WhatsApp entrant | Terminé | JOI-010, JOI-003 |
-| [JOI-013](JOI-013-simulateur-webhook-dev/) | Simulateur de webhook WhatsApp pour le développement | En cours | JOI-012 |
-| [JOI-014](JOI-014-inscription-titulaire/) | Inscription du titulaire (écran 1) | À faire | JOI-011, JOI-012, JOI-017 |
+| [JOI-013](JOI-013-simulateur-webhook-dev/) | Simulateur de webhook WhatsApp pour le développement | Terminé | JOI-012 |
+| [JOI-014](JOI-014-inscription-titulaire/) | Inscription du titulaire (écran 1) | Terminé | JOI-011, JOI-012, JOI-017 |
 | [JOI-015](JOI-015-verification-email/) | Vérification de l’adresse e-mail par lien | À faire | JOI-005, JOI-019 |
 | [JOI-016](JOI-016-connexion-sessions/) | Connexion par WhatsApp et gestion des sessions | Terminé | JOI-012 |
 | [JOI-017](JOI-017-invitations-pilote/) | Codes d’invitation du pilote | Terminé | JOI-010 |

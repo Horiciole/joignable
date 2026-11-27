@@ -49,6 +49,8 @@ public static class DependencyInjection
         services.AddScoped<LoginService>();
         services.AddScoped<UserSessions>();
         services.AddScoped<ConsentService>();
+        services.AddScoped<RegistrationService>();
+        services.AddScoped<IProfileRepository, ProfileRepository>();
         services.AddScoped<SecondFactorService>();
         services.AddScoped<IRecoveryCodeRepository, RecoveryCodeRepository>();
         services.AddSingleton<ITotp, TotpService>();
