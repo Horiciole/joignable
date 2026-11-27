@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M3 — Profil et relations |
 | Dépend de | [JOI-020](../JOI-020-profil-titulaire/) |
 | Références | Cahier des charges §4.2<br>Spécifications techniques §4 (Relations), §3 (route `/proches/ajouter`)<br>Maquette : écran 3 |
@@ -30,4 +30,4 @@ Saisir un proche et lui envoyer l’invitation depuis le WhatsApp du titulaire.
 
 ## Critères d’acceptation
 
-- [ ] Le message pré-rempli ne contient aucune donnée autre que le prénom du titulaire et le lien.
+- [x] Le message pré-rempli ne contient aucune donnée autre que le prénom du titulaire et le lien.

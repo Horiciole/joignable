@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M3 — Profil et relations |
 | Dépend de | [JOI-014](../JOI-014-inscription-titulaire/) |
 | Références | Cahier des charges §4.1 (étape 5)<br>Spécifications techniques §4 (Profiles), §3 (route `/profil`)<br>Maquette : écran 2 |
@@ -30,4 +30,4 @@ Créer le profil à l’inscription et afficher l’écran « Mon profil ».
 
 ## Critères d’acceptation
 
-- [ ] Écran fidèle à la maquette à 360 et 390 px, sans débordement, axe-core sans violation.
+- [x] Écran fidèle à la maquette à 360 et 390 px, sans débordement, axe-core sans violation.

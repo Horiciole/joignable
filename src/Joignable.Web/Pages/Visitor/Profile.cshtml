@@ -1,0 +1,18 @@
+@page "/p/{token}"
+@model Joignable.Web.Pages.Visitor.ProfileModel
+@{
+    var who = Model.FirstName ?? "cette personne";
+    ViewData["Title"] = "Joindre ses proches";
+}
+<section class="stack">
+  <div class="avatar" aria-hidden="true">@(Model.FirstName?[..1] ?? "?")</div>
+  <h1>@(Model.FirstName ?? "Proches à prévenir")</h1>
+  <p class="lead">Vous avez scanné le code de @who. Pour joindre ses proches, identifiez-vous et expliquez pourquoi.</p>
+  <partial name="_Notice" model="@(("Ses numéros ne sont jamais affichés publiquement.", false))" />
+
+  <a class="btn btn--primary" href="/demande/@Model.Token">Je suis un particulier</a>
+  <p class="help">Services d’urgence : un accès dédié aux agents vérifiés arrivera après le pilote. En attendant, utilisez le bouton ci-dessus.</p>
+
+  <p class="help">Chaque demande est enregistrée et visible par @who. Un faux motif est sanctionnable.</p>
+  <p class="help">Vous aussi, protégez vos proches. <a href="/inscription">Créer mon profil</a></p>
+</section>

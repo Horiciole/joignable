@@ -1,0 +1,22 @@
+@page "/proches/{id:guid}/invitation"
+@model Joignable.Web.Pages.Relations.InvitationModel
+@{
+    ViewData["Title"] = "Inviter un proche";
+}
+<section class="stack">
+  <h1>Invitez @Model.Relation!.FirstName</h1>
+  @if (Model.WhatsAppUrl is not null)
+  {
+    <p class="lead">Envoyez-lui ce message depuis votre WhatsApp. Il contient un lien personnel, valable 7 jours.</p>
+    <a class="btn btn--primary" href="@Model.WhatsAppUrl" rel="noopener noreferrer">Envoyer sur WhatsApp</a>
+    <p class="help">Ou copiez ce lien et envoyez-le autrement : <span class="code-inline" data-testid="invite-url">@Model.InviteUrl</span></p>
+  }
+  else
+  {
+    <p class="lead">Le lien n’est montré qu’une fois. Créez-en un nouveau si besoin : l’ancien ne marchera plus.</p>
+    <form method="post">
+      <button class="btn btn--primary" type="submit">Créer un nouveau lien d’invitation</button>
+    </form>
+  }
+  <a class="btn btn--secondary" href="/profil">Retour à mon profil</a>
+</section>

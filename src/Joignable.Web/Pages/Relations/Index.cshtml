@@ -1,0 +1,24 @@
+@page "/proches"
+@model Joignable.Web.Pages.Relations.IndexModel
+@using Joignable.Domain.Relations
+@{
+    ViewData["Title"] = "Mes proches";
+}
+<section class="stack">
+  <h1>Mes proches</h1>
+  <p class="lead">Ils sont contactés dans cet ordre. Touchez un proche pour changer son ordre ou le retirer.</p>
+  <ol class="list">
+    @foreach (var relation in Model.Relations)
+    {
+      <li class="list-item">
+        <span class="rank" aria-hidden="true">@relation.Priority</span>
+        <a class="list-body" href="/proches/@relation.Id">
+          <span class="list-title">@relation.FirstName @relation.LastName</span>
+          <span class="list-meta">@Labels.Kind(relation.Kind) · @(relation.Status == RelationStatus.Validated ? Labels.Mode(relation.Mode) : "Invitation envoyée")</span>
+        </a>
+        <partial name="_StatusPill" model="relation.Status" />
+      </li>
+    }
+  </ol>
+  <a class="btn btn--primary" href="/proches/ajouter">+ Ajouter un proche</a>
+</section>

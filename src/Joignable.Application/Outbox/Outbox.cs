@@ -48,7 +48,8 @@ public sealed partial class OutboxWriter(
         data ??= new Dictionary<string, string>();
         foreach (var (key, value) in data)
         {
-            if (LooksLikeContact(value))
+            // Les liens locaux (jetons) ne sont pas des coordonnées : un jeton peut contenir des chiffres à la suite.
+            if (!(key == "link" && value.StartsWith('/')) && LooksLikeContact(value))
             {
                 // Filet de sécurité : les données d’un gabarit sont stockées en clair.
                 throw new ArgumentException($"La donnée « {key} » ressemble à une coordonnée : interdit dans un gabarit.", nameof(data));

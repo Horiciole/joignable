@@ -1,0 +1,23 @@
+@page "/autocollant"
+@model Joignable.Web.Pages.Profile.StickerModel
+@{
+    ViewData["Title"] = "Autocollant";
+}
+<section class="stack no-print">
+  <h1>Mon autocollant</h1>
+  <p class="help">Format 80 × 50 mm. Imprimez-le sur une étiquette ou du papier épais, et gardez-le sur votre téléphone, vos clés ou votre portefeuille.</p>
+  <div class="actions">
+    <button class="btn btn--primary" type="button" data-print>Imprimer</button>
+    <a class="btn btn--secondary" href="/profil/qr" download>Télécharger le QR (SVG)</a>
+  </div>
+</section>
+
+<div class="sticker" aria-label="Aperçu de l’autocollant">
+  <img class="sticker-qr" src="@Model.QrDataUri" alt="QR code à scanner">
+  <div class="sticker-text">
+    <strong class="sticker-title">EN CAS D’URGENCE</strong>
+    <span>Scannez pour joindre les proches@(Model.FirstName.Length > 0 ? $" de {Model.FirstName}" : "")</span>
+    <span class="sticker-code">@Model.DisplayCode</span>
+    <span>@Model.Host</span>
+  </div>
+</div>

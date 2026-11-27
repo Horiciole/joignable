@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M3 — Profil et relations |
 | Dépend de | [JOI-023](../JOI-023-ajout-relation/), [JOI-011](../JOI-011-documents-consentement/), [JOI-012](../JOI-012-webhook-whatsapp/) |
 | Références | Cahier des charges §4.2 (étapes 3 à 5), §6 (modes direct et relais)<br>Spécifications techniques §3 (route `/i/{jeton}`), §6 (Purpose Relation)<br>Maquette : écran 5 |
@@ -26,4 +26,4 @@ Le proche accepte ou refuse, choisit son mode, puis valide son numéro par Whats
 
 ## Critères d’acceptation
 
-- [ ] Le titulaire ne peut pas valider à la place de son proche (test : code correct envoyé depuis le numéro du titulaire, ignoré).
+- [x] Le titulaire ne peut pas valider à la place de son proche (test : code correct envoyé depuis le numéro du titulaire, ignoré).

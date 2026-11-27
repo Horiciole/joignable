@@ -1,0 +1,43 @@
+@page "/proches/{id:guid}"
+@model Joignable.Web.Pages.Relations.EditModel
+@using Joignable.Domain.Relations
+@{
+    var relation = Model.Relation!;
+    ViewData["Title"] = $"{relation.FirstName} {relation.LastName}";
+}
+<section class="stack">
+  <h1>@relation.FirstName @relation.LastName</h1>
+  <p><partial name="_StatusPill" model="relation.Status" /> @(relation.Status == RelationStatus.Validated ? Labels.Mode(relation.Mode) : "")</p>
+
+  <form method="post" class="stack" novalidate>
+    <fieldset class="chips">
+      <legend>Lien avec vous</legend>
+      @foreach (var kind in Joignable.Web.Pages.Relations.AddModel.Kinds)
+      {
+        <label class="chip"><input type="radio" asp-for="Kind" value="@kind"><span>@Labels.Kind(kind)</span></label>
+      }
+    </fieldset>
+    <div class="field">
+      <label asp-for="Priority">Ordre de contact (1 = en premier)</label>
+      <select asp-for="Priority">
+        @for (var i = 1; i <= Model.Count; i++)
+        {
+          <option value="@i">@i</option>
+        }
+      </select>
+    </div>
+    <button class="btn btn--primary" type="submit">Enregistrer</button>
+  </form>
+
+  @if (relation.Status == RelationStatus.Pending)
+  {
+    <form method="post" asp-page="/Relations/Invitation" asp-route-id="@relation.Id">
+      <button class="btn btn--secondary btn--block" type="submit">Renvoyer l’invitation</button>
+    </form>
+  }
+
+  <form method="post" asp-page-handler="Withdraw" class="stack danger-zone">
+    <p class="help">Ses coordonnées seront effacées tout de suite. Le journal ne garde que des identifiants.</p>
+    <button class="btn btn--danger" type="submit">Retirer @relation.FirstName de mes proches</button>
+  </form>
+</section>

@@ -50,6 +50,20 @@ public static class DependencyInjection
         services.AddScoped<UserSessions>();
         services.AddScoped<ConsentService>();
         services.AddScoped<RegistrationService>();
+        services.AddScoped<ProfileService>();
+        services.AddScoped<EmailVerificationService>();
+        services.AddScoped<IEmailVerificationRepository, EmailVerificationRepository>();
+        services.AddSingleton<IEmailTemplate>(sp => new EmailVerificationTemplate(
+            sp.GetRequiredService<IConfiguration>()["App:PublicBaseUrl"] is { Length: > 0 } url ? url : "https://joignable.net"));
+        services.AddScoped<IAccessLogQueries, AccessLogQueries>();
+        services.AddScoped<Joignable.Application.Relations.IRelationRepository, RelationRepository>();
+        services.AddScoped<Joignable.Application.Relations.RelationContacts>();
+        services.AddScoped<Joignable.Application.Relations.RelationService>();
+        services.AddScoped<IVerificationEffect, Joignable.Application.Relations.RelationVerificationEffect>();
+        services.AddScoped<Joignable.Application.Notifications.INotificationRepository, NotificationRepository>();
+        services.AddScoped<Joignable.Application.Notifications.NotificationService>();
+        services.AddSingleton<IEmailTemplate>(sp => new Joignable.Application.Notifications.NotificationEmailTemplate(
+            sp.GetRequiredService<IConfiguration>()["App:PublicBaseUrl"] is { Length: > 0 } url ? url : "https://joignable.net"));
         services.AddScoped<IProfileRepository, ProfileRepository>();
         services.AddScoped<SecondFactorService>();
         services.AddScoped<IRecoveryCodeRepository, RecoveryCodeRepository>();

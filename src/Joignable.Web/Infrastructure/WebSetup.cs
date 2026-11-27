@@ -84,6 +84,7 @@ internal static class WebSetup
             });
 
         services.AddSingleton<Joignable.Web.Legal.LegalDocuments>();
+        services.AddSingleton<PublicUrls>();
         services.AddMemoryCache();
         services.AddSingleton<SessionValidator>();
         services.AddSingleton<IUserSessionInvalidator>(sp => sp.GetRequiredService<SessionValidator>());

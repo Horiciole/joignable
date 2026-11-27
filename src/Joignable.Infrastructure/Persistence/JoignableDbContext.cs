@@ -3,7 +3,9 @@ using Joignable.Domain.Audit;
 using Joignable.Domain.Consents;
 using Joignable.Domain.Invites;
 using Joignable.Domain.Outbox;
+using Joignable.Domain.Notifications;
 using Joignable.Domain.Profiles;
+using Joignable.Domain.Relations;
 using Joignable.Domain.Users;
 using Joignable.Domain.Verifications;
 using Microsoft.AspNetCore.DataProtection.EntityFrameworkCore;
@@ -26,7 +28,13 @@ public sealed class JoignableDbContext(DbContextOptions<JoignableDbContext> opti
 
     public DbSet<RecoveryCode> RecoveryCodes => Set<RecoveryCode>();
 
+    public DbSet<EmailVerification> EmailVerifications => Set<EmailVerification>();
+
     public DbSet<Profile> Profiles => Set<Profile>();
+
+    public DbSet<Relation> Relations => Set<Relation>();
+
+    public DbSet<Notification> Notifications => Set<Notification>();
 
     public DbSet<Verification> Verifications => Set<Verification>();
 

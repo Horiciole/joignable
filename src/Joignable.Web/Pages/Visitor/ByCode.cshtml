@@ -1,0 +1,20 @@
+@page "/c/{code?}"
+@model Joignable.Web.Pages.Visitor.ByCodeModel
+@{
+    ViewData["Title"] = "Saisir un code";
+}
+<section class="stack">
+  <h1>Saisir un code Joignable</h1>
+  <p class="lead">Le code figure sous le QR, par exemple JN-7K4Q-92.</p>
+  @if (Model.NotFoundMessage)
+  {
+    <partial name="_Notice" model="@(("Code introuvable. Vérifiez chaque caractère, ou scannez le QR.", true))" />
+  }
+  <form method="post" class="stack" asp-page="/Visitor/ByCode" asp-route-code="" novalidate>
+    <div class="field">
+      <label asp-for="Code">Code</label>
+      <input asp-for="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JN-XXXX-XX">
+    </div>
+    <button class="btn btn--primary" type="submit">Continuer</button>
+  </form>
+</section>

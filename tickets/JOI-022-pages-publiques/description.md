@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M3 — Profil et relations |
 | Dépend de | [JOI-020](../JOI-020-profil-titulaire/) |
 | Références | Cahier des charges §4.4, §6 (visiteur)<br>Spécifications techniques §3 (routes `/p/{jeton}`, `/c/{code}`), §10 (énumération des profils, limites)<br>Maquette : écran 6 |
@@ -25,4 +25,4 @@ Afficher au plus le prénom (si autorisé) et inviter à s’identifier, sans pe
 
 ## Critères d’acceptation
 
-- [ ] Test : un jeton révoqué ou un profil supprimé donne exactement la même réponse qu’un jeton inconnu.
+- [x] Test : un jeton révoqué ou un profil supprimé donne exactement la même réponse qu’un jeton inconnu.

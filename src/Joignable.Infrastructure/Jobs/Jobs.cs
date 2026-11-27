@@ -64,14 +64,15 @@ public sealed partial class ExpirationJob(
     {
         var now = services.GetRequiredService<IClock>().UtcNow;
         var verifications = await services.GetRequiredService<IVerificationRepository>().ExpireDueAsync(now, cancellationToken);
-        if (verifications > 0)
+        var invites = await services.GetRequiredService<Application.Relations.IRelationRepository>().ExpireInvitesAsync(now, cancellationToken);
+        if (verifications + invites > 0)
         {
-            LogExpired(logger, verifications);
+            LogExpired(logger, verifications, invites);
         }
     }
 
-    [LoggerMessage(Level = LogLevel.Information, Message = "Expiration : {Count} vérification(s) expirée(s)")]
-    private static partial void LogExpired(ILogger logger, int count);
+    [LoggerMessage(Level = LogLevel.Information, Message = "Expiration : {Count} vérification(s), {Invites} invitation(s) de proches")]
+    private static partial void LogExpired(ILogger logger, int count, int invites);
 }
 
 /// <summary>
@@ -111,6 +112,17 @@ public sealed partial class ReencryptionJob(
             await db.SaveChangesAsync(cancellationToken);
             db.ChangeTracker.Clear();
             after = batch[^1].Id;
+        }
+
+        var relations = await db.Relations.Where(r => r.PhoneEnc != null).ToListAsync(cancellationToken);
+        foreach (var relation in relations.Where(r => encryptor.NeedsReencryption(r.PhoneEnc!) || (r.EmailEnc is not null && encryptor.NeedsReencryption(r.EmailEnc))))
+        {
+            var relationContacts = services.GetRequiredService<Application.Relations.RelationContacts>();
+            var phone = relationContacts.ReadPhone(relation)!;
+            var email = relationContacts.ReadEmail(relation);
+            var (phoneEnc, phoneHash, emailEnc) = relationContacts.Encrypt(relation.Id, phone, email);
+            relation.ReplaceCiphertexts(phoneEnc, emailEnc);
+            rewritten++;
         }
 
         var pending = await db.Outbox.Where(m => m.Status == Domain.Enums.OutboxStatus.Pending).ToListAsync(cancellationToken);

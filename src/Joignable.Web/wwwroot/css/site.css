@@ -633,3 +633,150 @@ svg {
   text-align: left;
   vertical-align: top;
 }
+
+/* Pastille de notifications non lues sur l’onglet Journal. */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  margin-left: 4px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--braise);
+  color: var(--blanc);
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+
+/* Carte « Mon code » de l’écran 2. */
+.code-card {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 16px;
+  align-items: center;
+}
+
+.code-card .qr {
+  width: 128px;
+  height: 128px;
+  padding: 4px;
+  border: 1px solid var(--brume);
+}
+
+.code-card .stack {
+  gap: 10px;
+}
+
+.label {
+  color: var(--texte-secondaire);
+  font-size: 0.9375rem;
+}
+
+.section-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+}
+
+.list-meta {
+  color: var(--texte-secondaire);
+  font-size: 0.875rem;
+}
+
+.btn--block {
+  width: 100%;
+}
+
+.avatar {
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 32px;
+  background: var(--lagune-claire);
+  color: var(--lagune-profonde);
+  font-size: 1.75rem;
+  font-weight: 700;
+}
+
+.danger-zone {
+  padding-top: 16px;
+  border-top: 1px solid var(--brume);
+}
+
+/* Autocollant (écran 9) : 80 × 50 mm à l’impression. */
+.sticker {
+  display: flex;
+  gap: 4mm;
+  align-items: center;
+  width: 80mm;
+  height: 50mm;
+  max-width: 100%;
+  padding: 3mm;
+  background: #fff;
+  color: #12262b;
+  border: 1px dashed var(--brume);
+  border-radius: 3mm;
+}
+
+.sticker-qr {
+  width: 40mm;
+  height: 40mm;
+  flex: none;
+}
+
+.sticker-text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5mm;
+  font-size: 9pt;
+  line-height: 1.2;
+}
+
+.sticker-title {
+  color: var(--braise);
+  font-size: 10pt;
+}
+
+.sticker-code {
+  font-size: 12pt;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+@page {
+  size: 80mm 50mm;
+  margin: 0;
+}
+
+@media print {
+  .app-header,
+  .app-footer,
+  .tabbar,
+  .skip-link,
+  .no-print {
+    display: none !important;
+  }
+
+  body,
+  .page {
+    margin: 0;
+    padding: 0;
+    background: #fff;
+  }
+
+  .sticker {
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+.code-inline {
+  overflow-wrap: anywhere;
+  font-family: ui-monospace, monospace;
+  font-size: 0.875rem;
+}

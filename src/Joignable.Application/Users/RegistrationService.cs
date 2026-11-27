@@ -13,6 +13,13 @@ public interface IProfileRepository
     void Add(Profile profile);
 
     Task<Profile?> FindByUserAsync(Guid userId, CancellationToken cancellationToken = default);
+
+    /// <summary>Profil non supprimé.</summary>
+    Task<Profile?> FindAsync(Guid id, CancellationToken cancellationToken = default);
+
+    Task<Profile?> FindByPublicTokenAsync(string token, CancellationToken cancellationToken = default);
+
+    Task<Profile?> FindByShortCodeAsync(string shortCode, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Formulaire d’inscription, gardé (chiffré) dans le navigateur le temps de la vérification WhatsApp.</summary>
@@ -55,6 +62,7 @@ public sealed class RegistrationService(
     UserContacts contacts,
     ISecretGenerator generator,
     ILookupHasher lookupHasher,
+    EmailVerificationService emailVerification,
     IUnitOfWork unitOfWork,
     IClock clock)
 {
@@ -115,6 +123,11 @@ public sealed class RegistrationService(
                 || await consents.AcceptAsync(ConsentSubjectKind.Holder, user.Id, ConsentDocumentKind.Privacy, draft.PrivacyVersion, ConsentProof.Web, ct) != ConsentOutcome.Recorded)
             {
                 return (new RegistrationResult(RegistrationState.OutdatedTerms), false);
+            }
+
+            if (!string.IsNullOrWhiteSpace(draft.Email))
+            {
+                emailVerification.Enqueue(user.Id, draft.Email);
             }
 
             profiles.Add(Profile.Create(

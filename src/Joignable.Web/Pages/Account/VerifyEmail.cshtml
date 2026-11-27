@@ -1,0 +1,20 @@
+@page "/email/verifier/{token}"
+@model Joignable.Web.Pages.Account.VerifyEmailModel
+@using Joignable.Application.Users
+@{
+    ViewData["Title"] = "Vérification de l’adresse";
+}
+<section class="stack">
+  @if (Model.Result == EmailVerifyResult.Verified)
+  {
+    <h1>Adresse vérifiée</h1>
+    <partial name="_Notice" model="@(("Merci : vous serez prévenu par e-mail de chaque accès à votre profil.", false))" />
+    <a class="btn btn--primary" href="/profil">Aller à mon profil</a>
+  }
+  else
+  {
+    <h1>Lien plus valable</h1>
+    <partial name="_Notice" model="@((Model.Result == EmailVerifyResult.Taken ? "Cette adresse est déjà utilisée par un autre compte." : "Ce lien a expiré ou a déjà servi. Demandez-en un nouveau depuis vos réglages.", true))" />
+    <a class="btn btn--primary" href="/reglages">Renvoyer un lien depuis mes réglages</a>
+  }
+</section>

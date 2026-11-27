@@ -1,4 +1,5 @@
 using Joignable.Web.Infrastructure;
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Microsoft.Extensions.Options;
 
@@ -8,7 +9,7 @@ public sealed class IndexModel(IOptionsSnapshot<FeatureOptions> features) : Page
 {
     public bool RegistrationOpen => features.Value.RegistrationOpen;
 
-    public void OnGet()
-    {
-    }
+    /// <summary>Le titulaire connecté arrive sur « Mon profil ».</summary>
+    public IActionResult OnGet() =>
+        User.IsInRole(nameof(Domain.Enums.UserRole.Holder)) ? LocalRedirect("/profil") : Page();
 }

@@ -60,7 +60,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | [JOI-012](JOI-012-webhook-whatsapp/) | Webhook WhatsApp entrant | Terminé | JOI-010, JOI-003 |
 | [JOI-013](JOI-013-simulateur-webhook-dev/) | Simulateur de webhook WhatsApp pour le développement | Terminé | JOI-012 |
 | [JOI-014](JOI-014-inscription-titulaire/) | Inscription du titulaire (écran 1) | Terminé | JOI-011, JOI-012, JOI-017 |
-| [JOI-015](JOI-015-verification-email/) | Vérification de l’adresse e-mail par lien | À faire | JOI-005, JOI-019 |
+| [JOI-015](JOI-015-verification-email/) | Vérification de l’adresse e-mail par lien | Terminé | JOI-005, JOI-019 |
 | [JOI-016](JOI-016-connexion-sessions/) | Connexion par WhatsApp et gestion des sessions | Terminé | JOI-012 |
 | [JOI-017](JOI-017-invitations-pilote/) | Codes d’invitation du pilote | Terminé | JOI-010 |
 | [JOI-018](JOI-018-repli-sms/) | Repli SMS de la vérification | Bloqué | JOI-006, JOI-012, JOI-019 |
@@ -70,13 +70,13 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 
 | Ticket | Titre | Statut | Dépend de |
 | --- | --- | --- | --- |
-| [JOI-020](JOI-020-profil-titulaire/) | Profil du titulaire, code et jeton QR (écran 2) | À faire | JOI-014 |
-| [JOI-021](JOI-021-qr-autocollant/) | QR code SVG et autocollant imprimable (écran 9) | À faire | JOI-020 |
-| [JOI-022](JOI-022-pages-publiques/) | Pages publiques du QR et du code (écran 6) | À faire | JOI-020 |
-| [JOI-023](JOI-023-ajout-relation/) | Ajout d’un proche et invitation (écran 3) | À faire | JOI-020 |
-| [JOI-024](JOI-024-consentement-proche/) | Page d’invitation et consentement du proche (écran 5) | À faire | JOI-023, JOI-011, JOI-012 |
-| [JOI-025](JOI-025-gestion-relations-retrait/) | Modifier, réordonner et retirer un proche ; retrait par le proche | À faire | JOI-024 |
-| [JOI-026](JOI-026-reglages-droits-personnes/) | Réglages, suppression du profil et export des données | À faire | JOI-020 |
+| [JOI-020](JOI-020-profil-titulaire/) | Profil du titulaire, code et jeton QR (écran 2) | Terminé | JOI-014 |
+| [JOI-021](JOI-021-qr-autocollant/) | QR code SVG et autocollant imprimable (écran 9) | En cours | JOI-020 |
+| [JOI-022](JOI-022-pages-publiques/) | Pages publiques du QR et du code (écran 6) | Terminé | JOI-020 |
+| [JOI-023](JOI-023-ajout-relation/) | Ajout d’un proche et invitation (écran 3) | Terminé | JOI-020 |
+| [JOI-024](JOI-024-consentement-proche/) | Page d’invitation et consentement du proche (écran 5) | Terminé | JOI-023, JOI-011, JOI-012 |
+| [JOI-025](JOI-025-gestion-relations-retrait/) | Modifier, réordonner et retirer un proche ; retrait par le proche | Terminé | JOI-024 |
+| [JOI-026](JOI-026-reglages-droits-personnes/) | Réglages, suppression du profil et export des données | Terminé | JOI-020 |
 
 ### M4 — Demande d’accès
 

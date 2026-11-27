@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-005](../JOI-005-messagerie-email-lws/), [JOI-019](../JOI-019-outbox-taches-fond/) |
 | Références | Cahier des charges §4.1 (étape 2) |
@@ -23,4 +23,4 @@ Envoyer un lien à usage unique et marquer l’adresse vérifiée au clic.
 
 ## Critères d’acceptation
 
-- [ ] Un lien expiré ou déjà utilisé affiche un message clair et propose un renvoi.
+- [x] Un lien expiré ou déjà utilisé affiche un message clair et propose un renvoi.

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M3 — Profil et relations |
 | Dépend de | [JOI-024](../JOI-024-consentement-proche/) |
 | Références | Cahier des charges §3 (contrôle permanent), §4.5<br>Spécifications techniques §3 (route `/proches/{id}`), §8 (droits des personnes) |
@@ -25,4 +25,4 @@ Gérer la liste des proches et permettre au proche de se retirer sans justificat
 
 ## Critères d’acceptation
 
-- [ ] Après un retrait, le proche n’apparaît plus dans aucune décision d’accès (test d’intégration).
+- [x] Après un retrait, le proche n’apparaît plus dans aucune décision d’accès (test d’intégration).

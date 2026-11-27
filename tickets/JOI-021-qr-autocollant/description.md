@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | En cours |
 | Jalon | M3 — Profil et relations |
 | Dépend de | [JOI-020](../JOI-020-profil-titulaire/) |
 | Références | Cahier des charges §12 (l’autocollant utile seul)<br>Spécifications techniques §9 (images, impression de l’autocollant)<br>Maquette : écran 9 |

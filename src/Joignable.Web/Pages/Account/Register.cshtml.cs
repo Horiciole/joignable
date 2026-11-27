@@ -3,7 +3,6 @@ using Joignable.Application.Abstractions;
 using Joignable.Application.Invites;
 using Joignable.Application.Users;
 using Joignable.Domain.Enums;
-using Joignable.Domain.Profiles;
 using Joignable.Web.Account;
 using Joignable.Web.Infrastructure;
 using Joignable.Web.Legal;
@@ -38,19 +37,19 @@ public sealed class RegisterModel(
 
     [BindProperty]
     [Required(ErrorMessage = "Indiquez votre prénom.")]
-    [StringLength(Profile.NameMaxLength, ErrorMessage = "{1} caractères au plus.")]
+    [StringLength(Domain.Profiles.Profile.NameMaxLength, ErrorMessage = "{1} caractères au plus.")]
     [Display(Name = "Prénom")]
     public string? FirstName { get; set; }
 
     [BindProperty]
     [Required(ErrorMessage = "Indiquez votre nom.")]
-    [StringLength(Profile.NameMaxLength, ErrorMessage = "{1} caractères au plus.")]
+    [StringLength(Domain.Profiles.Profile.NameMaxLength, ErrorMessage = "{1} caractères au plus.")]
     [Display(Name = "Nom")]
     public string? LastName { get; set; }
 
     [BindProperty]
     [Required(ErrorMessage = "Indiquez votre ville.")]
-    [StringLength(Profile.NameMaxLength, ErrorMessage = "{1} caractères au plus.")]
+    [StringLength(Domain.Profiles.Profile.NameMaxLength, ErrorMessage = "{1} caractères au plus.")]
     [Display(Name = "Ville")]
     public string? City { get; set; } = "Yaoundé";
 

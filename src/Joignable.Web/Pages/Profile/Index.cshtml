@@ -1,0 +1,62 @@
+@page "/profil/{handler?}"
+@model Joignable.Web.Pages.Profile.IndexModel
+@{
+    var profile = Model.Profile!;
+    ViewData["Title"] = "Mon profil";
+}
+<section class="stack">
+  <h1>Bonjour @profile.FirstName</h1>
+
+  @if (Model.Message is not null)
+  {
+    <partial name="_Notice" model="@((Model.Message, false))" />
+  }
+
+  <div class="card code-card">
+    <img class="qr" src="@Model.QrDataUri" width="128" height="128" alt="QR code de votre page publique">
+    <div class="stack">
+      <span class="label">Mon code</span>
+      <span class="code" data-testid="short-code">@profile.DisplayCode</span>
+      <a class="btn btn--primary btn--small" href="/autocollant">Imprimer l’autocollant</a>
+      <a class="btn btn--secondary btn--small" href="@Model.ShareUrl" data-share data-share-title="Mon code Joignable" data-share-text="En cas d’urgence, mon code Joignable : @profile.DisplayCode">Partager mon code</a>
+    </div>
+  </div>
+</section>
+
+<section class="stack">
+  <div class="section-head">
+    <h2>Mes proches</h2>
+    <span class="label">Par ordre de priorité</span>
+  </div>
+
+  @if (Model.Relations.Count == 0)
+  {
+    <partial name="_Notice" model="@(("Ajoutez au moins un proche : sans proche validé, personne ne peut être prévenu.", false))" />
+  }
+  else
+  {
+    <ol class="list">
+      @foreach (var relation in Model.Relations)
+      {
+        <li class="list-item">
+          <span class="rank" aria-hidden="true">@relation.Priority</span>
+          <a class="list-body" href="/proches/@relation.Id">
+            <span class="list-title">@relation.FirstName @relation.LastName</span>
+            <span class="list-meta">@Labels.Kind(relation.Kind) · @(relation.Status == RelationStatus.Validated ? Labels.Mode(relation.Mode) : relation.InviteTokenHash is null ? "Invitation expirée" : "Invitation envoyée")</span>
+          </a>
+          <partial name="_StatusPill" model="relation.Status" />
+        </li>
+      }
+    </ol>
+  }
+
+  <a class="btn btn--secondary" href="/proches/ajouter">+ Ajouter un proche</a>
+</section>
+
+<section class="stack danger-zone">
+  <h2>Code ou autocollant perdu ?</h2>
+  <p class="help">Créez un nouveau code : l’ancien QR et l’ancien code ne mèneront plus à votre page.</p>
+  <form method="post" asp-page-handler="Regenerate">
+    <button class="btn btn--secondary" type="submit">Créer un nouveau code</button>
+  </form>
+</section>

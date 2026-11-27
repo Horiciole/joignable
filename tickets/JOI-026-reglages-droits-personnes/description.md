@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M3 — Profil et relations |
 | Dépend de | [JOI-020](../JOI-020-profil-titulaire/) |
 | Références | Cahier des charges §4.5, §11 (droits de chacun)<br>Spécifications techniques §3 (route `/reglages`), §8 (droits des personnes) |
@@ -27,4 +27,4 @@ Chaque titulaire contrôle ses options et peut partir avec ses données.
 
 ## Critères d’acceptation
 
-- [ ] Après suppression, `/p/{ancien jeton}` répond comme un jeton inconnu.
+- [x] Après suppression, `/p/{ancien jeton}` répond comme un jeton inconnu.

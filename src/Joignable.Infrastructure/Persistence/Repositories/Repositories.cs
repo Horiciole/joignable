@@ -40,6 +40,74 @@ internal sealed class ProfileRepository(JoignableDbContext db) : IProfileReposit
 
     public Task<Joignable.Domain.Profiles.Profile?> FindByUserAsync(Guid userId, CancellationToken cancellationToken = default) =>
         db.Profiles.FirstOrDefaultAsync(p => p.UserId == userId && p.DeletedAt == null, cancellationToken);
+
+    public Task<Joignable.Domain.Profiles.Profile?> FindAsync(Guid id, CancellationToken cancellationToken = default) =>
+        db.Profiles.FirstOrDefaultAsync(p => p.Id == id && p.DeletedAt == null, cancellationToken);
+
+    public Task<Joignable.Domain.Profiles.Profile?> FindByPublicTokenAsync(string token, CancellationToken cancellationToken = default) =>
+        db.Profiles.FirstOrDefaultAsync(p => p.PublicToken == token && p.DeletedAt == null, cancellationToken);
+
+    public Task<Joignable.Domain.Profiles.Profile?> FindByShortCodeAsync(string shortCode, CancellationToken cancellationToken = default) =>
+        db.Profiles.FirstOrDefaultAsync(p => p.ShortCode == shortCode && p.DeletedAt == null, cancellationToken);
+}
+
+internal sealed class RelationRepository(JoignableDbContext db) : Joignable.Application.Relations.IRelationRepository
+{
+    public void Add(Joignable.Domain.Relations.Relation relation) => db.Relations.Add(relation);
+
+    public Task<Joignable.Domain.Relations.Relation?> FindAsync(Guid id, CancellationToken cancellationToken = default) =>
+        db.Relations.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+
+    public Task<Joignable.Domain.Relations.Relation?> FindByInviteTokenHashAsync(byte[] tokenHash, CancellationToken cancellationToken = default) =>
+        db.Relations.FirstOrDefaultAsync(r => r.InviteTokenHash == tokenHash, cancellationToken);
+
+    public Task<List<Joignable.Domain.Relations.Relation>> ListActiveAsync(Guid profileId, CancellationToken cancellationToken = default) =>
+        db.Relations
+            .Where(r => r.ProfileId == profileId && (r.Status == RelationStatus.Pending || r.Status == RelationStatus.Validated))
+            .OrderBy(r => r.Priority).ThenBy(r => r.CreatedAt)
+            .ToListAsync(cancellationToken);
+
+    public Task<List<Joignable.Domain.Relations.Relation>> ListForAccountAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.Relations
+            .Where(r => r.UserId == userId && (r.Status == RelationStatus.Pending || r.Status == RelationStatus.Validated))
+            .ToListAsync(cancellationToken);
+
+    public Task<int> ExpireInvitesAsync(DateTimeOffset now, CancellationToken cancellationToken = default) =>
+        db.Relations
+            .Where(r => r.Status == RelationStatus.Pending && r.InviteTokenHash != null && r.InviteExpiresAt <= now)
+            .ExecuteUpdateAsync(set => set.SetProperty(r => r.InviteTokenHash, (byte[]?)null), cancellationToken);
+}
+
+internal sealed class EmailVerificationRepository(JoignableDbContext db) : IEmailVerificationRepository
+{
+    public void Add(EmailVerification verification) => db.EmailVerifications.Add(verification);
+
+    public Task<EmailVerification?> FindByTokenHashAsync(byte[] tokenHash, CancellationToken cancellationToken = default) =>
+        db.EmailVerifications.FirstOrDefaultAsync(v => v.TokenHash == tokenHash, cancellationToken);
+
+    public Task<EmailVerification?> FindLatestPendingAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.EmailVerifications.Where(v => v.UserId == userId && v.UsedAt == null).OrderByDescending(v => v.CreatedAt).FirstOrDefaultAsync(cancellationToken);
+}
+
+internal sealed class AccessLogQueries(JoignableDbContext db) : IAccessLogQueries
+{
+    public Task<List<Joignable.Domain.Audit.AccessLogEntry>> ListForProfileAsync(Guid profileId, DateTimeOffset since, CancellationToken cancellationToken = default) =>
+        db.AccessLog.AsNoTracking().Where(e => e.ProfileId == profileId && e.At >= since).OrderByDescending(e => e.Id).ToListAsync(cancellationToken);
+}
+
+internal sealed class NotificationRepository(JoignableDbContext db) : Joignable.Application.Notifications.INotificationRepository
+{
+    public void Add(Joignable.Domain.Notifications.Notification notification) => db.Notifications.Add(notification);
+
+    public Task<List<Joignable.Domain.Notifications.Notification>> ListAsync(Guid userId, int take, CancellationToken cancellationToken = default) =>
+        db.Notifications.AsNoTracking().Where(n => n.UserId == userId).OrderByDescending(n => n.CreatedAt).Take(take).ToListAsync(cancellationToken);
+
+    public Task<int> CountUnreadAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.Notifications.CountAsync(n => n.UserId == userId && n.ReadAt == null, cancellationToken);
+
+    public Task MarkAllReadAsync(Guid userId, DateTimeOffset now, CancellationToken cancellationToken = default) =>
+        db.Notifications.Where(n => n.UserId == userId && n.ReadAt == null)
+            .ExecuteUpdateAsync(set => set.SetProperty(n => n.ReadAt, now), cancellationToken);
 }
 
 internal sealed class RecoveryCodeRepository(JoignableDbContext db) : IRecoveryCodeRepository

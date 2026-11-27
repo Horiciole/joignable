@@ -46,3 +46,34 @@
   }
   window.setTimeout(poll, 3000);
 })();
+
+// Partage du code par le partage natif du téléphone ; sans lui, le lien s’ouvre (et peut être copié).
+(function () {
+  document.querySelectorAll("[data-share]").forEach(function (link) {
+    link.addEventListener("click", async function (event) {
+      if (!navigator.share) {
+        if (navigator.clipboard) {
+          event.preventDefault();
+          try {
+            await navigator.clipboard.writeText(link.href);
+            link.textContent = "Lien copié";
+          } catch {
+            window.location.href = link.href;
+          }
+        }
+        return;
+      }
+
+      event.preventDefault();
+      try {
+        await navigator.share({ title: link.dataset.shareTitle, text: link.dataset.shareText, url: link.href });
+      } catch {
+        // Partage annulé : rien à faire.
+      }
+    });
+  });
+
+  document.querySelectorAll("[data-print]").forEach(function (button) {
+    button.addEventListener("click", function () { window.print(); });
+  });
+})();

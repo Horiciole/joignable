@@ -1,0 +1,71 @@
+@page "/reglages/{handler?}"
+@model Joignable.Web.Pages.Settings.IndexModel
+@{
+    ViewData["Title"] = "Réglages";
+}
+<section class="stack">
+  <h1>Réglages</h1>
+  @if (Model.Message is not null)
+  {
+    <partial name="_Notice" model="@((Model.Message, false))" />
+  }
+
+  <form method="post" asp-page-handler="Preferences" class="stack">
+    <h2>Ma page publique</h2>
+    <label class="check">
+      <input type="checkbox" asp-for="ShowFirstName">
+      <span>Afficher mon prénom sur ma page publique</span>
+    </label>
+    <button class="btn btn--secondary" type="submit">Enregistrer</button>
+  </form>
+
+  <form method="post" asp-page-handler="Email" class="stack" novalidate>
+    <h2>Adresse e-mail</h2>
+    <div class="field">
+      <label asp-for="Email"></label>
+      <input asp-for="Email" type="email" inputmode="email" autocomplete="email">
+      <span class="help">@(string.IsNullOrEmpty(Model.Email) ? "Aucune adresse : vous ne serez prévenu que dans l’application." : Model.EmailVerified ? "Adresse vérifiée." : "Adresse pas encore vérifiée : ouvrez le lien reçu.")</span>
+      <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+    <button class="btn btn--secondary" type="submit">Enregistrer l’adresse</button>
+  </form>
+  @if (!string.IsNullOrEmpty(Model.Email) && !Model.EmailVerified)
+  {
+    <form method="post" asp-page-handler="Resend">
+      <button class="btn btn--secondary btn--block" type="submit">Renvoyer le lien de vérification</button>
+    </form>
+  }
+
+  @if (Model.ContactOf.Count > 0)
+  {
+    <h2>Je suis le contact de</h2>
+    <ul class="list">
+      @foreach (var (relation, holder) in Model.ContactOf)
+      {
+        <li class="list-item">
+          <span class="list-body"><span class="list-title">@holder</span><span class="list-meta">@Labels.Mode(relation.Mode)</span></span>
+          <form method="post" asp-page-handler="Leave" asp-route-relationId="@relation.Id">
+            <button class="btn btn--secondary btn--small" type="submit">Me retirer</button>
+          </form>
+        </li>
+      }
+    </ul>
+  }
+
+  <h2>Sécurité</h2>
+  <a class="btn btn--secondary" href="/deconnexion">Me déconnecter, sur cet appareil ou partout</a>
+
+  <h2>Mes données</h2>
+  <a class="btn btn--secondary" href="/reglages/export" download>Télécharger mes données (JSON)</a>
+
+  <form method="post" asp-page-handler="Delete" class="stack danger-zone" novalidate>
+    <h2>Supprimer mon profil</h2>
+    <p class="help">Votre page publique et votre code cessent de fonctionner tout de suite ; vos proches sont retirés et leurs coordonnées effacées. Les données sont détruites définitivement après 30 jours.</p>
+    <div class="field">
+      <label asp-for="Confirmation">Tapez @Joignable.Web.Pages.Settings.IndexModel.DeleteConfirmation pour confirmer</label>
+      <input asp-for="Confirmation" autocomplete="off" autocapitalize="characters">
+      <span asp-validation-for="Confirmation" class="field-error"></span>
+    </div>
+    <button class="btn btn--danger" type="submit">Supprimer mon profil</button>
+  </form>
+</section>

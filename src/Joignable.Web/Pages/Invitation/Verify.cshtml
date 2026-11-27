@@ -1,0 +1,25 @@
+@page "/invitation/verifier/{handler?}"
+@model Joignable.Web.Pages.Invitation.VerifyModel
+@{
+    ViewData["Title"] = "Confirmation";
+}
+<section class="stack">
+  @if (Model.Confirmed)
+  {
+    <h1>Merci, c’est confirmé</h1>
+    <partial name="_Notice" model="@(("Vous êtes maintenant un contact en cas d’urgence. Vous pouvez vous retirer à tout moment avec le même lien.", false))" />
+    <p class="help">Vous aussi, protégez vos proches. <a href="/inscription">Créer mon profil</a></p>
+  }
+  else
+  {
+    <h1>Confirmez sur WhatsApp</h1>
+    @if (Model.Problem is not null)
+    {
+      <partial name="_Notice" model="@((Model.Problem, Model.Ended))" />
+    }
+    @if (!Model.Ended)
+    {
+      <partial name="/Pages/Account/_WhatsAppWaiting.cshtml" model="@((Model.Code, Model.WhatsAppUrl, Url.Page("/Invitation/Verify", "Statut")!, (string?)null))" />
+    }
+  }
+</section>

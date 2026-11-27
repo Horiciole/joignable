@@ -34,3 +34,7 @@ public enum ConsentProof { WhatsApp, Sms, Web }
 public enum OutboxChannel { Email, Sms }
 
 public enum OutboxStatus { Pending, Sent, Failed }
+
+public enum RelationKind { Parent, Spouse, Sibling, Child, Friend, Other }
+
+public enum NotificationKind { RelationValidated, RelationRefused, RelationWithdrawn, AccessOccurred, RelayRequested, ReportUpdated }

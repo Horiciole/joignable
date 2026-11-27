@@ -48,3 +48,16 @@ internal sealed class RecoveryCodeConfiguration : IEntityTypeConfiguration<Recov
         builder.HasIndex(c => new { c.UserId, c.CodeHash }).IsUnique();
     }
 }
+
+internal sealed class EmailVerificationConfiguration : IEntityTypeConfiguration<EmailVerification>
+{
+    public void Configure(EntityTypeBuilder<EmailVerification> builder)
+    {
+        builder.ToTable("EmailVerifications");
+        builder.HasKey(v => v.Id);
+        builder.Property(v => v.Id).ValueGeneratedNever();
+        builder.HasOne<User>().WithMany().HasForeignKey(v => v.UserId).OnDelete(DeleteBehavior.Cascade);
+        builder.HasIndex(v => v.TokenHash).IsUnique();
+        builder.HasIndex(v => new { v.UserId, v.CreatedAt });
+    }
+}

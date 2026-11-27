@@ -15,7 +15,7 @@ internal sealed class SecurityHeadersMiddleware(RequestDelegate next)
     {
         // Le chemin est lu maintenant : une page d’erreur ré-exécutée le remplacerait ensuite.
         var path = context.Request.Path;
-        var isTokenPage = path.StartsWithSegments("/p") || path.StartsWithSegments("/i") || path.StartsWithSegments("/c");
+        var isTokenPage = path.StartsWithSegments("/p") || path.StartsWithSegments("/i") || path.StartsWithSegments("/c") || path.StartsWithSegments("/invitation");
 
         context.Response.OnStarting(() =>
         {

@@ -1,0 +1,73 @@
+@page "/i/{token}"
+@model Joignable.Web.Pages.Invitation.IndexModel
+@using Joignable.Domain.Enums
+@using Joignable.Domain.Relations
+@{
+    ViewData["Title"] = "Invitation";
+}
+<section class="stack">
+  @if (Model.Done is not null)
+  {
+    <h1>C’est noté</h1>
+    <partial name="_Notice" model="@((Model.Done, false))" />
+  }
+  else
+  {
+    var invitation = Model.Invitation!;
+    var holder = $"{invitation.Profile.FirstName} {invitation.Profile.LastName}";
+    var validated = invitation.Relation.Status == RelationStatus.Validated;
+
+    @if (validated)
+    {
+      <h1>Vous êtes un contact de @holder</h1>
+      <p class="lead">Mode actuel : @Labels.Mode(invitation.Relation.Mode).</p>
+    }
+    else
+    {
+      <h1>@holder vous demande d’être l’un de ses contacts en cas d’urgence</h1>
+    }
+
+    <ul class="list">
+      <li class="list-item"><span class="list-body"><strong>Ce qui est gardé :</strong> votre nom, votre prénom et votre numéro de téléphone.</span></li>
+      <li class="list-item"><span class="list-body"><strong>Qui peut le voir :</strong> seulement des personnes dont l’identité est vérifiée, après avoir donné un motif. Chaque accès est enregistré.</span></li>
+      <li class="list-item"><span class="list-body"><strong>Vous restez libre :</strong> vous pouvez vous retirer à tout moment.</span></li>
+    </ul>
+
+    @if (Model.Error is not null)
+    {
+      <partial name="_Notice" model="@((Model.Error, true))" />
+    }
+
+    <form method="post" asp-page-handler="Accept" class="stack" novalidate>
+      <fieldset class="stack">
+        <legend><strong>Comment voulez-vous être joint ?</strong></legend>
+        <label class="check">
+          <input type="radio" asp-for="Mode" value="@RelationMode.Direct">
+          <span><strong>Accès direct.</strong> Votre numéro est montré à la personne vérifiée. C’est le plus simple si vous n’avez pas l’application.</span>
+        </label>
+        <label class="check">
+          <input type="radio" asp-for="Mode" value="@RelationMode.Relay" disabled="@(!invitation.ProximityHasAccount)">
+          <span><strong>Par l’application.</strong> Vous recevez la demande et décidez de rappeler ou non. @(invitation.ProximityHasAccount ? "" : "Il faut un compte Joignable à votre numéro.")</span>
+        </label>
+      </fieldset>
+      <label class="check">
+        <input type="checkbox" asp-for="Consent">
+        <span>J’ai lu et j’accepte d’être contacté en cas d’urgence (<a href="/consentement-proche" target="_blank">politique de consentement</a>).</span>
+      </label>
+      <button class="btn btn--primary" type="submit">@(validated ? "Changer de mode et confirmer sur WhatsApp" : "Accepter et confirmer sur WhatsApp")</button>
+    </form>
+
+    @if (validated)
+    {
+      <form method="post" asp-page-handler="Withdraw" class="danger-zone">
+        <button class="btn btn--danger btn--block" type="submit">Me retirer de ses contacts</button>
+      </form>
+    }
+    else
+    {
+      <form method="post" asp-page-handler="Refuse">
+        <button class="btn btn--secondary btn--block" type="submit">Refuser</button>
+      </form>
+    }
+  }
+</section>

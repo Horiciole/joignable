@@ -1,0 +1,52 @@
+@page "/proches/ajouter"
+@model Joignable.Web.Pages.Relations.AddModel
+@using Joignable.Application.Relations
+@{
+    ViewData["Title"] = "Ajouter un proche";
+}
+<section class="stack">
+  <h1>Ajouter un proche</h1>
+  <p class="lead">Cette personne recevra un message de votre part et devra confirmer elle-même.</p>
+
+  <form method="post" class="stack" novalidate>
+    <div asp-validation-summary="ModelOnly" class="field-error"></div>
+    <div class="field">
+      <label asp-for="FirstName"></label>
+      <input asp-for="FirstName" autocomplete="off">
+      <span asp-validation-for="FirstName" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="LastName"></label>
+      <input asp-for="LastName" autocomplete="off">
+      <span asp-validation-for="LastName" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="Phone"></label>
+      <input asp-for="Phone" type="tel" inputmode="tel" autocomplete="off" placeholder="+237 6…">
+      <span asp-validation-for="Phone" class="field-error"></span>
+    </div>
+    <div class="field">
+      <label asp-for="Email"></label>
+      <input asp-for="Email" type="email" inputmode="email" autocomplete="off">
+      <span asp-validation-for="Email" class="field-error"></span>
+    </div>
+
+    <fieldset class="chips">
+      <legend>Lien avec vous</legend>
+      @foreach (var kind in Joignable.Web.Pages.Relations.AddModel.Kinds)
+      {
+        <label class="chip"><input type="radio" asp-for="Kind" value="@kind"><span>@Labels.Kind(kind)</span></label>
+      }
+    </fieldset>
+
+    <fieldset class="chips">
+      <legend>À contacter en priorité</legend>
+      <label class="chip"><input type="radio" asp-for="Priority" value="@PriorityChoice.First"><span>En premier</span></label>
+      <label class="chip"><input type="radio" asp-for="Priority" value="@PriorityChoice.Second"><span>En deuxième</span></label>
+      <label class="chip"><input type="radio" asp-for="Priority" value="@PriorityChoice.Last"><span>Ensuite</span></label>
+    </fieldset>
+
+    <partial name="_Notice" model="@(("Son numéro ne sera visible qu’après sa confirmation, et seulement par des personnes vérifiées.", false))" />
+    <button class="btn btn--primary" type="submit">Envoyer l’invitation par WhatsApp</button>
+  </form>
+</section>

@@ -231,6 +231,43 @@ namespace Joignable.Infrastructure.Persistence.Migrations
                     b.ToTable("PilotInvites", (string)null);
                 });
 
+            modelBuilder.Entity("Joignable.Domain.Notifications.Notification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Link")
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)");
+
+                    b.Property<string>("Message")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset?>("ReadAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId", "ReadAt");
+
+                    b.ToTable("Notifications", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Notifications_Kind", "\"Kind\" IN ('RelationValidated', 'RelationRefused', 'RelationWithdrawn', 'AccessOccurred', 'RelayRequested', 'ReportUpdated')");
+                        });
+                });
+
             modelBuilder.Entity("Joignable.Domain.Outbox.OutboxMessage", b =>
                 {
                     b.Property<Guid>("Id")
@@ -363,6 +400,145 @@ namespace Joignable.Infrastructure.Persistence.Migrations
                     b.HasIndex("LastNameNormalized", "FirstNameNormalized", "CityNormalized");
 
                     b.ToTable("Profiles", (string)null);
+                });
+
+            modelBuilder.Entity("Joignable.Domain.Relations.Relation", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("EmailEnc")
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset?>("EndedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<DateTimeOffset?>("InviteExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("InviteTokenHash")
+                        .HasColumnType("bytea");
+
+                    b.Property<string>("Kind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<byte[]>("PhoneEnc")
+                        .HasColumnType("bytea");
+
+                    b.Property<byte[]>("PhoneHash")
+                        .HasColumnType("bytea");
+
+                    b.Property<int>("Priority")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("RequestedMode")
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid?>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset?>("ValidatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("ValidatedVia")
+                        .HasColumnType("text");
+
+                    b.Property<uint>("xmin")
+                        .IsConcurrencyToken()
+                        .ValueGeneratedOnAddOrUpdate()
+                        .HasColumnType("xid")
+                        .HasColumnName("xmin");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("InviteTokenHash")
+                        .IsUnique()
+                        .HasFilter("\"InviteTokenHash\" IS NOT NULL");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("ProfileId", "PhoneHash")
+                        .IsUnique()
+                        .HasFilter("\"PhoneHash\" IS NOT NULL");
+
+                    b.HasIndex("ProfileId", "Priority");
+
+                    b.ToTable("Relations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Relations_Kind", "\"Kind\" IN ('Parent', 'Spouse', 'Sibling', 'Child', 'Friend', 'Other')");
+
+                            t.HasCheckConstraint("CK_Relations_Mode", "\"Mode\" IN ('Direct', 'Relay')");
+
+                            t.HasCheckConstraint("CK_Relations_RequestedMode", "\"RequestedMode\" IN ('Direct', 'Relay')");
+
+                            t.HasCheckConstraint("CK_Relations_Status", "\"Status\" IN ('Pending', 'Validated', 'Refused', 'Withdrawn')");
+
+                            t.HasCheckConstraint("CK_Relations_ValidatedVia", "\"ValidatedVia\" IN ('WhatsApp', 'Sms')");
+                        });
+                });
+
+            modelBuilder.Entity("Joignable.Domain.Users.EmailVerification", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("EmailEnc")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<byte[]>("EmailHash")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<byte[]>("TokenHash")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.Property<DateTimeOffset?>("UsedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId", "CreatedAt");
+
+                    b.ToTable("EmailVerifications", (string)null);
                 });
 
             modelBuilder.Entity("Joignable.Domain.Users.RecoveryCode", b =>
@@ -579,12 +755,44 @@ namespace Joignable.Infrastructure.Persistence.Migrations
                         .OnDelete(DeleteBehavior.SetNull);
                 });
 
+            modelBuilder.Entity("Joignable.Domain.Notifications.Notification", b =>
+                {
+                    b.HasOne("Joignable.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Joignable.Domain.Profiles.Profile", b =>
                 {
                     b.HasOne("Joignable.Domain.Users.User", null)
                         .WithOne()
                         .HasForeignKey("Joignable.Domain.Profiles.Profile", "UserId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Joignable.Domain.Relations.Relation", b =>
+                {
+                    b.HasOne("Joignable.Domain.Profiles.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Joignable.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.SetNull);
+                });
+
+            modelBuilder.Entity("Joignable.Domain.Users.EmailVerification", b =>
+                {
+                    b.HasOne("Joignable.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
