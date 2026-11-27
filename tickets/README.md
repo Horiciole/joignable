@@ -63,7 +63,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | [JOI-015](JOI-015-verification-email/) | Vérification de l’adresse e-mail par lien | Terminé | JOI-005, JOI-019 |
 | [JOI-016](JOI-016-connexion-sessions/) | Connexion par WhatsApp et gestion des sessions | Terminé | JOI-012 |
 | [JOI-017](JOI-017-invitations-pilote/) | Codes d’invitation du pilote | Terminé | JOI-010 |
-| [JOI-018](JOI-018-repli-sms/) | Repli SMS de la vérification | Bloqué | JOI-006, JOI-012, JOI-019 |
+| [JOI-018](JOI-018-repli-sms/) | Repli SMS de la vérification | Terminé | JOI-006, JOI-012, JOI-019 |
 | [JOI-019](JOI-019-outbox-taches-fond/) | Outbox, envoi d’e-mails en tâche de fond et socle des tâches planifiées | Terminé | JOI-005, JOI-010 |
 
 ### M3 — Profil et relations

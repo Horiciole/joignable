@@ -124,7 +124,7 @@ public sealed class RegisterModel(
             phone, FirstName!, LastName!, City!, string.IsNullOrWhiteSpace(Email) ? null : Email.Trim(), ShowFirstName,
             InviteCode, TermsVersion, PrivacyVersion);
         pendingCookie.Write(Response, new PendingVerification(
-            started.Verification.Id, VerificationPurpose.Register, started.Code, started.Verification.ExpiresAt, draft));
+            started.Verification.Id, VerificationPurpose.Register, started.Code, started.Verification.ExpiresAt, draft, phone));
         return RedirectToPage("/Account/VerifyRegistration");
     }
 }

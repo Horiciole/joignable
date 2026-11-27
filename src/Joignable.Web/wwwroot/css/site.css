@@ -780,3 +780,14 @@ svg {
   font-family: ui-monospace, monospace;
   font-size: 0.875rem;
 }
+
+/* Bouton qui se lit comme un lien (« Pas de WhatsApp ? Recevoir un code par SMS »). */
+.btn--link {
+  width: 100%;
+  min-height: var(--hauteur-tactile);
+  background: none;
+  border: 0;
+  color: var(--lagune-profonde);
+  font-size: 1rem;
+  text-decoration: underline;
+}

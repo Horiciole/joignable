@@ -1,0 +1,18 @@
+@* Repli SMS (JOI-018) : proposé sous les instructions WhatsApp, puis saisie du code reçu. *@
+@model (bool Enabled, bool SmsMode)
+@if (Model.SmsMode)
+{
+  <form method="post" asp-page-handler="SmsCode" class="stack" novalidate>
+    <div class="field">
+      <label for="SmsCode">Code reçu par SMS</label>
+      <input id="SmsCode" name="SmsCode" type="text" inputmode="numeric" autocomplete="one-time-code" maxlength="6" required>
+    </div>
+    <button class="btn btn--primary" type="submit">Valider le code</button>
+  </form>
+}
+else if (Model.Enabled)
+{
+  <form method="post" asp-page-handler="Sms">
+    <button class="btn btn--link" type="submit">Pas de WhatsApp ? Recevoir un code par SMS</button>
+  </form>
+}

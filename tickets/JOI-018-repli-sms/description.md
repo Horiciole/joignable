@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | Bloqué |
+| Statut | Terminé |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-006](../JOI-006-fournisseur-sms/), [JOI-012](../JOI-012-webhook-whatsapp/), [JOI-019](../JOI-019-outbox-taches-fond/) |
 | Références | Cahier des charges §5 (repli SMS)<br>Spécifications techniques §6 (repli SMS) |
@@ -25,4 +25,4 @@ Proposer un code SMS quand WhatsApp n’est pas possible, en maîtrisant le coû
 
 ## Critères d’acceptation
 
-- [ ] Le plafond mensuel atteint bloque l’envoi et prévient le super administrateur, sans casser la page.
+- [x] Le plafond mensuel atteint bloque l’envoi et prévient le super administrateur, sans casser la page.

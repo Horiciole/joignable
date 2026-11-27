@@ -11,7 +11,7 @@ namespace Joignable.Web.Pages.Account;
 /// <c>/connexion/verifier/statut</c> toutes les 3 secondes ; sans, le bouton « J’ai envoyé le message » suffit.
 /// </summary>
 public sealed class VerifyLoginModel(
-    LoginService login, PendingVerificationCookie pendingCookie, SessionSignIn sessions, WhatsAppLink whatsApp,
+    LoginService login, PendingVerificationCookie pendingCookie, SessionSignIn sessions, WhatsAppLink whatsApp, SmsFallback sms,
     Joignable.Application.Consents.ConsentService consents) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "retour")]
@@ -105,5 +105,47 @@ public sealed class VerifyLoginModel(
         Code = pending.Code;
         Message = WhatsAppLink.Message(pending.Code);
         WhatsAppUrl = whatsApp.For(pending.Code);
+        SmsMode = pending.Sms;
+        SmsAvailable = sms.Enabled && pending.PhoneE164 is not null;
+    }
+
+    public bool SmsMode { get; private set; }
+
+    public bool SmsAvailable { get; private set; }
+
+    /// <summary>« Pas de WhatsApp ? » : bascule vers un code par SMS (JOI-018).</summary>
+    public async Task<IActionResult> OnPostSmsAsync(CancellationToken cancellationToken)
+    {
+        var pending = pendingCookie.Read(Request, VerificationPurpose.Login);
+        if (pending is null)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
+        var (message, next) = await sms.StartAsync(Response, pending, cancellationToken);
+        Show(next);
+        Problem = message;
+        return Page();
+    }
+
+    public async Task<IActionResult> OnPostSmsCodeAsync(string? smsCode, CancellationToken cancellationToken)
+    {
+        var pending = pendingCookie.Read(Request, VerificationPurpose.Login);
+        if (pending is null)
+        {
+            return RedirectToPage("/Account/Login");
+        }
+
+        var result = await sms.VerifyAsync(pending, smsCode, cancellationToken);
+        if (result == Joignable.Application.Verifications.SmsCodeResult.Verified)
+        {
+            return await OnPostAsync(cancellationToken);
+        }
+
+        Show(pending);
+        Problem = result == Joignable.Application.Verifications.SmsCodeResult.Wrong
+            ? "Code incorrect. Vérifiez le SMS et réessayez."
+            : "Ce code a expiré ou a été refusé trop de fois. Recommencez.";
+        return Page();
     }
 }

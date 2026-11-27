@@ -13,7 +13,7 @@ namespace Joignable.Web.Pages.Invitation;
 /// changer de mode ou se retirer. Jeton inconnu, expiré ou déjà refusé : 404.
 /// </summary>
 [EnableRateLimiting(RateLimits.PublicToken)]
-public sealed class IndexModel(RelationService relations, PendingVerificationCookie pendingCookie) : PageModel
+public sealed class IndexModel(RelationService relations, RelationContacts contacts, PendingVerificationCookie pendingCookie) : PageModel
 {
     public InvitationView? Invitation { get; private set; }
 
@@ -67,7 +67,8 @@ public sealed class IndexModel(RelationService relations, PendingVerificationCoo
         }
 
         pendingCookie.Write(Response, new PendingVerification(
-            started.Verification.Id, VerificationPurpose.Relation, started.Code, started.Verification.ExpiresAt));
+            started.Verification.Id, VerificationPurpose.Relation, started.Code, started.Verification.ExpiresAt,
+            PhoneE164: contacts.ReadPhone(Invitation.Relation)));
         return RedirectToPage("/Invitation/Verify");
     }
 

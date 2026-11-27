@@ -1,0 +1,24 @@
+@page "/dev/sms"
+@model Joignable.Web.Pages.Dev.SmsModel
+@{
+    ViewData["Title"] = "SMS simulés";
+}
+<section class="stack">
+  <h1>SMS simulés</h1>
+  <p class="help">Page visible en développement uniquement. Le fournisseur simulé n’envoie rien : les 100 derniers SMS sont ici.</p>
+  @if (Model.Messages.Count == 0)
+  {
+    <p class="help">Aucun SMS pour le moment.</p>
+  }
+  <ul class="list">
+    @foreach (var sms in Model.Messages)
+    {
+      <li class="list-item">
+        <span class="list-body">
+          <span class="list-meta">@sms.At.ToString("HH:mm:ss") · <span data-testid="sms-to">@sms.To</span></span>
+          <span data-testid="sms-text">@sms.Text</span>
+        </span>
+      </li>
+    }
+  </ul>
+</section>

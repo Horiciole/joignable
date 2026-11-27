@@ -20,7 +20,11 @@
   }
   else
   {
-    <partial name="_WhatsAppWaiting" model="@((Model.Code, Model.WhatsAppUrl, Url.Page("/Account/VerifyLogin", "Statut")!, Model.ReturnUrl))" />
+    @if (!Model.SmsMode)
+    {
+      <partial name="_WhatsAppWaiting" model="@((Model.Code, Model.WhatsAppUrl, Url.Page("/Account/VerifyLogin", "Statut")!, Model.ReturnUrl))" />
+    }
+    <partial name="/Pages/Account/_SmsFallback.cshtml" model="@((Model.SmsAvailable, Model.SmsMode))" />
     <p class="help"><a href="/connexion">Utiliser un autre numéro</a></p>
   }
 </section>

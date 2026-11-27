@@ -73,6 +73,7 @@ public sealed class FoundationTests(JoignableFactory factory)
     [Theory]
     [InlineData("/dev/composants")]
     [InlineData("/dev/whatsapp")]
+    [InlineData("/dev/sms")]
     public async Task PagesDeDeveloppement_InvisiblesHorsDeveloppement(string path)
     {
         var response = await Client().GetAsync(new Uri(path, UriKind.Relative));

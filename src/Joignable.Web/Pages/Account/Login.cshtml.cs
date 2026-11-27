@@ -47,7 +47,7 @@ public sealed class LoginModel(
         }
 
         pendingCookie.Write(Response, new PendingVerification(
-            started.Verification.Id, VerificationPurpose.Login, started.Code, started.Verification.ExpiresAt));
+            started.Verification.Id, VerificationPurpose.Login, started.Code, started.Verification.ExpiresAt, PhoneE164: phone));
         return RedirectToPage("/Account/VerifyLogin", new { retour = SafeReturnUrl(ReturnUrl) });
     }
 

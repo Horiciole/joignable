@@ -26,7 +26,11 @@
   }
   else
   {
-    <partial name="_WhatsAppWaiting" model="@((Model.Code, Model.WhatsAppUrl, Url.Page("/Account/VerifyRegistration", "Statut")!, (string?)null))" />
+    @if (!Model.SmsMode)
+    {
+      <partial name="_WhatsAppWaiting" model="@((Model.Code, Model.WhatsAppUrl, Url.Page("/Account/VerifyRegistration", "Statut")!, (string?)null))" />
+    }
+    <partial name="/Pages/Account/_SmsFallback.cshtml" model="@((Model.SmsAvailable, Model.SmsMode))" />
     <p class="help"><a href="/inscription">Modifier mes informations</a></p>
   }
 </section>

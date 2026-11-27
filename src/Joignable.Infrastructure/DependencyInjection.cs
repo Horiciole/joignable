@@ -109,7 +109,14 @@ public static class DependencyInjection
         services.AddSingleton<IAccessDecisionService, AccessDecisionService>();
 
         // SMS : fournisseur à choisir (JOI-006). E-mail : SMTP s’il est configuré (JOI-005).
-        services.AddSingleton<ISmsSender, NullSmsSender>();
+        // SMS : « Simulated » en développement (boîte /dev/sms), « None » tant que JOI-006 n’a pas choisi de fournisseur.
+        services.AddSingleton(sp => sp.GetRequiredService<IConfiguration>().GetSection(SmsSettings.SectionName).Get<SmsSettings>() ?? new SmsSettings());
+        services.AddSingleton<SimulatedSmsSender>();
+        services.AddSingleton<NullSmsSender>();
+        services.AddSingleton<ISmsSender>(sp => sp.GetRequiredService<SmsSettings>().Provider == "Simulated"
+            ? sp.GetRequiredService<SimulatedSmsSender>()
+            : sp.GetRequiredService<NullSmsSender>());
+        services.AddScoped<SmsFallbackService>();
         services.AddOptions<SmtpOptions>()
             .Bind(configuration.GetSection(SmtpOptions.SectionName))
             .ValidateDataAnnotations()

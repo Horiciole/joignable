@@ -31,6 +31,9 @@ internal sealed class UserRepository(JoignableDbContext db, ILookupHasher hasher
         return db.Users.FirstOrDefaultAsync(u => u.EmailHash == hash, cancellationToken);
     }
 
+    public Task<List<User>> ListByRoleAsync(UserRole role, CancellationToken cancellationToken = default) =>
+        db.Users.Where(u => u.Status == UserStatus.Active && u.Roles.Any(r => r.Role == role)).ToListAsync(cancellationToken);
+
     public void Add(User user) => db.Users.Add(user);
 }
 
@@ -153,6 +156,11 @@ internal sealed class VerificationRepository(JoignableDbContext db, ILookupHashe
         db.Verifications
             .Where(v => v.Status == VerificationStatus.Pending && v.ExpiresAt <= now)
             .ExecuteUpdateAsync(set => set.SetProperty(v => v.Status, VerificationStatus.Expired), cancellationToken);
+
+    public Task<int> CountSmsSinceAsync(byte[]? phoneHash, DateTimeOffset since, CancellationToken cancellationToken = default) =>
+        db.Verifications.CountAsync(
+            v => v.Channel == VerificationChannel.Sms && v.CreatedAt >= since && (phoneHash == null || v.ExpectedPhoneHash == phoneHash),
+            cancellationToken);
 
     public void Add(Verification verification) => db.Verifications.Add(verification);
 }

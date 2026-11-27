@@ -19,7 +19,11 @@
     }
     @if (!Model.Ended)
     {
-      <partial name="/Pages/Account/_WhatsAppWaiting.cshtml" model="@((Model.Code, Model.WhatsAppUrl, Url.Page("/Invitation/Verify", "Statut")!, (string?)null))" />
+      @if (!Model.SmsMode)
+      {
+        <partial name="/Pages/Account/_WhatsAppWaiting.cshtml" model="@((Model.Code, Model.WhatsAppUrl, Url.Page("/Invitation/Verify", "Statut")!, (string?)null))" />
+      }
+      <partial name="/Pages/Account/_SmsFallback.cshtml" model="@((Model.SmsAvailable, Model.SmsMode))" />
     }
   }
 </section>

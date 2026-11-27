@@ -16,5 +16,8 @@ public interface IUserRepository
     /// <remarks><c>email</c> : adresse déjà normalisée par <see cref="EmailNormalizer"/>.</remarks>
     Task<User?> FindByEmailAsync(string email, CancellationToken cancellationToken = default);
 
+    /// <summary>Comptes actifs ayant ce rôle (alertes au super administrateur).</summary>
+    Task<List<User>> ListByRoleAsync(Domain.Enums.UserRole role, CancellationToken cancellationToken = default);
+
     void Add(User user);
 }

@@ -21,5 +21,8 @@ public interface IVerificationRepository
     /// <summary>Passe à <c>Expired</c> les vérifications en attente arrivées à échéance ; renvoie leur nombre.</summary>
     Task<int> ExpireDueAsync(DateTimeOffset now, CancellationToken cancellationToken = default);
 
+    /// <summary>SMS envoyés (vérifications par SMS créées) depuis <paramref name="since"/>, pour un numéro ou pour tous.</summary>
+    Task<int> CountSmsSinceAsync(byte[]? phoneHash, DateTimeOffset since, CancellationToken cancellationToken = default);
+
     void Add(Verification verification);
 }

@@ -10,7 +10,9 @@ namespace Joignable.Web.Account;
 /// </summary>
 public sealed record PendingVerification(
     Guid VerificationId, VerificationPurpose Purpose, string Code, DateTimeOffset ExpiresAt,
-    Joignable.Application.Users.RegistrationDraft? Registration = null);
+    Joignable.Application.Users.RegistrationDraft? Registration = null,
+    string? PhoneE164 = null,
+    bool Sms = false);
 
 /// <summary>
 /// Cookie chiffré et signé (protection des données) qui lie la vérification au navigateur qui l’a

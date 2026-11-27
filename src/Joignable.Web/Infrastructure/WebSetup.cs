@@ -90,6 +90,11 @@ internal static class WebSetup
         services.AddSingleton<IUserSessionInvalidator>(sp => sp.GetRequiredService<SessionValidator>());
         services.AddSingleton<SessionSignIn>();
         services.AddSingleton<PendingVerificationCookie>();
+        services.AddScoped<SmsFallback>();
+        if (environment.IsProduction() && configuration["Sms:Provider"] == "Simulated")
+        {
+            throw new InvalidOperationException("Sms:Provider=Simulated est réservé au développement et aux tests.");
+        }
         services.AddScoped<WhatsAppLink>();
 
         services.AddAuthorizationBuilder()
