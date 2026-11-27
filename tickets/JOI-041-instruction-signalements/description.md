@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M5 — Administration et durcissement |
 | Dépend de | [JOI-038](../JOI-038-signalement-abus/), [JOI-040](../JOI-040-super-administrateur-2fa/) |
 | Références | Cahier des charges §8 (traitement et sanctions)<br>Spécifications techniques §3 (route `/admin/signalements`) |
@@ -24,4 +24,4 @@ Instruire un signalement et appliquer avertissement, suspension ou bannissement.
 
 ## Critères d’acceptation
 
-- [ ] Un compte banni ne peut plus se réinscrire avec le même numéro ni la même pièce.
+- [x] Un compte banni ne peut plus se réinscrire avec le même numéro ni la même pièce.

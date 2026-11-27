@@ -38,3 +38,9 @@ public enum OutboxStatus { Pending, Sent, Failed }
 public enum RelationKind { Parent, Spouse, Sibling, Child, Friend, Other }
 
 public enum NotificationKind { RelationValidated, RelationRefused, RelationWithdrawn, AccessOccurred, RelayRequested, ReportUpdated }
+
+public enum AccessRequestOutcome { Denied, RevealOne, Relay }
+
+public enum ReportAuthorKind { Holder, Relation, Requester, System }
+
+public enum Sanction { None, Warning, Suspension, Ban }

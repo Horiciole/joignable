@@ -1,0 +1,51 @@
+@page "/admin/signalements/{id:guid}"
+@model Joignable.Web.Pages.Admin.ReportModel
+@using Joignable.Domain.Enums
+@{
+    var report = Model.Report!;
+    ViewData["Title"] = "Signalement";
+}
+<section class="stack">
+  <h1>Signalement</h1>
+  <div class="card stack">
+    <p><strong>Auteur :</strong> @report.AuthorKind</p>
+    <p><strong>Texte :</strong> @report.Text</p>
+    <p><strong>Demandeur :</strong> @Model.RequesterName (@Model.RequesterStatus)</p>
+    @if (Model.AccessRequest is { } request)
+    {
+      <p><strong>Motif déclaré :</strong> @Labels.Reason(request.Reason)@(request.ReasonText is null ? "" : $" — « {request.ReasonText} »")</p>
+    }
+    @if (Model.Entry is { } entry)
+    {
+      <p><strong>Accès :</strong> @entry.Action, le @CameroonTime.ToLocal(entry.At).ToString("d MMM yyyy HH:mm", System.Globalization.CultureInfo.GetCultureInfo("fr")), ligne n° @entry.Id du journal</p>
+    }
+  </div>
+
+  @if (report.IsOpen)
+  {
+    <form method="post" class="stack" novalidate>
+      <fieldset class="chips">
+        <legend>Décision</legend>
+        <label class="chip"><input type="radio" asp-for="Upheld" value="true"><span>Fondé</span></label>
+        <label class="chip"><input type="radio" asp-for="Upheld" value="false"><span>Non fondé</span></label>
+      </fieldset>
+      <fieldset class="chips">
+        <legend>Sanction du demandeur (si fondé)</legend>
+        <label class="chip"><input type="radio" asp-for="Sanction" value="@Sanction.Warning"><span>Avertissement</span></label>
+        <label class="chip"><input type="radio" asp-for="Sanction" value="@Sanction.Suspension"><span>Suspension</span></label>
+        <label class="chip"><input type="radio" asp-for="Sanction" value="@Sanction.Ban"><span>Exclusion définitive</span></label>
+      </fieldset>
+      <div class="field">
+        <label asp-for="Decision">Motivation (journalisée, transmise à l’auteur)</label>
+        <textarea asp-for="Decision" rows="3" maxlength="1000"></textarea>
+        <span asp-validation-for="Decision" class="field-error"></span>
+      </div>
+      <button class="btn btn--danger" type="submit">Enregistrer la décision</button>
+    </form>
+  }
+  else
+  {
+    <p>Décision : @report.Status, sanction @report.Sanction — @report.Decision</p>
+  }
+  <a class="btn btn--secondary" href="/admin/signalements">Retour</a>
+</section>

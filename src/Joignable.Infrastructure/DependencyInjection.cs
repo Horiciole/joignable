@@ -51,6 +51,17 @@ public static class DependencyInjection
         services.AddScoped<ConsentService>();
         services.AddScoped<RegistrationService>();
         services.AddScoped<ProfileService>();
+        services.AddScoped<Joignable.Application.Identity.IIdentityCheckRepository, IdentityCheckRepository>();
+        services.AddScoped<Joignable.Application.Identity.IdentityService>();
+        services.AddScoped<Joignable.Application.Identity.RequesterSignupService>();
+        services.AddSingleton<Joignable.Application.Identity.IImageSanitizer, Joignable.Infrastructure.Identity.ImageSanitizer>();
+        services.AddSingleton<Joignable.Application.Identity.IIdentityFileStore, Joignable.Infrastructure.Identity.EncryptedIdentityFileStore>();
+        services.AddScoped<Joignable.Application.Access.IAccessRequestRepository, AccessRequestRepository>();
+        services.AddScoped<Joignable.Application.Access.AccessService>();
+        services.AddScoped<Joignable.Application.Access.ProfileSearchService>();
+        services.AddScoped<Joignable.Application.Access.RelayService>();
+        services.AddScoped<Joignable.Application.Reports.IReportRepository, ReportRepository>();
+        services.AddScoped<Joignable.Application.Reports.ReportService>();
         services.AddScoped<EmailVerificationService>();
         services.AddScoped<IEmailVerificationRepository, EmailVerificationRepository>();
         services.AddSingleton<IEmailTemplate>(sp => new EmailVerificationTemplate(

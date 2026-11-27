@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M4 — Demande d’accès |
 | Dépend de | [JOI-035](../JOI-035-journal-acces-chaine/) |
 | Références | Cahier des charges §8 (signalement)<br>Spécifications techniques §3 (route `/signalement/{id}`), §4 (Reports) |
@@ -28,4 +28,4 @@ Créer un signalement lié à une ligne de journal, et déclencher la suspension
 
 ## Critères d’acceptation
 
-- [ ] Le bouton est rouge Braise, conformément à la charte.
+- [x] Le bouton est rouge Braise, conformément à la charte.

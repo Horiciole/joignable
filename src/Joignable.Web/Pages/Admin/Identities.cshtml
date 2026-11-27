@@ -1,0 +1,22 @@
+@page "/admin/identites"
+@model Joignable.Web.Pages.Admin.IdentitiesModel
+@{
+    ViewData["Title"] = "Identités à vérifier";
+}
+<section class="stack">
+  <h1>Identités à vérifier</h1>
+  @if (Model.Checks.Count == 0)
+  {
+    <p class="help">Aucune pièce en attente.</p>
+  }
+  <ul class="list">
+    @foreach (var check in Model.Checks)
+    {
+      <li class="list-item">
+        <span class="list-body"><span class="list-title">@check.FullName</span><span class="list-meta">Envoyée le @CameroonTime.ToLocal(check.SubmittedAt).ToString("d MMM HH:mm", System.Globalization.CultureInfo.GetCultureInfo("fr"))</span></span>
+        <a class="btn btn--primary btn--small" href="/admin/identites/@check.Id">Examiner</a>
+      </li>
+    }
+  </ul>
+  <a class="btn btn--secondary" href="/admin">Retour</a>
+</section>

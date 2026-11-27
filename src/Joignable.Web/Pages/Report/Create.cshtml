@@ -1,0 +1,25 @@
+@page "/signalement/{id:long}"
+@model Joignable.Web.Pages.Report.CreateModel
+@{
+    ViewData["Title"] = "Signaler un abus";
+}
+<section class="stack">
+  <h1>Signaler un abus</h1>
+  @if (Model.Sent)
+  {
+    <partial name="_Notice" model="@(("Merci. Votre signalement est enregistré : la modération l’examine et vous tiendra informé de sa décision.", false))" />
+    <a class="btn btn--secondary" href="/journal">Retour au journal</a>
+  }
+  else
+  {
+    <p class="lead">Ce demandeur a-t-il menti sur son motif, ou utilisé le contact pour autre chose ? Expliquez ce qui s’est passé.</p>
+    <form method="post" class="stack" novalidate>
+      <div class="field">
+        <label asp-for="Text">Ce qui s’est passé</label>
+        <textarea asp-for="Text" rows="5" maxlength="2000"></textarea>
+        <span asp-validation-for="Text" class="field-error"></span>
+      </div>
+      <button class="btn btn--danger" type="submit">Envoyer le signalement</button>
+    </form>
+  }
+</section>

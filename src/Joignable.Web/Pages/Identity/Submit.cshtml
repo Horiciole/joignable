@@ -1,0 +1,56 @@
+@page "/verification-identite"
+@model Joignable.Web.Pages.Identity.SubmitModel
+@using Joignable.Domain.Enums
+@{
+    ViewData["Title"] = "Vérification d’identité";
+    var status = Model.Latest?.Status;
+}
+<section class="stack">
+  <h1>Vérification d’identité</h1>
+
+  @if (status == IdentityCheckStatus.Approved)
+  {
+    <partial name="_Notice" model="@(("Votre identité est vérifiée. Vous pouvez faire une demande d’accès.", false))" />
+    <a class="btn btn--primary" href="@(Model.ReturnUrl ?? "/recherche")">Continuer</a>
+  }
+  else if (status == IdentityCheckStatus.Submitted)
+  {
+    <p><span class="status status--pending">En cours d’examen</span></p>
+    <partial name="_Notice" model="@(("Une personne de l’équipe vérifie votre pièce. Vous serez prévenu dans l’application dès que c’est fait.", false))" />
+  }
+  else
+  {
+    @if (status == IdentityCheckStatus.Rejected)
+    {
+      <partial name="_Notice" model="@(($"Votre pièce a été refusée : {Model.Latest!.RejectReason} Vous pouvez en envoyer une nouvelle.", true))" />
+    }
+    <p class="lead">Une seule fois : une photo nette de votre pièce d’identité et un selfie. Une personne les compare, puis les fichiers sont gardés chiffrés et supprimés au bout d’un an.</p>
+    <form method="post" enctype="multipart/form-data" class="stack" novalidate>
+      <div asp-validation-summary="ModelOnly" class="field-error"></div>
+      <input type="hidden" asp-for="ReturnUrl" name="retour">
+      <div class="field">
+        <label asp-for="FirstName"></label>
+        <input asp-for="FirstName" autocomplete="given-name">
+        <span asp-validation-for="FirstName" class="field-error"></span>
+      </div>
+      <div class="field">
+        <label asp-for="LastName"></label>
+        <input asp-for="LastName" autocomplete="family-name">
+        <span asp-validation-for="LastName" class="field-error"></span>
+      </div>
+      <div class="field">
+        <label asp-for="Document"></label>
+        <input asp-for="Document" type="file" accept="image/jpeg,image/png" capture="environment">
+        <span class="help">CNI, passeport ou permis. JPEG ou PNG, 5 Mo au plus.</span>
+        <span asp-validation-for="Document" class="field-error"></span>
+      </div>
+      <div class="field">
+        <label asp-for="Selfie"></label>
+        <input asp-for="Selfie" type="file" accept="image/jpeg,image/png" capture="user">
+        <span class="help">Votre visage, bien éclairé.</span>
+        <span asp-validation-for="Selfie" class="field-error"></span>
+      </div>
+      <button class="btn btn--primary" type="submit">Envoyer pour vérification</button>
+    </form>
+  }
+</section>

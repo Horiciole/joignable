@@ -44,6 +44,7 @@ services:
       Features__RequesterSignupOpen: ${REQUESTER_SIGNUP_OPEN:-false}
       Features__ReadOnlyMode: ${READ_ONLY_MODE:-false}
       App__PublicBaseUrl: https://${JOIGNABLE_DOMAIN}
+      Identity__StorageDirectory: /data/identity
       Admin__SuperAdminPhoneHashes__0: ${SUPER_ADMIN_PHONE_HASH:-}
       Admin__SuperAdminPhoneHashes__1: ${SUPER_ADMIN_BACKUP_PHONE_HASH:-}
       Admin__AllowedNetworks__0: ${ADMIN_ALLOWED_NETWORK:-}
@@ -73,6 +74,9 @@ services:
         target: WhatsApp__AppSecret
       - source: whatsapp_verify_token
         target: WhatsApp__VerifyToken
+    volumes:
+      # Pièces d’identité, chiffrées par l’application (JOI-030).
+      - identity-data:/data/identity
     networks:
       - edge
       - internal
@@ -131,6 +135,7 @@ networks:
     internal: true # pas d’accès à Internet, aucun port publié
 
 volumes:
+  identity-data:
   db-data:
   caddy-data:
   caddy-config:

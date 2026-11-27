@@ -1,5 +1,8 @@
 using Joignable.Application.Abstractions;
+using Joignable.Domain.Access;
 using Joignable.Domain.Audit;
+using Joignable.Domain.Identity;
+using Joignable.Domain.Reports;
 using Joignable.Domain.Consents;
 using Joignable.Domain.Invites;
 using Joignable.Domain.Outbox;
@@ -35,6 +38,14 @@ public sealed class JoignableDbContext(DbContextOptions<JoignableDbContext> opti
     public DbSet<Relation> Relations => Set<Relation>();
 
     public DbSet<Notification> Notifications => Set<Notification>();
+
+    public DbSet<IdentityCheck> IdentityChecks => Set<IdentityCheck>();
+
+    public DbSet<AccessRequest> AccessRequests => Set<AccessRequest>();
+
+    public DbSet<ProfileSearch> ProfileSearches => Set<ProfileSearch>();
+
+    public DbSet<Report> Reports => Set<Report>();
 
     public DbSet<Verification> Verifications => Set<Verification>();
 

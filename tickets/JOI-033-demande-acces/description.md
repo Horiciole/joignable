@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M4 — Demande d’accès |
 | Dépend de | [JOI-030](../JOI-030-verification-identite/), [JOI-022](../JOI-022-pages-publiques/) |
 | Références | Cahier des charges §4.3<br>Spécifications techniques §3 (route `/demande/{jeton}`), §4 (AccessRequests), §7<br>Maquette : écran 7 |
@@ -25,4 +25,4 @@ Créer une demande d’accès valide et appliquer le service de décision.
 
 ## Critères d’acceptation
 
-- [ ] Chaque issue du tableau de décision a son message à l’écran (tests d’intégration).
+- [x] Chaque issue du tableau de décision a son message à l’écran (tests d’intégration).

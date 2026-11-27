@@ -11,6 +11,10 @@ namespace Joignable.Application.Users;
 public interface IAccessLogQueries
 {
     Task<List<AccessLogEntry>> ListForProfileAsync(Guid profileId, DateTimeOffset since, CancellationToken cancellationToken = default);
+
+    Task<AccessLogEntry?> FindAsync(long id, CancellationToken cancellationToken = default);
+
+    Task<List<AccessLogEntry>> ListForRequestAsync(Guid requestId, CancellationToken cancellationToken = default);
 }
 
 /// <summary>Export des données d’un titulaire (droit d’accès) : sans le numéro ni l’e-mail des proches.</summary>

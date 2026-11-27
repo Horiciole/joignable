@@ -37,6 +37,9 @@ internal static class WebSetup
                 o.Conventions.AuthorizeFolder("/Audit", Policies.RequireHolder);
                 o.Conventions.AuthorizeFolder("/Settings", Policies.RequireHolder);
                 o.Conventions.AuthorizeFolder("/Access", Policies.RequireVerifiedRequester);
+                o.Conventions.AuthorizeFolder("/Relay");
+                o.Conventions.AuthorizeFolder("/Report");
+                o.Conventions.AuthorizeFolder("/Identity");
                 o.Conventions.AuthorizeFolder("/Admin", Policies.RequireSuperAdmin);
                 // 30 requêtes par minute et par utilisateur sur l’administration (spécifications §10).
                 o.Conventions.AddFolderApplicationModelConvention("/Admin", m =>
@@ -91,6 +94,7 @@ internal static class WebSetup
         services.AddSingleton<SessionSignIn>();
         services.AddSingleton<PendingVerificationCookie>();
         services.AddScoped<SmsFallback>();
+        services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, VerifiedRequesterHandler>();
         if (environment.IsProduction() && configuration["Sms:Provider"] == "Simulated")
         {
             throw new InvalidOperationException("Sms:Provider=Simulated est réservé au développement et aux tests.");
@@ -101,8 +105,7 @@ internal static class WebSetup
             .AddPolicy(Policies.RequireHolder, p => p.RequireAuthenticatedUser().RequireRole(nameof(UserRole.Holder)))
             .AddPolicy(Policies.RequireVerifiedRequester, p => p
                 .RequireAuthenticatedUser()
-                .RequireRole(nameof(UserRole.Requester))
-                .RequireClaim(JoignableClaims.IdentityVerified))
+                .AddRequirements(new VerifiedRequesterRequirement()))
             .AddPolicy(Policies.RequireSuperAdminRole, p => p.RequireAuthenticatedUser().RequireRole(nameof(UserRole.SuperAdmin)))
             .AddPolicy(Policies.RequireSuperAdmin, p => p
                 .RequireAuthenticatedUser()

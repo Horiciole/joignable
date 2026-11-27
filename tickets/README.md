@@ -30,7 +30,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | SMS de repli | **À trancher** : opérateur couvrant le Cameroun avec, si possible, un palier gratuit ; en attendant, vérification par WhatsApp seulement | [JOI-006](JOI-006-fournisseur-sms/) |
 | Hébergement | **À trancher** | [JOI-004](JOI-004-hebergement-domaine/) |
 | Captcha | **À trancher** | [JOI-043](JOI-043-anti-abus/) |
-| Stockage des pièces d’identité | **À trancher** (volume chiffré proposé pour le pilote) | [JOI-030](JOI-030-verification-identite/) |
+| Stockage des pièces d’identité | Volume Docker dédié, fichiers chiffrés par l’application (pilote) | [JOI-030](JOI-030-verification-identite/) |
 
 ## Tableau des tickets
 
@@ -82,22 +82,22 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 
 | Ticket | Titre | Statut | Dépend de |
 | --- | --- | --- | --- |
-| [JOI-030](JOI-030-verification-identite/) | Vérification d’identité du demandeur | À faire | JOI-016 |
-| [JOI-031](JOI-031-file-verification-identites/) | File de vérification des identités (administration) | À faire | JOI-030, JOI-040 |
-| [JOI-032](JOI-032-recherche-profil/) | Recherche d’un profil par nom | À faire | JOI-030, JOI-020 |
-| [JOI-033](JOI-033-demande-acces/) | Demande d’accès : motif et déclaration sur l’honneur (écran 7) | À faire | JOI-030, JOI-022 |
-| [JOI-034](JOI-034-revelation-relais/) | Révélation du contact prioritaire et relais (écran 8) | À faire | JOI-033, JOI-035 |
+| [JOI-030](JOI-030-verification-identite/) | Vérification d’identité du demandeur | Terminé | JOI-016 |
+| [JOI-031](JOI-031-file-verification-identites/) | File de vérification des identités (administration) | Terminé | JOI-030, JOI-040 |
+| [JOI-032](JOI-032-recherche-profil/) | Recherche d’un profil par nom | Terminé | JOI-030, JOI-020 |
+| [JOI-033](JOI-033-demande-acces/) | Demande d’accès : motif et déclaration sur l’honneur (écran 7) | Terminé | JOI-030, JOI-022 |
+| [JOI-034](JOI-034-revelation-relais/) | Révélation du contact prioritaire et relais (écran 8) | Terminé | JOI-033, JOI-035 |
 | [JOI-035](JOI-035-journal-acces-chaine/) | Journal d’accès en ajout seul, chaîné | Terminé | JOI-010 |
-| [JOI-036](JOI-036-notifications/) | Notifications dans l’application et par e-mail | À faire | JOI-019, JOI-034 |
-| [JOI-037](JOI-037-journal-titulaire/) | Journal d’accès du titulaire (écran 4) | À faire | JOI-035, JOI-036 |
-| [JOI-038](JOI-038-signalement-abus/) | Signalement d’un abus | À faire | JOI-035 |
+| [JOI-036](JOI-036-notifications/) | Notifications dans l’application et par e-mail | Terminé | JOI-019, JOI-034 |
+| [JOI-037](JOI-037-journal-titulaire/) | Journal d’accès du titulaire (écran 4) | Terminé | JOI-035, JOI-036 |
+| [JOI-038](JOI-038-signalement-abus/) | Signalement d’un abus | Terminé | JOI-035 |
 | [JOI-040](JOI-040-super-administrateur-2fa/) | Espace super administrateur et second facteur | Terminé | JOI-016, JOI-035 |
 
 ### M5 — Administration et durcissement
 
 | Ticket | Titre | Statut | Dépend de |
 | --- | --- | --- | --- |
-| [JOI-041](JOI-041-instruction-signalements/) | Instruction des signalements et sanctions | À faire | JOI-038, JOI-040 |
+| [JOI-041](JOI-041-instruction-signalements/) | Instruction des signalements et sanctions | Terminé | JOI-038, JOI-040 |
 | [JOI-042](JOI-042-consultation-coordonnees-cles/) | Consultation journalisée des coordonnées et protection des clés | Terminé | JOI-040 |
 | [JOI-043](JOI-043-anti-abus/) | Détection d’abus, limites de débit complètes et captcha | À faire | JOI-033, JOI-038 |
 | [JOI-044](JOI-044-retention-integrite/) | Rétention, purges et intégrité des journaux | À faire | JOI-035, JOI-030, JOI-007 |

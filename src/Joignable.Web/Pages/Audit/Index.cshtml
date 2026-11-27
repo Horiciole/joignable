@@ -1,0 +1,55 @@
+@page "/journal"
+@model Joignable.Web.Pages.Audit.IndexModel
+@using Joignable.Domain.Enums
+@{
+    ViewData["Title"] = "Journal d’accès";
+    var fr = System.Globalization.CultureInfo.GetCultureInfo("fr");
+}
+<section class="stack">
+  <h1>Journal d’accès</h1>
+  <p class="lead">Chaque fois que l’un de vos proches est consulté, c’est écrit ici. Personne ne peut modifier cette liste.</p>
+
+  @if (Model.Entries.Count == 0)
+  {
+    <partial name="_Notice" model="@(("Aucun accès pour l’instant.", false))" />
+  }
+  <ul class="list">
+    @foreach (var entry in Model.Entries)
+    {
+      <li class="card stack journal-entry">
+        <div class="section-head">
+          <span class="list-title">@entry.RequesterName</span>
+          <span class="list-meta">@CameroonTime.ToLocal(entry.At).ToString("d MMM, HH:mm", fr)</span>
+        </div>
+        <p class="list-meta">Particulier vérifié · @(entry.Action == AccessAction.Relay ? "Demande relayée" : "Accès direct")</p>
+        <p>Motif : @Labels.Reason(entry.Reason).ToLower(fr)@(entry.ReasonText is null ? "" : $" — « {entry.ReasonText} »").</p>
+        @if (entry.RelationName is not null)
+        {
+          <p>Contact consulté : @entry.RelationName.</p>
+        }
+        <a class="btn btn--danger btn--small" href="/signalement/@entry.Id">Signaler un abus</a>
+      </li>
+    }
+  </ul>
+  <p class="help">Les accès sont conservés 12 mois. Un faux motif est sanctionnable, et ce journal peut être transmis aux autorités sur réquisition.</p>
+
+  @if (Model.Notifications.Count > 0)
+  {
+    <h2>Notifications</h2>
+    <ul class="list">
+      @foreach (var notification in Model.Notifications)
+      {
+        <li class="list-item">
+          <span class="list-body">
+            <span class="@(notification.ReadAt is null ? "list-title" : "")">@notification.Message</span>
+            <span class="list-meta">@CameroonTime.ToLocal(notification.CreatedAt).ToString("d MMM, HH:mm", fr)@(notification.ReadAt is null ? " · nouvelle" : "")</span>
+          </span>
+          @if (notification.Link is { } link && link.StartsWith('/'))
+          {
+            <a class="btn btn--secondary btn--small" href="@link">Voir</a>
+          }
+        </li>
+      }
+    </ul>
+  }
+</section>

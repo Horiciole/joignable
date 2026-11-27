@@ -16,6 +16,10 @@ public sealed class IndexModel(JoignableDbContext db, TimeProvider time) : PageM
 
     public int RecoveryCodesLeft { get; private set; }
 
+    public int IdentitiesPending { get; private set; }
+
+    public int ReportsOpen { get; private set; }
+
     public IReadOnlyList<AdminAuditEntry> RecentActions { get; private set; } = [];
 
     public async Task OnGetAsync(CancellationToken cancellationToken)
@@ -26,6 +30,8 @@ public sealed class IndexModel(JoignableDbContext db, TimeProvider time) : PageM
         OutboxPending = await db.Outbox.CountAsync(m => m.Status == OutboxStatus.Pending, cancellationToken);
         var weekAgo = now.AddDays(-7);
         OutboxFailedLastWeek = await db.Outbox.CountAsync(m => m.Status == OutboxStatus.Failed && m.CreatedAt >= weekAgo, cancellationToken);
+        IdentitiesPending = await db.IdentityChecks.CountAsync(c => c.Status == IdentityCheckStatus.Submitted, cancellationToken);
+        ReportsOpen = await db.Reports.CountAsync(r => r.Status == ReportStatus.New || r.Status == ReportStatus.UnderReview, cancellationToken);
         RecoveryCodesLeft = await db.RecoveryCodes.CountAsync(c => c.UserId == adminId && c.UsedAt == null, cancellationToken);
         RecentActions = await db.AdminAuditLog.AsNoTracking().OrderByDescending(e => e.Id).Take(10).ToListAsync(cancellationToken);
     }

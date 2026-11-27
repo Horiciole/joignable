@@ -1,0 +1,27 @@
+@page "/demandeur"
+@model Joignable.Web.Pages.Account.RequesterSignupModel
+@{
+    ViewData["Title"] = "Faire une demande";
+}
+<section class="stack">
+  <h1>Vérifier mon identité pour faire une demande</h1>
+  <p class="lead">Pour joindre les proches de quelqu’un, Joignable doit savoir qui vous êtes : votre numéro d’abord, puis une pièce d’identité vérifiée par une personne.</p>
+  @if (!Model.Open)
+  {
+    <partial name="_Notice" model="@(("Pendant le pilote, seuls les titulaires inscrits peuvent faire une demande. Connectez-vous avec votre compte.", true))" />
+    <a class="btn btn--primary" href="/connexion?retour=@Uri.EscapeDataString(Model.ReturnUrl ?? "/")">Me connecter</a>
+  }
+  else
+  {
+    <form method="post" class="stack" novalidate>
+      <input type="hidden" asp-for="ReturnUrl" name="retour">
+      <div class="field">
+        <label asp-for="Phone"></label>
+        <input asp-for="Phone" type="tel" inputmode="tel" autocomplete="tel" placeholder="+237 6…">
+        <span asp-validation-for="Phone" class="field-error"></span>
+      </div>
+      <button class="btn btn--primary" type="submit">Continuer avec WhatsApp</button>
+    </form>
+    <p class="help">Déjà un compte ? <a href="/connexion?retour=@Uri.EscapeDataString(Model.ReturnUrl ?? "/")">Me connecter</a></p>
+  }
+</section>

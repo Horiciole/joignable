@@ -1,0 +1,13 @@
+@* « Pas de réponse ? Voir le contact suivant » (JOI-034) : confirmation obligatoire, trois contacts au plus. *@
+@model (string Token, Guid RequestId, bool HasMore)
+@if (Model.HasMore)
+{
+  <form method="post" action="/demande/@Model.Token/Next?requestId=@Model.RequestId" class="stack" asp-antiforgery="true">
+    <label class="check">
+      <input type="checkbox" name="DidNotAnswer" value="true">
+      <span>Ce contact ne répond pas.</span>
+    </label>
+    <button class="btn btn--secondary" type="submit">Pas de réponse ? Voir le contact suivant</button>
+  </form>
+}
+<a class="btn btn--danger" href="/">Terminer</a>

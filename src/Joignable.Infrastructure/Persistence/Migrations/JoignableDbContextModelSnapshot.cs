@@ -22,6 +22,75 @@ namespace Joignable.Infrastructure.Persistence.Migrations
 
             NpgsqlModelBuilderExtensions.UseIdentityByDefaultColumns(modelBuilder);
 
+            modelBuilder.Entity("Joignable.Domain.Access.AccessRequest", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("DenyReason")
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("OathAcceptedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<Guid>("ProfileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("ReasonText")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<Guid>("RequesterId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ProfileId", "CreatedAt");
+
+                    b.HasIndex("RequesterId", "CreatedAt");
+
+                    b.ToTable("AccessRequests", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AccessRequests_DenyReason", "\"DenyReason\" IN ('IdentityRequired', 'AccountSuspended', 'InvalidRequest', 'QuotaExceeded', 'NoContact', 'ContactLimitReached')");
+
+                            t.HasCheckConstraint("CK_AccessRequests_Outcome", "\"Outcome\" IN ('Denied', 'RevealOne', 'Relay')");
+
+                            t.HasCheckConstraint("CK_AccessRequests_Reason", "\"Reason\" IN ('Unreachable', 'Medical', 'Accident', 'Other')");
+                        });
+                });
+
+            modelBuilder.Entity("Joignable.Domain.Access.ProfileSearch", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("RequesterId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("ResultCount")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RequesterId", "At");
+
+                    b.ToTable("ProfileSearches", (string)null);
+                });
+
             modelBuilder.Entity("Joignable.Domain.Audit.AccessLogEntry", b =>
                 {
                     b.Property<long>("Id")
@@ -189,6 +258,66 @@ namespace Joignable.Infrastructure.Persistence.Migrations
                             t.HasCheckConstraint("CK_ConsentRecords_Proof", "\"Proof\" IN ('WhatsApp', 'Sms', 'Web')");
 
                             t.HasCheckConstraint("CK_ConsentRecords_SubjectKind", "\"SubjectKind\" IN ('Holder', 'Relation')");
+                        });
+                });
+
+            modelBuilder.Entity("Joignable.Domain.Identity.IdentityCheck", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("DocumentBlobKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("FirstName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("LastName")
+                        .IsRequired()
+                        .HasMaxLength(80)
+                        .HasColumnType("character varying(80)");
+
+                    b.Property<string>("RejectReason")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)");
+
+                    b.Property<DateTimeOffset>("RetainUntil")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset?>("ReviewedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("ReviewedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SelfieBlobKey")
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid>("UserId")
+                        .HasColumnType("uuid");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RetainUntil");
+
+                    b.HasIndex("UserId");
+
+                    b.HasIndex("Status", "SubmittedAt");
+
+                    b.ToTable("IdentityChecks", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_IdentityChecks_Status", "\"Status\" IN ('Submitted', 'Approved', 'Rejected')");
                         });
                 });
 
@@ -502,6 +631,68 @@ namespace Joignable.Infrastructure.Persistence.Migrations
                         });
                 });
 
+            modelBuilder.Entity("Joignable.Domain.Reports.Report", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<long>("AccessLogId")
+                        .HasColumnType("bigint");
+
+                    b.Property<Guid?>("AuthorId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("AuthorKind")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<DateTimeOffset?>("ClosedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<DateTimeOffset>("CreatedAt")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<Guid?>("DecidedBy")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Decision")
+                        .HasMaxLength(1000)
+                        .HasColumnType("character varying(1000)");
+
+                    b.Property<Guid>("RequestId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("Sanction")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<string>("Text")
+                        .IsRequired()
+                        .HasMaxLength(2000)
+                        .HasColumnType("character varying(2000)");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AccessLogId");
+
+                    b.HasIndex("RequestId");
+
+                    b.HasIndex("Status", "CreatedAt");
+
+                    b.ToTable("Reports", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Reports_AuthorKind", "\"AuthorKind\" IN ('Holder', 'Relation', 'Requester', 'System')");
+
+                            t.HasCheckConstraint("CK_Reports_Sanction", "\"Sanction\" IN ('None', 'Warning', 'Suspension', 'Ban')");
+
+                            t.HasCheckConstraint("CK_Reports_Status", "\"Status\" IN ('New', 'UnderReview', 'Upheld', 'Rejected')");
+                        });
+                });
+
             modelBuilder.Entity("Joignable.Domain.Users.EmailVerification", b =>
                 {
                     b.Property<Guid>("Id")
@@ -733,12 +924,45 @@ namespace Joignable.Infrastructure.Persistence.Migrations
                     b.ToTable("DataProtectionKeys");
                 });
 
+            modelBuilder.Entity("Joignable.Domain.Access.AccessRequest", b =>
+                {
+                    b.HasOne("Joignable.Domain.Profiles.Profile", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Joignable.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Joignable.Domain.Access.ProfileSearch", b =>
+                {
+                    b.HasOne("Joignable.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("RequesterId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Joignable.Domain.Consents.ConsentRecord", b =>
                 {
                     b.HasOne("Joignable.Domain.Consents.ConsentDocument", null)
                         .WithMany()
                         .HasForeignKey("DocumentId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("Joignable.Domain.Identity.IdentityCheck", b =>
+                {
+                    b.HasOne("Joignable.Domain.Users.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

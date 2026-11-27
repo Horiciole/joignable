@@ -1,0 +1,71 @@
+@page "/demande/{token}/{handler?}"
+@model Joignable.Web.Pages.Access.RequestModel
+@using Joignable.Domain.Access
+@{
+    ViewData["Title"] = $"Demande concernant {Model.HolderName}";
+    var result = Model.Result;
+}
+<section class="stack">
+  <p class="label">Demande concernant @Model.HolderName</p>
+
+  @if (result?.Contact is { } contact)
+  {
+    <h1>@(result.Request is not null && Model.DidNotAnswer ? "Contact suivant" : "Contact prioritaire")</h1>
+    <div class="card stack contact-card">
+      <div class="contact-head">
+        <span class="avatar" aria-hidden="true">@(contact.FirstName[..1])@(contact.LastName[..1])</span>
+        <div>
+          <p class="list-title">@contact.FirstName @contact.LastName</p>
+          <p class="list-meta">@Labels.Kind(contact.Kind) de @Model.HolderName</p>
+        </div>
+      </div>
+      <p class="code" data-testid="revealed-phone">@contact.Phone</p>
+      <a class="btn btn--primary" href="tel:@contact.Phone">Appeler</a>
+      <a class="btn btn--secondary" href="https://wa.me/@(new string(contact.Phone.Where(char.IsAsciiDigit).ToArray()))" rel="noopener noreferrer">Écrire sur WhatsApp</a>
+    </div>
+    <partial name="_Notice" model="@(($"Cet accès est enregistré. {Model.HolderName} en sera informé. Utilisez ce numéro uniquement pour la situation décrite.", false))" />
+    <partial name="_NextContact" model="@((Model.Token, result.Request!.Id, result.HasMoreContacts))" />
+  }
+  else if (result?.RelayedTo is { } relayed)
+  {
+    <h1>Demande transmise</h1>
+    <partial name="_Notice" model="@(($"{relayed} a choisi d’être joint par l’application : votre demande lui est transmise avec votre nom et votre numéro. C’est {relayed} qui décide de vous rappeler.", false))" />
+    <partial name="_NextContact" model="@((Model.Token, result.Request!.Id, result.HasMoreContacts))" />
+  }
+  else if (result?.Decision is AccessDecision.Deny deny && deny.Reason != DenyReason.InvalidRequest)
+  {
+    <h1>Demande refusée</h1>
+    <partial name="_Notice" model="@((Joignable.Web.Pages.Access.RequestModel.DenyMessage(deny.Reason), true))" />
+    <a class="btn btn--secondary" href="/">Retour à l’accueil</a>
+  }
+  else
+  {
+    <h1>Pourquoi cherchez-vous @Model.HolderName ?</h1>
+    <p class="help">Votre identité est vérifiée. Votre réponse est enregistrée et visible par @Model.HolderName.</p>
+    @if (result?.Decision is AccessDecision.Deny invalid)
+    {
+      <partial name="_Notice" model="@((Joignable.Web.Pages.Access.RequestModel.DenyMessage(invalid.Reason), true))" />
+    }
+    <form method="post" class="stack" novalidate>
+      <fieldset class="chips">
+        <legend>Motif</legend>
+        @foreach (var reason in Joignable.Web.Pages.Access.RequestModel.Reasons)
+        {
+          <label class="chip"><input type="radio" asp-for="Reason" value="@reason"><span>@Labels.Reason(reason)</span></label>
+        }
+      </fieldset>
+      <div class="field">
+        <label asp-for="ReasonText">Expliquez la situation</label>
+        <textarea asp-for="ReasonText" rows="3" maxlength="500"></textarea>
+      </div>
+      <div class="notice notice--danger" role="note">
+        <label class="check">
+          <input type="checkbox" asp-for="Oath">
+          <span>Je déclare sur l’honneur que ce motif est exact. Je sais qu’un faux motif est sanctionnable.</span>
+        </label>
+      </div>
+      <p class="help">Vous verrez un seul contact à la fois, en commençant par le plus prioritaire. Si ce proche a choisi l’application, votre nom et votre numéro lui sont transmis.</p>
+      <button class="btn btn--primary" type="submit">Voir le contact prioritaire</button>
+    </form>
+  }
+</section>

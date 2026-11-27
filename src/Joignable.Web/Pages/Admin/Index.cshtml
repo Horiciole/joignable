@@ -18,8 +18,8 @@
   <h2>Files en attente</h2>
   <ul class="list">
     <li class="list-item"><span class="list-body">E-mails en attente d’envoi</span> <strong>@Model.OutboxPending</strong></li>
-    <li class="list-item"><span class="list-body">Identités à vérifier</span> <span class="help">bientôt (JOI-031)</span></li>
-    <li class="list-item"><span class="list-body">Signalements à instruire</span> <span class="help">bientôt (JOI-041)</span></li>
+    <li class="list-item"><a class="list-body" href="/admin/identites">Identités à vérifier</a> <strong data-testid="identities-pending">@Model.IdentitiesPending</strong></li>
+    <li class="list-item"><a class="list-body" href="/admin/signalements">Signalements à instruire</a> <strong data-testid="reports-open">@Model.ReportsOpen</strong></li>
   </ul>
 
   <h2>Dernières actions d’administration</h2>

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M4 — Demande d’accès |
 | Dépend de | [JOI-030](../JOI-030-verification-identite/), [JOI-020](../JOI-020-profil-titulaire/) |
 | Références | Cahier des charges §4.3 (étape 1), §10 (anti-scraping) |
@@ -24,4 +24,4 @@ Trouver un profil sans permettre de parcourir l’annuaire.
 
 ## Critères d’acceptation
 
-- [ ] Une recherche partielle (prénom seul, nom incomplet) ne renvoie rien.
+- [x] Une recherche partielle (prénom seul, nom incomplet) ne renvoie rien.

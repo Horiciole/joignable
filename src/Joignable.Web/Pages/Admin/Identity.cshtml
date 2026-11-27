@@ -1,0 +1,33 @@
+@page "/admin/identites/{id:guid}/{handler?}"
+@model Joignable.Web.Pages.Admin.IdentityModel
+@using Joignable.Domain.Enums
+@{
+    var check = Model.Check!;
+    ViewData["Title"] = check.FullName;
+}
+<section class="stack">
+  <h1>@check.FullName</h1>
+  <p class="help">Nom déclaré : comparez-le à la pièce, et le visage au selfie. Chaque affichage est journalisé.</p>
+  <img class="id-photo" src="/admin/identites/@check.Id/File?kind=document" alt="Pièce d’identité de @check.FullName">
+  <img class="id-photo" src="/admin/identites/@check.Id/File?kind=selfie" alt="Selfie de @check.FullName">
+
+  @if (check.Status == IdentityCheckStatus.Submitted)
+  {
+    <form method="post" asp-page-handler="Approve">
+      <button class="btn btn--primary btn--block" type="submit">Approuver</button>
+    </form>
+    <form method="post" asp-page-handler="Reject" class="stack" novalidate>
+      <div class="field">
+        <label asp-for="RejectReason">Motif du refus (transmis au demandeur)</label>
+        <input asp-for="RejectReason" maxlength="500">
+        <span asp-validation-for="RejectReason" class="field-error"></span>
+      </div>
+      <button class="btn btn--danger" type="submit">Refuser</button>
+    </form>
+  }
+  else
+  {
+    <p>Décision : @check.Status@(check.RejectReason is null ? "" : $" — {check.RejectReason}")</p>
+  }
+  <a class="btn btn--secondary" href="/admin/identites">Retour à la file</a>
+</section>

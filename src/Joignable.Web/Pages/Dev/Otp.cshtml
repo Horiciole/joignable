@@ -1,0 +1,21 @@
+@page "/dev/otp"
+@model Joignable.Web.Pages.Dev.OtpModel
+@{
+    ViewData["Title"] = "OTP simulé";
+}
+<section class="stack">
+  <h1>Second facteur simulé</h1>
+  <p class="help">Page visible en développement uniquement : code TOTP courant de chaque super administrateur (valable 30 secondes).</p>
+  @if (Model.Admins.Count == 0)
+  {
+    <p class="help">Aucun super administrateur : connectez-vous avec le numéro désigné dans <code>Admin:SuperAdminPhoneHashes</code>.</p>
+  }
+  <ul class="list">
+    @foreach (var (phone, code) in Model.Admins)
+    {
+      <li class="list-item">
+        <span class="list-body"><span class="list-meta" data-testid="otp-phone">@phone</span><span class="code" data-testid="otp-code">@(code ?? "second facteur pas encore activé")</span></span>
+      </li>
+    }
+  </ul>
+</section>

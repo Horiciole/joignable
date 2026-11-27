@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M4 — Demande d’accès |
 | Dépend de | [JOI-016](../JOI-016-connexion-sessions/) |
 | Références | Cahier des charges §10 (identité des demandeurs)<br>Spécifications techniques §3 (route `/verification-identite`), §4 (IdentityChecks), §8 (pièces d’identité) |
@@ -29,4 +29,4 @@ Recueillir le numéro prouvé, la pièce d’identité et un selfie, stockés ch
 
 ## Critères d’acceptation
 
-- [ ] Aucune image n’est servie sans passer par la page d’administration ; aucune trace en clair sur le disque.
+- [x] Aucune image n’est servie sans passer par la page d’administration ; aucune trace en clair sur le disque.

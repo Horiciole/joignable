@@ -92,10 +92,77 @@ internal sealed class EmailVerificationRepository(JoignableDbContext db) : IEmai
         db.EmailVerifications.Where(v => v.UserId == userId && v.UsedAt == null).OrderByDescending(v => v.CreatedAt).FirstOrDefaultAsync(cancellationToken);
 }
 
+internal sealed class IdentityCheckRepository(JoignableDbContext db) : Joignable.Application.Identity.IIdentityCheckRepository
+{
+    public void Add(Joignable.Domain.Identity.IdentityCheck check) => db.IdentityChecks.Add(check);
+
+    public Task<Joignable.Domain.Identity.IdentityCheck?> FindAsync(Guid id, CancellationToken cancellationToken = default) =>
+        db.IdentityChecks.FirstOrDefaultAsync(c => c.Id == id, cancellationToken);
+
+    public Task<Joignable.Domain.Identity.IdentityCheck?> FindLatestAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.IdentityChecks.Where(c => c.UserId == userId).OrderByDescending(c => c.SubmittedAt).FirstOrDefaultAsync(cancellationToken);
+
+    public Task<Joignable.Domain.Identity.IdentityCheck?> FindApprovedAsync(Guid userId, CancellationToken cancellationToken = default) =>
+        db.IdentityChecks.Where(c => c.UserId == userId && c.Status == IdentityCheckStatus.Approved).OrderByDescending(c => c.ReviewedAt).FirstOrDefaultAsync(cancellationToken);
+
+    public Task<List<Joignable.Domain.Identity.IdentityCheck>> ListSubmittedAsync(int take, CancellationToken cancellationToken = default) =>
+        db.IdentityChecks.Where(c => c.Status == IdentityCheckStatus.Submitted).OrderBy(c => c.SubmittedAt).Take(take).ToListAsync(cancellationToken);
+
+    public Task<int> CountSubmittedAsync(CancellationToken cancellationToken = default) =>
+        db.IdentityChecks.CountAsync(c => c.Status == IdentityCheckStatus.Submitted, cancellationToken);
+
+    public Task<List<Joignable.Domain.Identity.IdentityCheck>> ListFilesToPurgeAsync(DateTimeOffset now, CancellationToken cancellationToken = default) =>
+        db.IdentityChecks.Where(c => c.RetainUntil <= now && (c.DocumentBlobKey != null || c.SelfieBlobKey != null)).ToListAsync(cancellationToken);
+}
+
+internal sealed class AccessRequestRepository(JoignableDbContext db) : Joignable.Application.Access.IAccessRequestRepository
+{
+    public void Add(Joignable.Domain.Access.AccessRequest request) => db.AccessRequests.Add(request);
+
+    public Task<Joignable.Domain.Access.AccessRequest?> FindAsync(Guid id, CancellationToken cancellationToken = default) =>
+        db.AccessRequests.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+
+    public Task<int> CountSinceAsync(Guid requesterId, DateTimeOffset since, CancellationToken cancellationToken = default) =>
+        db.AccessRequests.CountAsync(r => r.RequesterId == requesterId && r.CreatedAt >= since, cancellationToken);
+
+    public Task<List<Guid>> DistinctProfilesSinceAsync(Guid requesterId, DateTimeOffset since, CancellationToken cancellationToken = default) =>
+        db.AccessRequests.Where(r => r.RequesterId == requesterId && r.CreatedAt >= since).Select(r => r.ProfileId).Distinct().ToListAsync(cancellationToken);
+
+    public void Add(Joignable.Domain.Access.ProfileSearch search) => db.ProfileSearches.Add(search);
+
+    public Task<int> CountSearchesSinceAsync(Guid requesterId, DateTimeOffset since, CancellationToken cancellationToken = default) =>
+        db.ProfileSearches.CountAsync(s => s.RequesterId == requesterId && s.At >= since, cancellationToken);
+
+    public Task<List<Joignable.Domain.Profiles.Profile>> FindProfilesAsync(string lastName, string firstName, string city, int take, CancellationToken cancellationToken = default) =>
+        db.Profiles.AsNoTracking()
+            .Where(p => p.DeletedAt == null && p.LastNameNormalized == lastName && p.FirstNameNormalized == firstName && p.CityNormalized == city)
+            .Take(take).ToListAsync(cancellationToken);
+}
+
+internal sealed class ReportRepository(JoignableDbContext db) : Joignable.Application.Reports.IReportRepository
+{
+    public void Add(Joignable.Domain.Reports.Report report) => db.Reports.Add(report);
+
+    public Task<Joignable.Domain.Reports.Report?> FindAsync(Guid id, CancellationToken cancellationToken = default) =>
+        db.Reports.FirstOrDefaultAsync(r => r.Id == id, cancellationToken);
+
+    public Task<List<Joignable.Domain.Reports.Report>> ListOpenAsync(int take, CancellationToken cancellationToken = default) =>
+        db.Reports.Where(r => r.Status == ReportStatus.New || r.Status == ReportStatus.UnderReview).OrderBy(r => r.CreatedAt).Take(take).ToListAsync(cancellationToken);
+
+    public Task<int> CountOpenAsync(CancellationToken cancellationToken = default) =>
+        db.Reports.CountAsync(r => r.Status == ReportStatus.New || r.Status == ReportStatus.UnderReview, cancellationToken);
+}
+
 internal sealed class AccessLogQueries(JoignableDbContext db) : IAccessLogQueries
 {
     public Task<List<Joignable.Domain.Audit.AccessLogEntry>> ListForProfileAsync(Guid profileId, DateTimeOffset since, CancellationToken cancellationToken = default) =>
         db.AccessLog.AsNoTracking().Where(e => e.ProfileId == profileId && e.At >= since).OrderByDescending(e => e.Id).ToListAsync(cancellationToken);
+
+    public Task<Joignable.Domain.Audit.AccessLogEntry?> FindAsync(long id, CancellationToken cancellationToken = default) =>
+        db.AccessLog.AsNoTracking().FirstOrDefaultAsync(e => e.Id == id, cancellationToken);
+
+    public Task<List<Joignable.Domain.Audit.AccessLogEntry>> ListForRequestAsync(Guid requestId, CancellationToken cancellationToken = default) =>
+        db.AccessLog.AsNoTracking().Where(e => e.RequestId == requestId).OrderBy(e => e.Id).ToListAsync(cancellationToken);
 }
 
 internal sealed class NotificationRepository(JoignableDbContext db) : Joignable.Application.Notifications.INotificationRepository

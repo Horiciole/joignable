@@ -1,0 +1,40 @@
+@page "/recherche"
+@model Joignable.Web.Pages.Access.SearchModel
+@using Joignable.Application.Access
+@{
+    ViewData["Title"] = "Rechercher une personne";
+}
+<section class="stack">
+  <h1>Rechercher une personne</h1>
+  <p class="lead">Sans son code ni son QR : nom, prénom et ville, écrits en entier. Chaque recherche est enregistrée.</p>
+  <form method="post" class="stack" novalidate>
+    <div class="field"><label asp-for="LastName">Nom</label><input asp-for="LastName" autocomplete="off"></div>
+    <div class="field"><label asp-for="FirstName">Prénom</label><input asp-for="FirstName" autocomplete="off"></div>
+    <div class="field"><label asp-for="City">Ville</label><input asp-for="City" autocomplete="off"></div>
+    <button class="btn btn--primary" type="submit">Rechercher</button>
+  </form>
+
+  @switch (Model.Outcome)
+  {
+    case SearchOutcome.None:
+      <partial name="_Notice" model="@(("Aucun profil ne correspond exactement. Vérifiez l’orthographe complète du nom, du prénom et de la ville.", false))" />
+      break;
+    case SearchOutcome.TooMany:
+      <partial name="_Notice" model="@(("Plusieurs personnes correspondent. Demandez son code Joignable à un proche.", false))" />
+      break;
+    case SearchOutcome.Limit:
+      <partial name="_Notice" model="@(("Nombre de recherches atteint pour aujourd’hui.", true))" />
+      break;
+    case SearchOutcome.Found:
+      <ul class="list">
+        @foreach (var profile in Model.Results)
+        {
+          <li class="list-item">
+            <span class="list-body"><span class="list-title">@profile.FirstName @profile.LastName[..1].</span><span class="list-meta">@profile.City</span></span>
+            <a class="btn btn--primary btn--small" href="/demande/@profile.PublicToken">Faire une demande</a>
+          </li>
+        }
+      </ul>
+      break;
+  }
+</section>

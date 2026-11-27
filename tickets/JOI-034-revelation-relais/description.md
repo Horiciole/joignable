@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M4 — Demande d’accès |
 | Dépend de | [JOI-033](../JOI-033-demande-acces/), [JOI-035](../JOI-035-journal-acces-chaine/) |
 | Références | Cahier des charges §6 (révélation progressive, modes)<br>Spécifications techniques §3 (route `/demande/{id}/contact`), §7 (ContactRevealService)<br>Maquette : écran 8 |
@@ -25,5 +25,5 @@ Montrer un seul contact à la fois, ou relayer la demande, avec journalisation p
 
 ## Critères d’acceptation
 
-- [ ] Tests de propriété : jamais de révélation sans ligne de journal ; jamais deux contacts sans confirmation.
-- [ ] Si l’écriture du journal échoue, rien n’est montré.
+- [x] Tests de propriété : jamais de révélation sans ligne de journal ; jamais deux contacts sans confirmation.
+- [x] Si l’écriture du journal échoue, rien n’est montré.

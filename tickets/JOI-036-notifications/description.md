@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M4 — Demande d’accès |
 | Dépend de | [JOI-019](../JOI-019-outbox-taches-fond/), [JOI-034](../JOI-034-revelation-relais/) |
 | Références | Cahier des charges §6 (notification du titulaire)<br>Spécifications techniques §10 (notifications) |
@@ -24,4 +24,4 @@ Notifications sans aucune coordonnée, visibles dans l’application et envoyée
 
 ## Critères d’acceptation
 
-- [ ] Test automatique : aucun gabarit ne contient de numéro ni de nom de relation.
+- [x] Test automatique : aucun gabarit ne contient de numéro ni de nom de relation.

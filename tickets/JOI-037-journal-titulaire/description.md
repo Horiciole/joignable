@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M4 — Demande d’accès |
 | Dépend de | [JOI-035](../JOI-035-journal-acces-chaine/), [JOI-036](../JOI-036-notifications/) |
 | Références | Cahier des charges §3 (traçabilité), §8<br>Spécifications techniques §3 (route `/journal`)<br>Maquette : écran 4 |
@@ -23,4 +23,4 @@ Afficher le journal lisiblement, avec signalement possible sur chaque ligne.
 
 ## Critères d’acceptation
 
-- [ ] Écran fidèle à la maquette, utilisable à 360 px.
+- [x] Écran fidèle à la maquette, utilisable à 360 px.
