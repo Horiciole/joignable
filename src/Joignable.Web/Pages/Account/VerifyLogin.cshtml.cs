@@ -11,7 +11,8 @@ namespace Joignable.Web.Pages.Account;
 /// <c>/connexion/verifier/statut</c> toutes les 3 secondes ; sans, le bouton « J’ai envoyé le message » suffit.
 /// </summary>
 public sealed class VerifyLoginModel(
-    LoginService login, PendingVerificationCookie pendingCookie, SessionSignIn sessions, WhatsAppLink whatsApp) : PageModel
+    LoginService login, PendingVerificationCookie pendingCookie, SessionSignIn sessions, WhatsAppLink whatsApp,
+    Joignable.Application.Consents.ConsentService consents) : PageModel
 {
     [BindProperty(SupportsGet = true, Name = "retour")]
     public string? ReturnUrl { get; set; }
@@ -71,6 +72,13 @@ public sealed class VerifyLoginModel(
             case LoginState.Succeeded:
                 PendingVerificationCookie.Delete(Response);
                 await sessions.SignInAsync(HttpContext, result.User!);
+                // Titulaire ou demandeur : nouvelle version des CGU ou de la confidentialité à accepter (JOI-011).
+                if ((result.User!.HasRole(Joignable.Domain.Enums.UserRole.Holder) || result.User.HasRole(Joignable.Domain.Enums.UserRole.Requester))
+                    && (await consents.MissingAsync(result.User.Id, cancellationToken)).Count > 0)
+                {
+                    return RedirectToPage("/Legal/Accept", new { retour = LoginModel.SafeReturnUrl(ReturnUrl) });
+                }
+
                 return LocalRedirect(LoginModel.SafeReturnUrl(ReturnUrl));
 
             case LoginState.Pending:

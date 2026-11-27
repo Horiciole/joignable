@@ -5,8 +5,13 @@
   <ItemGroup>
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" PrivateAssets="all" />
+    <PackageReference Include="Markdig" />
     <PackageReference Include="QRCoder" />
     <PackageReference Include="Serilog.AspNetCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- Textes juridiques versionnés (JOI-011), lus au démarrage. -->
+    <Content Include="Legal\*.md" CopyToOutputDirectory="PreserveNewest" CopyToPublishDirectory="PreserveNewest" />
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\Joignable.Infrastructure\Joignable.Infrastructure.csproj" />

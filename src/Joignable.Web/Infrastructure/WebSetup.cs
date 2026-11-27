@@ -83,6 +83,7 @@ internal static class WebSetup
                     context.HttpContext.RequestServices.GetRequiredService<SessionValidator>().ValidateAsync(context);
             });
 
+        services.AddSingleton<Joignable.Web.Legal.LegalDocuments>();
         services.AddMemoryCache();
         services.AddSingleton<SessionValidator>();
         services.AddSingleton<IUserSessionInvalidator>(sp => sp.GetRequiredService<SessionValidator>());

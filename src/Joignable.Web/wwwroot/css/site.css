@@ -591,3 +591,45 @@ svg {
   background: #fff;
   border-radius: var(--rayon-champ);
 }
+
+/* Case à cocher avec un libellé long (acceptation des conditions) : cible tactile de 44 px. */
+.check {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  min-height: var(--hauteur-tactile);
+  line-height: 1.47;
+}
+
+.check input {
+  flex: none;
+  width: 24px;
+  height: 24px;
+  margin-top: 1px;
+  accent-color: var(--lagune);
+}
+
+/* Textes juridiques rendus depuis le Markdown. */
+.legal h2 {
+  margin-top: 8px;
+}
+
+.legal ul {
+  padding-left: 1.25rem;
+}
+
+.legal table {
+  display: block;
+  max-width: 100%;
+  overflow-x: auto;
+  border-collapse: collapse;
+  font-size: 0.9375rem;
+}
+
+.legal th,
+.legal td {
+  padding: 8px;
+  border-bottom: 1px solid var(--brume);
+  text-align: left;
+  vertical-align: top;
+}

@@ -48,6 +48,7 @@ public static class DependencyInjection
         services.AddScoped<WhatsAppInboundProcessor>();
         services.AddScoped<LoginService>();
         services.AddScoped<UserSessions>();
+        services.AddScoped<ConsentService>();
         services.AddScoped<SecondFactorService>();
         services.AddScoped<IRecoveryCodeRepository, RecoveryCodeRepository>();
         services.AddSingleton<ITotp, TotpService>();

@@ -1,6 +1,7 @@
 using Joignable.Infrastructure;
 using Joignable.Web.Commands;
 using Joignable.Web.Infrastructure;
+using Joignable.Web.Legal;
 using Serilog;
 
 Log.Logger = SerilogSetup.CreateBootstrapLogger();
@@ -31,6 +32,7 @@ try
     }
 
     await app.ApplyMigrationsIfConfiguredAsync();
+    await app.PublishConsentDocumentsAsync();
     app.UseJoignablePipeline();
 
     await app.RunAsync();

@@ -1,0 +1,30 @@
+@page "/cgu/accepter"
+@model Joignable.Web.Pages.Legal.AcceptModel
+@{
+    ViewData["Title"] = "Conditions d’utilisation";
+}
+<section class="stack">
+  <h1>Nouvelles conditions</h1>
+  <p class="lead">Avant de continuer, lisez et acceptez les textes en vigueur.</p>
+
+  <ul class="list">
+    <li class="list-item"><a class="list-body" href="/cgu" target="_blank">@Model.Terms.Title</a> <span class="help">version @Model.Terms.Version</span></li>
+    <li class="list-item"><a class="list-body" href="/confidentialite" target="_blank">@Model.Privacy.Title</a> <span class="help">version @Model.Privacy.Version</span></li>
+  </ul>
+
+  @if (Model.Error is not null)
+  {
+    <partial name="_Notice" model="@((Model.Error, true))" />
+  }
+
+  <form method="post" class="stack" novalidate>
+    <input type="hidden" asp-for="ReturnUrl" name="retour">
+    <input type="hidden" asp-for="TermsVersion">
+    <input type="hidden" asp-for="PrivacyVersion">
+    <label class="check">
+      <input type="checkbox" asp-for="Accepted">
+      <span>J’ai lu et j’accepte les conditions d’utilisation (version @Model.Terms.Version) et la politique de confidentialité (version @Model.Privacy.Version).</span>
+    </label>
+    <button class="btn btn--primary" type="submit">Accepter et continuer</button>
+  </form>
+</section>

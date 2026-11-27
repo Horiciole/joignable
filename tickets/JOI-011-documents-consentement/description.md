@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | En cours |
 | Jalon | M2 — Vérification des numéros |
 | Dépend de | [JOI-010](../JOI-010-modele-donnees-socle/), [JOI-007](../JOI-007-validation-juridique/) |
 | Références | Cahier des charges §4.1 (étape 3), §9 (table des consentements), §11<br>Spécifications techniques §4 (ConsentDocuments, ConsentRecords) |
@@ -25,5 +25,5 @@ Publier les textes dans l’application et enregistrer chaque acceptation.
 
 ## Critères d’acceptation
 
-- [ ] L’empreinte enregistrée correspond au texte affiché.
-- [ ] Une acceptation est liée à la version exacte affichée au moment du clic.
+- [x] L’empreinte enregistrée correspond au texte affiché.
+- [x] Une acceptation est liée à la version exacte affichée au moment du clic.

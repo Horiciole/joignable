@@ -1,0 +1,13 @@
+@page "/{slug:regex(^(cgu|confidentialite|consentement-proche)$)}"
+@model Joignable.Web.Pages.Legal.DocumentModel
+@{
+    ViewData["Title"] = Model.Document.Title;
+}
+<article class="stack legal">
+  @if (Model.Document.IsDraft)
+  {
+    <partial name="_Notice" model="@(("Brouillon : ce texte doit encore être validé par un juriste avant le pilote.", true))" />
+  }
+  <p class="help">Version @Model.Document.Version, publiée le @Model.Document.PublishedOn.ToString("d MMMM yyyy", System.Globalization.CultureInfo.GetCultureInfo("fr")).</p>
+  @Html.Raw(Model.Document.Html)
+</article>

@@ -67,8 +67,21 @@ public sealed partial class LoginTests(JoignableFactory factory) : IClassFixture
 
         user.MarkPhoneVerified(DateTimeOffset.UtcNow);
         scope.ServiceProvider.GetRequiredService<IUserRepository>().Add(user);
+        await AcceptLatestTextsAsync(scope.ServiceProvider, user.Id);
         await scope.ServiceProvider.GetRequiredService<IUnitOfWork>().SaveChangesAsync();
         return user.Id;
+    }
+
+    /// <summary>Le compte a accepté les CGU et la confidentialité en vigueur (sinon la connexion mène à JOI-011).</summary>
+    internal static async Task AcceptLatestTextsAsync(IServiceProvider services, Guid userId)
+    {
+        var consents = services.GetRequiredService<Joignable.Application.Consents.ConsentService>();
+        var repository = services.GetRequiredService<Joignable.Application.Consents.IConsentRepository>();
+        foreach (var kind in Joignable.Application.Consents.ConsentService.AccountDocuments)
+        {
+            var latest = await repository.FindLatestAsync(kind);
+            await consents.AcceptAsync(ConsentSubjectKind.Holder, userId, kind, latest!.Version, ConsentProof.Web);
+        }
     }
 
     private static async Task<string> TokenAsync(HttpClient browser, string path)
