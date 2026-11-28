@@ -56,9 +56,11 @@ else
     fail "Le rôle joignable_migrator existe déjà avec un autre mot de passe : ALTER ROLE joignable_migrator PASSWORD 'dev-migrator'; (et joignable_app : 'dev-app')."
   fi
 
+  # Le script est lu par votre compte et transmis sur l’entrée standard : le compte « postgres » n’a pas le
+  # droit de lire votre dossier personnel.
   as_postgres env POSTGRES_USER=postgres POSTGRES_DB=joignable PGPORT="$db_port" \
     JOIGNABLE_MIGRATOR_PASSWORD=dev-migrator JOIGNABLE_APP_PASSWORD=dev-app JOIGNABLE_MAINTENANCE_PASSWORD=dev-maintenance \
-    sh "$PWD/deploy/postgres/init/01-roles.sh" >/dev/null
+    sh -s < deploy/postgres/init/01-roles.sh >/dev/null
   ok "Rôles joignable_migrator, joignable_app et joignable_maintenance créés (mots de passe de développement)"
 fi
 
