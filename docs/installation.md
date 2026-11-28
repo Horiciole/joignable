@@ -127,6 +127,24 @@ JOIGNABLE_E2E_BASE_URL=http://localhost:5080 dotnet test tests/Joignable.E2E
 
 Si Chromium est déjà installé ailleurs, indiquez son chemin dans `JOIGNABLE_E2E_CHROMIUM`. Si l’inscription est fermée (pilote), fournissez des codes d’invitation dans `JOIGNABLE_E2E_INVITE_CODES` (séparés par des virgules). Les parcours qui passent par WhatsApp utilisent `WhatsAppSimulator` (requête signée) : l’application doit tourner en `Development`, ou `JOIGNABLE_E2E_WHATSAPP_SECRET` doit contenir son secret.
 
+### Test de bout en bout, tous services simulés
+
+```bash
+scripts/e2e.sh
+```
+
+Le script démarre PostgreSQL et Mailpit, lance l’application en `Development` (inscription et demandeurs ouverts, repli SMS actif), puis les tests Playwright. Le parcours `EndToEndTests` fait jouer quatre personnes à 360 × 640 : une titulaire s’inscrit et vérifie son e-mail, deux proches acceptent (l’un par WhatsApp, l’autre par SMS), un demandeur fait vérifier son identité puis obtient les contacts, la titulaire signale un abus et la modération le sanctionne. Rien ne sort de la machine :
+
+| Service | Simulation en développement |
+| --- | --- |
+| WhatsApp | requêtes signées au webhook (`WhatsAppSimulator`, `/dev/whatsapp`, `scripts/simulate-whatsapp.sh`) |
+| SMS de repli | fournisseur `Simulated` : les SMS sont lisibles sur <http://localhost:5080/dev/sms> |
+| E-mails | Mailpit : <http://localhost:8025> |
+| Second facteur (TOTP) | code courant des super administrateurs sur <http://localhost:5080/dev/otp> |
+| Super administrateur | numéro fictif `+237 650 000 001`, désigné dans `appsettings.Development.json` |
+
+Avec `JOIGNABLE_E2E_SCREENSHOTS=<dossier>`, une capture de chaque écran clé est enregistrée.
+
 ### 1.5 Base de données
 
 Rôles créés par `deploy/postgres/init/01-roles.sh` à la création du volume :

@@ -8,7 +8,7 @@
   <h1>@view.RequesterName cherche à joindre @view.HolderFirstName</h1>
   <p class="lead">Son identité est vérifiée. Motif : @Labels.Reason(view.Reason)@(view.ReasonText is null ? "" : $" — « {view.ReasonText} »").</p>
   <partial name="_Notice" model="@(("Vous avez choisi d’être joint par l’application : c’est vous qui décidez de rappeler ou non.", false))" />
-  <p class="code" data-testid="requester-phone">@view.RequesterPhone</p>
+  <p class="code" data-testid="requester-phone">@Labels.Phone(view.RequesterPhone)</p>
   <a class="btn btn--primary" href="tel:@view.RequesterPhone">Rappeler</a>
   <a class="btn btn--secondary" href="https://wa.me/@(new string(view.RequesterPhone.Where(char.IsAsciiDigit).ToArray()))" rel="noopener noreferrer">Écrire sur WhatsApp</a>
 </section>

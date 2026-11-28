@@ -667,6 +667,12 @@ svg {
 
 .code-card .stack {
   gap: 10px;
+  min-width: 0;
+}
+
+.code-card .code {
+  font-size: 1.0625rem;
+  white-space: nowrap;
 }
 
 .label {

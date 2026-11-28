@@ -56,6 +56,15 @@ public static class Labels
         _ => "Autre",
     };
 
+    /// <summary>Numéro lisible : « +237 6 52 61 21 77 » pour le Cameroun, tel quel ailleurs.</summary>
+    public static string Phone(string e164)
+    {
+        ArgumentNullException.ThrowIfNull(e164);
+        return e164.Length == 13 && e164.StartsWith("+237", StringComparison.Ordinal)
+            ? $"+237 {e164[4]} {e164[5..7]} {e164[7..9]} {e164[9..11]} {e164[11..13]}"
+            : e164;
+    }
+
     public static string Mode(RelationMode mode) => mode == RelationMode.Relay ? "Par l’application" : "Accès direct";
 
     public static string Reason(AccessReason reason) => reason switch

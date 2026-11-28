@@ -19,7 +19,7 @@
           <p class="list-meta">@Labels.Kind(contact.Kind) de @Model.HolderName</p>
         </div>
       </div>
-      <p class="code" data-testid="revealed-phone">@contact.Phone</p>
+      <p class="code" data-testid="revealed-phone">@Labels.Phone(contact.Phone)</p>
       <a class="btn btn--primary" href="tel:@contact.Phone">Appeler</a>
       <a class="btn btn--secondary" href="https://wa.me/@(new string(contact.Phone.Where(char.IsAsciiDigit).ToArray()))" rel="noopener noreferrer">Écrire sur WhatsApp</a>
     </div>

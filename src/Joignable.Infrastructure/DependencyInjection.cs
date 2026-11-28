@@ -45,6 +45,7 @@ public static class DependencyInjection
         services.AddScoped<UserContacts>();
         services.AddScoped<PilotInviteService>();
         services.AddScoped<VerificationService>();
+        services.AddSingleton(sp => sp.GetRequiredService<IConfiguration>().GetSection(VerificationSettings.SectionName).Get<VerificationSettings>() ?? new VerificationSettings());
         services.AddScoped<WhatsAppInboundProcessor>();
         services.AddScoped<LoginService>();
         services.AddScoped<UserSessions>();

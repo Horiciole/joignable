@@ -64,7 +64,8 @@ public sealed class RegistrationTests
         var code = (await page.Locator(".code").TextContentAsync())!.Trim();
         using var response = await WhatsAppSimulator.SendAsync(phone, $"Joignable : mon code est {code}");
 
-        await page.WaitForURLAsync(new Uri(E2EFactAttribute.BaseUrl, "/").ToString(), new() { Timeout = 10_000 });
+        // Compte créé et session ouverte : le titulaire arrive sur « Mon profil ».
+        await page.WaitForURLAsync(new Uri(E2EFactAttribute.BaseUrl, "/profil").ToString(), new() { Timeout = 10_000 });
     }
 
     [E2EFact]
@@ -78,6 +79,6 @@ public sealed class RegistrationTests
         using var response = await WhatsAppSimulator.SendAsync(phone, code);
         await page.GetByRole(AriaRole.Button, new() { Name = "J’ai envoyé le message" }).ClickAsync();
 
-        Assert.Equal(new Uri(E2EFactAttribute.BaseUrl, "/").ToString(), page.Url);
+        Assert.Equal(new Uri(E2EFactAttribute.BaseUrl, "/profil").ToString(), page.Url);
     }
 }
