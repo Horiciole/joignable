@@ -81,7 +81,30 @@ docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait
 dotnet user-secrets set "ConnectionStrings:Joignable" "Host=localhost;Port=5433;Database=joignable;Username=joignable_migrator;Password=dev-migrator" --project src/Joignable.Web
 ```
 
-### 1.3 Lancer l’application
+### 1.3 Sans Docker
+
+Docker ne sert en développement qu’à fournir PostgreSQL et un serveur SMTP de capture. On peut utiliser ceux de la machine :
+
+```bash
+sudo apt install postgresql
+```
+
+```bash
+scripts/dev-sans-docker.sh
+```
+
+Au premier lancement, le script crée la base `joignable` et ses rôles avec les mots de passe de développement (il peut demander le mot de passe `sudo`), puis lance l’application avec `dotnet watch`, inscription ouverte. Il ne supprime jamais rien. Il détecte un serveur SMTP de capture déjà présent sur `localhost:1025` (MailHog ou Mailpit) : les e-mails s’affichent alors sur <http://localhost:8025> ; sinon, ils ne partent pas.
+
+| Option ou variable | Effet |
+| --- | --- |
+| `--setup` | prépare seulement la base |
+| `--invitation` | garde l’inscription sur invitation, comme pendant le pilote |
+| `JOIGNABLE_DB_HOST`, `JOIGNABLE_DB_PORT` | PostgreSQL ailleurs que sur `localhost:5432` |
+| `JOIGNABLE_SMTP_PORT` | serveur SMTP de capture ailleurs que sur le port 1025 |
+
+Les tests d’intégration (`dotnet test`) et `scripts/e2e.sh` ont toujours besoin de Docker : ils créent une base jetable et un Mailpit, dont le test de bout en bout lit l’API. Si MailHog occupe déjà les ports 1025 et 8025, arrêtez-le avant, ou déplacez le Mailpit de `compose.dev.yaml` (`JOIGNABLE_SMTP_PORT`, `JOIGNABLE_MAILPIT_PORT` dans `.env.dev`).
+
+### 1.4 Lancer l’application
 
 ```bash
 dotnet watch --project src/Joignable.Web
@@ -107,7 +130,7 @@ Le script (qui demande `jq`) signe le message avec le secret de développement ;
 
 Les journaux sortent en JSON sur la console (Serilog). Aucune coordonnée ne doit y apparaître : les propriétés nommées comme un numéro ou un e-mail sont masquées.
 
-### 1.4 Tests
+### 1.5 Tests
 
 ```bash
 dotnet test
@@ -145,7 +168,7 @@ Le script démarre PostgreSQL et Mailpit, lance l’application en `Development`
 
 Avec `JOIGNABLE_E2E_SCREENSHOTS=<dossier>`, une capture de chaque écran clé est enregistrée.
 
-### 1.5 Base de données
+### 1.6 Base de données
 
 Rôles créés par `deploy/postgres/init/01-roles.sh` à la création du volume :
 
@@ -177,7 +200,7 @@ docker compose --env-file .env.dev -f compose.dev.yaml up -d --wait
 
 Pour `dotnet ef database update`, exportez le même port : `export JOIGNABLE_DB_PORT=5433` (5432 par défaut).
 
-### 1.6 Faire tourner la pile de production en local
+### 1.7 Faire tourner la pile de production en local
 
 Pour tester Caddy, les images et les secrets comme en production, suivez la section 2 avec `--domain localhost --no-firewall` : Caddy sert alors `https://localhost` avec un certificat local.
 

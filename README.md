@@ -20,6 +20,12 @@ Poste de développement sous Ubuntu (installe .NET 10, Docker, PostgreSQL local)
 dotnet watch --project src/Joignable.Web
 ```
 
+Sans Docker, avec le PostgreSQL de la machine (et MailHog ou Mailpit s’il tourne) :
+
+```bash
+scripts/dev-sans-docker.sh
+```
+
 Puis <http://localhost:5080>. Serveur de production :
 
 ```bash
