@@ -143,3 +143,97 @@ public sealed partial class ReencryptionJob(
     [LoggerMessage(Level = LogLevel.Information, Message = "Rechiffrement : {Count} ligne(s) réécrite(s) avec la clé courante")]
     private static partial void LogRewritten(ILogger logger, int count);
 }
+
+/// <summary>
+/// Détection d’abus, toutes les 15 minutes (JOI-043) : beaucoup de profils différents avec le même motif, rafales
+/// nocturnes, compte neuf qui cherche beaucoup. Chaque cas ouvre un signalement « Système » (un seul ouvert par
+/// demandeur) et alerte le super administrateur.
+/// </summary>
+public sealed partial class AbuseDetectionJob(
+    IServiceScopeFactory scopes, IOptionsMonitor<JobsOptions> options, ILogger<AbuseDetectionJob> logger)
+    : ScheduledJob(scopes, options, logger)
+{
+    public const int SameReasonProfiles = 4;
+    public const int NightRequests = 3;
+    public const int NewAccountSearches = 8;
+
+    public override string Name => "Détection d’abus";
+
+    public override TimeSpan Interval => TimeSpan.FromMinutes(15);
+
+    public override long LockKey => 0x4A4F_4943_4A4F_4204; // « JOICJOB » 4
+
+    protected override async Task ExecuteOnceAsync(IServiceProvider services, CancellationToken cancellationToken)
+    {
+        var db = services.GetRequiredService<Persistence.JoignableDbContext>();
+        var now = services.GetRequiredService<IClock>().UtcNow;
+        var since = now.AddHours(-24);
+        var findings = new Dictionary<Guid, string>();
+
+        var requests = await db.AccessRequests.AsNoTracking().Where(r => r.CreatedAt >= since)
+            .Select(r => new { r.RequesterId, r.ProfileId, r.Reason, r.CreatedAt }).ToListAsync(cancellationToken);
+        foreach (var group in requests.GroupBy(r => (r.RequesterId, r.Reason)))
+        {
+            var profiles = group.Select(r => r.ProfileId).Distinct().Count();
+            if (profiles >= SameReasonProfiles)
+            {
+                findings.TryAdd(group.Key.RequesterId, $"{profiles} profils différents en 24 h avec le même motif.");
+            }
+        }
+
+        foreach (var group in requests.Where(r => IsNight(r.CreatedAt)).GroupBy(r => r.RequesterId))
+        {
+            if (group.Count() >= NightRequests)
+            {
+                findings.TryAdd(group.Key, $"{group.Count()} demandes la nuit (entre 0 h et 5 h, heure du Cameroun).");
+            }
+        }
+
+        var newAccounts = await db.ProfileSearches.AsNoTracking().Where(s => s.At >= since)
+            .Join(db.Users.Where(u => u.CreatedAt >= now.AddDays(-7)), s => s.RequesterId, u => u.Id, (s, u) => s.RequesterId)
+            .GroupBy(id => id).Select(g => new { RequesterId = g.Key, Count = g.Count() })
+            .Where(g => g.Count >= NewAccountSearches).ToListAsync(cancellationToken);
+        foreach (var account in newAccounts)
+        {
+            findings.TryAdd(account.RequesterId, $"Compte de moins de 7 jours : {account.Count} recherches en 24 h.");
+        }
+
+        var notifications = services.GetRequiredService<Application.Notifications.NotificationService>();
+        var admins = await services.GetRequiredService<Application.Users.IUserRepository>().ListByRoleAsync(Domain.Enums.UserRole.SuperAdmin, cancellationToken);
+        var created = 0;
+        foreach (var (requesterId, reason) in findings)
+        {
+            var alreadyOpen = await db.Reports.AnyAsync(r => r.SubjectUserId == requesterId && r.AuthorKind == Domain.Enums.ReportAuthorKind.System
+                && (r.Status == Domain.Enums.ReportStatus.New || r.Status == Domain.Enums.ReportStatus.UnderReview), cancellationToken);
+            if (alreadyOpen)
+            {
+                continue;
+            }
+
+            var lastEntry = await db.AccessLog.AsNoTracking().Where(e => e.RequesterId == requesterId).OrderByDescending(e => e.Id)
+                .Select(e => new { e.Id, e.RequestId }).FirstOrDefaultAsync(cancellationToken);
+            var lastRequest = lastEntry?.RequestId
+                ?? await db.AccessRequests.Where(r => r.RequesterId == requesterId).OrderByDescending(r => r.CreatedAt).Select(r => r.Id).FirstOrDefaultAsync(cancellationToken);
+            db.Reports.Add(Domain.Reports.Report.Create(lastEntry?.Id ?? 0, lastRequest, Domain.Enums.ReportAuthorKind.System, null,
+                $"Détection automatique : {reason}", now, requesterId));
+            foreach (var admin in admins)
+            {
+                await notifications.NotifyAsync(admin.Id, Domain.Enums.NotificationKind.ReportUpdated, $"Signalement automatique : {reason}", "/admin/signalements", cancellationToken);
+            }
+
+            created++;
+        }
+
+        await db.SaveChangesAsync(cancellationToken);
+        if (created > 0)
+        {
+            LogDetected(logger, created);
+        }
+    }
+
+    /// <summary>Entre 0 h et 5 h, heure du Cameroun (UTC+1).</summary>
+    internal static bool IsNight(DateTimeOffset at) => at.ToOffset(TimeSpan.FromHours(1)).Hour < 5;
+
+    [LoggerMessage(Level = LogLevel.Warning, Message = "ALERTE détection d’abus : {Count} signalement(s) automatique(s)")]
+    private static partial void LogDetected(ILogger logger, int count);
+}

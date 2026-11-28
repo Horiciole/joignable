@@ -101,6 +101,16 @@ public static class DependencyInjection
         services.AddHostedService(sp => sp.GetRequiredService<OutboxDispatchJob>());
         services.AddHostedService(sp => sp.GetRequiredService<ExpirationJob>());
         services.AddSingleton<ReencryptionJob>();
+        services.AddSingleton<AbuseDetectionJob>();
+        services.AddOptions<RetentionOptions>().Bind(configuration.GetSection(RetentionOptions.SectionName));
+        services.AddSingleton<IEmailTemplate, AuditAnchorTemplate>();
+        services.AddSingleton<RetentionJob>();
+        services.AddSingleton<ChainVerificationJob>();
+        services.AddSingleton<AuditPurgeJob>();
+        services.AddHostedService(sp => sp.GetRequiredService<RetentionJob>());
+        services.AddHostedService(sp => sp.GetRequiredService<ChainVerificationJob>());
+        services.AddHostedService(sp => sp.GetRequiredService<AuditPurgeJob>());
+        services.AddHostedService(sp => sp.GetRequiredService<AbuseDetectionJob>());
         services.AddHostedService(sp => sp.GetRequiredService<ReencryptionJob>());
         services.AddScoped<IAuditLog, AuditLog>();
         services.AddScoped<IAuditChainVerifier, AuditChainVerifier>();

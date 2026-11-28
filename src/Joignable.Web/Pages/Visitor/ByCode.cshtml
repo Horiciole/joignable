@@ -15,6 +15,21 @@
       <label asp-for="Code">Code</label>
       <input asp-for="Code" autocomplete="off" autocapitalize="characters" spellcheck="false" placeholder="JN-XXXX-XX">
     </div>
+    @if (Model.CaptchaRequired)
+    {
+      @if (Model.CaptchaAvailable)
+      {
+        <partial name="_Notice" model="@(("Beaucoup de codes introuvables depuis cette connexion : confirmez que vous n’êtes pas un robot.", true))" />
+        <label class="check">
+          <input type="checkbox" name="@Joignable.Web.Security.CaptchaGate.SimulatedField" value="@Joignable.Web.Security.CaptchaGate.SimulatedValue">
+          <span>Je ne suis pas un robot (captcha simulé)</span>
+        </label>
+      }
+      else
+      {
+        <partial name="_Notice" model="@(("Trop de codes introuvables depuis cette connexion aujourd’hui. Réessayez demain, ou scannez le QR.", true))" />
+      }
+    }
     <button class="btn btn--primary" type="submit">Continuer</button>
   </form>
 </section>

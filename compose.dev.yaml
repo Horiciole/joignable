@@ -15,6 +15,7 @@ services:
       # Mots de passe de développement, lus par deploy/postgres/init/01-roles.sh.
       JOIGNABLE_MIGRATOR_PASSWORD: dev-migrator
       JOIGNABLE_APP_PASSWORD: dev-app
+      JOIGNABLE_MAINTENANCE_PASSWORD: dev-maintenance
     ports:
       - "127.0.0.1:${JOIGNABLE_DB_PORT:-5432}:5432"
     volumes:

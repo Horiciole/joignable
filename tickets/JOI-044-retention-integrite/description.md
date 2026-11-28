@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M5 — Administration et durcissement |
 | Dépend de | [JOI-035](../JOI-035-journal-acces-chaine/), [JOI-030](../JOI-030-verification-identite/), [JOI-007](../JOI-007-validation-juridique/) |
 | Références | Spécifications techniques §8 (journaux d’audit, pièces d’identité), §10 (tâches de fond) |
@@ -25,4 +25,4 @@ Mettre en place les tâches de rétention et de contrôle.
 
 ## Critères d’acceptation
 
-- [ ] Une ligne modifiée à la main en base est détectée par la vérification hebdomadaire (test).
+- [x] Une ligne modifiée à la main en base est détectée par la vérification hebdomadaire (test).

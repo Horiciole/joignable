@@ -59,6 +59,8 @@ public sealed class JoignableDbContext(DbContextOptions<JoignableDbContext> opti
 
     public DbSet<AdminAuditEntry> AdminAuditLog => Set<AdminAuditEntry>();
 
+    public DbSet<AuditCheckpoint> AuditCheckpoints => Set<AuditCheckpoint>();
+
     public DbSet<OutboxMessage> Outbox => Set<OutboxMessage>();
 
     public async Task<T> InTransactionAsync<T>(

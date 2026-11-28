@@ -76,6 +76,7 @@ public sealed class AccessService(
         var now = clock.UtcNow;
         var requester = await users.FindByIdAsync(requesterId, cancellationToken) ?? throw new InvalidOperationException("Demandeur introuvable.");
         var identity = await identities.FindApprovedAsync(requesterId, cancellationToken);
+        identity?.Touch(now);
         var recentProfiles = await requests.DistinctProfilesSinceAsync(requesterId, now.AddHours(-1), cancellationToken);
         var usage = new QuotaUsage(requester.CreatedAt, await requests.CountSinceAsync(requesterId, now.AddHours(-24), cancellationToken), recentProfiles.Count);
         var quotaExceeded = QuotaPolicy.WouldExceed(usage, Limits, now, isNewProfile: !recentProfiles.Contains(profile.Id));

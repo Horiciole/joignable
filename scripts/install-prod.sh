@@ -108,6 +108,9 @@ new_secret migrator_connection_string \
   "Host=db;Database=joignable;Username=joignable_migrator;Password=$(cat "$SECRETS/db_migrator_password")"
 new_secret app_connection_string \
   "Host=db;Database=joignable;Username=joignable_app;Password=$(cat "$SECRETS/db_app_password")"
+new_secret db_maintenance_password "$(password)"
+new_secret maintenance_connection_string \
+  "Host=db;Database=joignable;Username=joignable_maintenance;Password=$(cat "$SECRETS/db_maintenance_password")"
 new_secret crypto_current_key_id "k1"
 new_secret crypto_key_1 "$(openssl rand -base64 32)"
 new_secret crypto_lookup_key "$(openssl rand -base64 32)"

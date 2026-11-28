@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M5 — Administration et durcissement |
 | Dépend de | [JOI-033](../JOI-033-demande-acces/), [JOI-038](../JOI-038-signalement-abus/) |
 | Références | Cahier des charges §10 (anti-scraping et anti-abus)<br>Spécifications techniques §10 (limites de débit, détection d’abus) |
@@ -24,4 +24,4 @@ Rendre les abus visibles et coûteux.
 
 ## Critères d’acceptation
 
-- [ ] Tests d’intégration de chaque limite et de chaque règle de détection.
+- [x] Tests d’intégration de chaque limite et de chaque règle de détection.

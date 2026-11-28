@@ -99,7 +99,7 @@ public sealed class ReportService(
             return null;
         }
 
-        var report = Report.Create(accessLogId, a.Entry.RequestId, a.Kind, authorId, text, clock.UtcNow);
+        var report = Report.Create(accessLogId, a.Entry.RequestId, a.Kind, authorId, text, clock.UtcNow, a.Entry.RequesterId);
         reports.Add(report);
         await notifications.NotifyAsync(authorId, NotificationKind.ReportUpdated,
             "Votre signalement est bien reçu. La modération l’examine et vous tiendra informé de sa décision.", "/journal", cancellationToken);
@@ -131,8 +131,9 @@ public sealed class ReportService(
         await audit.AppendAdminAsync(new AdminAuditRecord(adminId, "ReportViewed", "Report", reportId.ToString(), null), cancellationToken);
         var entry = await accessLog.FindAsync(report.AccessLogId, cancellationToken);
         var request = await requests.FindAsync(report.RequestId, cancellationToken);
-        var requester = request is null ? null : await users.FindByIdAsync(request.RequesterId, cancellationToken);
-        var identity = request is null ? null : await identities.FindApprovedAsync(request.RequesterId, cancellationToken);
+        var subjectId = report.SubjectUserId ?? request?.RequesterId;
+        var requester = subjectId is null ? null : await users.FindByIdAsync(subjectId.Value, cancellationToken);
+        var identity = subjectId is null ? null : await identities.FindApprovedAsync(subjectId.Value, cancellationToken);
         return (report, entry, request, identity?.FullName ?? "—", requester?.Status ?? UserStatus.Active);
     }
 
@@ -157,16 +158,17 @@ public sealed class ReportService(
                 "/journal", cancellationToken);
         }
 
-        if (upheld && request is not null && sanction == Sanction.Warning)
+        var subject = report.SubjectUserId ?? request?.RequesterId;
+        if (upheld && subject is not null && sanction == Sanction.Warning)
         {
-            await notifications.NotifyAsync(request.RequesterId, NotificationKind.ReportUpdated,
+            await notifications.NotifyAsync(subject.Value, NotificationKind.ReportUpdated,
                 "Avertissement de la modération : une de vos demandes d’accès a été signalée et jugée abusive. Une récidive entraînera une suspension.", "/", cancellationToken);
         }
 
         await unitOfWork.SaveChangesAsync(cancellationToken);
-        if (upheld && request is not null && sanction is Sanction.Suspension or Sanction.Ban)
+        if (upheld && subject is not null && sanction is Sanction.Suspension or Sanction.Ban)
         {
-            await userSessions.ChangeStatusAsync(request.RequesterId, sanction == Sanction.Ban ? UserStatus.Banned : UserStatus.Suspended, cancellationToken);
+            await userSessions.ChangeStatusAsync(subject.Value, sanction == Sanction.Ban ? UserStatus.Banned : UserStatus.Suspended, cancellationToken);
         }
 
         await audit.AppendAdminAsync(new AdminAuditRecord(adminId, upheld ? "ReportUpheld" : "ReportRejected", "Report", reportId.ToString(),

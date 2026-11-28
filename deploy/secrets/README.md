@@ -11,6 +11,8 @@ Le script `scripts/install-prod.sh` les génère s’ils n’existent pas. Pour 
 | `db_app_password` | Mot de passe du rôle `joignable_app` (application) |
 | `migrator_connection_string` | `Host=db;Database=joignable;Username=joignable_migrator;Password=…` |
 | `app_connection_string` | `Host=db;Database=joignable;Username=joignable_app;Password=…` |
+| `db_maintenance_password` | Mot de passe du rôle `joignable_maintenance` (purge des journaux de plus de 12 mois, rien d’autre) |
+| `maintenance_connection_string` | `Host=db;Database=joignable;Username=joignable_maintenance;Password=…` |
 | `crypto_current_key_id` | Identifiant de la clé de chiffrement courante, par exemple `k1` |
 | `crypto_key_1` | Clé AES-256 : `openssl rand -base64 32` |
 | `crypto_lookup_key` | Clé HMAC des empreintes : `openssl rand -base64 32` |

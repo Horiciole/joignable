@@ -20,11 +20,13 @@ public sealed class JoignableFactory : WebApplicationFactory<Program>, IAsyncLif
 {
     private const string MigratorPassword = "test-migrator";
     private const string AppPassword = "test-app";
+    private const string MaintenancePassword = "test-maintenance";
 
     private readonly PostgreSqlContainer _db = new PostgreSqlBuilder("postgres:17-alpine")
         .WithDatabase("joignable")
         .WithEnvironment("JOIGNABLE_MIGRATOR_PASSWORD", MigratorPassword)
         .WithEnvironment("JOIGNABLE_APP_PASSWORD", AppPassword)
+        .WithEnvironment("JOIGNABLE_MAINTENANCE_PASSWORD", MaintenancePassword)
         .WithResourceMapping(
             File.ReadAllBytes(Path.Combine(RepositoryRoot(), "deploy", "postgres", "init", "01-roles.sh")),
             FilePath.Of("/docker-entrypoint-initdb.d/01-roles.sh"))
@@ -69,6 +71,7 @@ public sealed class JoignableFactory : WebApplicationFactory<Program>, IAsyncLif
             config.AddInMemoryCollection(new Dictionary<string, string?>
             {
                 ["ConnectionStrings:Joignable"] = AppConnectionString,
+                ["ConnectionStrings:Maintenance"] = ConnectionFor("joignable_maintenance", MaintenancePassword),
                 ["Database:MigrateOnStartup"] = "false",
                 ["Crypto:CurrentKeyId"] = "test",
                 ["Crypto:EncryptionKeys:test"] = _encryptionKey,

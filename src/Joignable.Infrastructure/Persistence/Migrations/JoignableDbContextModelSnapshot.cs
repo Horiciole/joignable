@@ -195,6 +195,33 @@ namespace Joignable.Infrastructure.Persistence.Migrations
                     b.ToTable("AdminAuditLog", (string)null);
                 });
 
+            modelBuilder.Entity("Joignable.Domain.Audit.AuditCheckpoint", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<DateTimeOffset>("At")
+                        .HasColumnType("timestamp with time zone");
+
+                    b.Property<string>("Journal")
+                        .IsRequired()
+                        .HasMaxLength(32)
+                        .HasColumnType("character varying(32)");
+
+                    b.Property<long>("LastId")
+                        .HasColumnType("bigint");
+
+                    b.Property<byte[]>("RowHash")
+                        .IsRequired()
+                        .HasColumnType("bytea");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Journal", "LastId");
+
+                    b.ToTable("AuditCheckpoints", (string)null);
+                });
+
             modelBuilder.Entity("Joignable.Domain.Consents.ConsentDocument", b =>
                 {
                     b.Property<Guid>("Id")
@@ -670,6 +697,9 @@ namespace Joignable.Infrastructure.Persistence.Migrations
                         .IsRequired()
                         .HasColumnType("text");
 
+                    b.Property<Guid?>("SubjectUserId")
+                        .HasColumnType("uuid");
+
                     b.Property<string>("Text")
                         .IsRequired()
                         .HasMaxLength(2000)
@@ -682,6 +712,8 @@ namespace Joignable.Infrastructure.Persistence.Migrations
                     b.HasIndex("RequestId");
 
                     b.HasIndex("Status", "CreatedAt");
+
+                    b.HasIndex("SubjectUserId", "Status");
 
                     b.ToTable("Reports", null, t =>
                         {

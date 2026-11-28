@@ -1,5 +1,5 @@
 # Décisions techniques
 
-## À trancher
+## Captcha : interface prête, prestataire à choisir
 
-- Service de captcha (question ouverte des spécifications §12) : sans cookie de pistage, hébergeable ou conforme au RGPD, utilisable sans JavaScript lourd.
+Le seuil et le parcours sont en place ; un captcha simulé sert au développement et aux tests. Sans prestataire en production, dépasser le seuil bloque la recherche par code pour la journée (le QR reste utilisable) : plus strict, mais sans dépendance tierce.

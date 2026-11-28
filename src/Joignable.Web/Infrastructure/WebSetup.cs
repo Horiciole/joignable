@@ -94,6 +94,8 @@ internal static class WebSetup
         services.AddSingleton<SessionSignIn>();
         services.AddSingleton<PendingVerificationCookie>();
         services.AddScoped<SmsFallback>();
+        services.Configure<Joignable.Web.Security.CaptchaOptions>(configuration.GetSection(Joignable.Web.Security.CaptchaOptions.SectionName));
+        services.AddScoped<Joignable.Web.Security.CaptchaGate>();
         services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, VerifiedRequesterHandler>();
         if (environment.IsProduction() && configuration["Sms:Provider"] == "Simulated")
         {
@@ -203,6 +205,7 @@ internal static class WebSetup
         app.UseRequestLocalization();
 
         app.UseMiddleware<AdminNetworkFilter>();
+        app.UseMiddleware<Joignable.Web.Security.ReadOnlyModeMiddleware>();
         app.UseRouting();
         app.UseRateLimiter();
         app.UseAuthentication();

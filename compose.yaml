@@ -68,6 +68,8 @@ services:
         target: Crypto__LookupKey
       - source: crypto_pepper
         target: Crypto__Pepper
+      - source: maintenance_connection_string
+        target: ConnectionStrings__Maintenance
       - source: smtp_password
         target: Smtp__Password
       - source: whatsapp_app_secret
@@ -115,6 +117,7 @@ services:
       - db_admin_password
       - db_migrator_password
       - db_app_password
+      - db_maintenance_password
     volumes:
       - db-data:/var/lib/postgresql/data
       - ./deploy/postgres/init:/docker-entrypoint-initdb.d:ro
@@ -159,6 +162,10 @@ secrets:
     file: ./deploy/secrets/crypto_lookup_key
   crypto_pepper:
     file: ./deploy/secrets/crypto_pepper
+  db_maintenance_password:
+    file: ./deploy/secrets/db_maintenance_password
+  maintenance_connection_string:
+    file: ./deploy/secrets/maintenance_connection_string
   smtp_password:
     file: ./deploy/secrets/smtp_password
   whatsapp_app_secret:

@@ -70,5 +70,6 @@ internal sealed class ReportConfiguration : IEntityTypeConfiguration<Report>
         builder.HasIndex(r => new { r.Status, r.CreatedAt });
         builder.HasIndex(r => r.AccessLogId);
         builder.HasIndex(r => r.RequestId);
+        builder.HasIndex(r => new { r.SubjectUserId, r.Status });
     }
 }

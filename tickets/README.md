@@ -99,8 +99,8 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | --- | --- | --- | --- |
 | [JOI-041](JOI-041-instruction-signalements/) | Instruction des signalements et sanctions | Terminé | JOI-038, JOI-040 |
 | [JOI-042](JOI-042-consultation-coordonnees-cles/) | Consultation journalisée des coordonnées et protection des clés | Terminé | JOI-040 |
-| [JOI-043](JOI-043-anti-abus/) | Détection d’abus, limites de débit complètes et captcha | À faire | JOI-033, JOI-038 |
-| [JOI-044](JOI-044-retention-integrite/) | Rétention, purges et intégrité des journaux | À faire | JOI-035, JOI-030, JOI-007 |
+| [JOI-043](JOI-043-anti-abus/) | Détection d’abus, limites de débit complètes et captcha | Terminé | JOI-033, JOI-038 |
+| [JOI-044](JOI-044-retention-integrite/) | Rétention, purges et intégrité des journaux | Terminé | JOI-035, JOI-030, JOI-007 |
 | [JOI-045](JOI-045-deploiement-continu/) | Déploiement continu sur la recette et la production | À faire | JOI-004 |
 | [JOI-046](JOI-046-sauvegardes-supervision/) | Sauvegardes hors serveur, restauration testée et supervision | À faire | JOI-004 |
 | [JOI-047](JOI-047-pwa-performance-accessibilite/) | Application installable, performance et accessibilité mesurées | À faire | JOI-037 |

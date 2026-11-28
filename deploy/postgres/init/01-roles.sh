@@ -12,6 +12,8 @@ read_secret() {
 
 MIGRATOR_PASSWORD="$(read_secret /run/secrets/db_migrator_password JOIGNABLE_MIGRATOR_PASSWORD)"
 APP_PASSWORD="$(read_secret /run/secrets/db_app_password JOIGNABLE_APP_PASSWORD)"
+# Facultatif : rôle de purge des journaux (JOI-044), sans aucun autre droit.
+MAINTENANCE_PASSWORD="$(read_secret /run/secrets/db_maintenance_password JOIGNABLE_MAINTENANCE_PASSWORD)"
 
 if [ -z "$MIGRATOR_PASSWORD" ] || [ -z "$APP_PASSWORD" ]; then
   echo "01-roles.sh : mots de passe des rôles absents" >&2
@@ -36,3 +38,11 @@ ALTER DEFAULT PRIVILEGES FOR ROLE joignable_migrator IN SCHEMA public
 ALTER DEFAULT PRIVILEGES FOR ROLE joignable_migrator IN SCHEMA public
   GRANT USAGE, SELECT ON SEQUENCES TO joignable_app;
 SQL
+
+if [ -n "$MAINTENANCE_PASSWORD" ]; then
+  psql -v ON_ERROR_STOP=1 --username "$POSTGRES_USER" --dbname "$POSTGRES_DB" -v maintenance_password="$MAINTENANCE_PASSWORD" <<'SQL'
+CREATE ROLE joignable_maintenance LOGIN PASSWORD :'maintenance_password';
+GRANT CONNECT ON DATABASE joignable TO joignable_maintenance;
+GRANT USAGE ON SCHEMA public TO joignable_maintenance;
+SQL
+fi

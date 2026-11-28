@@ -18,6 +18,9 @@ public sealed class Report
     /// <summary>Demande d’accès concernée (pour retrouver le demandeur sans parcourir le journal).</summary>
     public Guid RequestId { get; private set; }
 
+    /// <summary>Demandeur visé par le signalement.</summary>
+    public Guid? SubjectUserId { get; private set; }
+
     public ReportAuthorKind AuthorKind { get; private set; }
 
     /// <summary>Compte de l’auteur (nul pour un signalement automatique).</summary>
@@ -38,7 +41,7 @@ public sealed class Report
 
     public DateTimeOffset? ClosedAt { get; private set; }
 
-    public static Report Create(long accessLogId, Guid requestId, ReportAuthorKind authorKind, Guid? authorId, string text, DateTimeOffset now)
+    public static Report Create(long accessLogId, Guid requestId, ReportAuthorKind authorKind, Guid? authorId, string text, DateTimeOffset now, Guid? subjectUserId = null)
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(text);
         var trimmed = text.Trim();
@@ -49,6 +52,7 @@ public sealed class Report
             RequestId = requestId,
             AuthorKind = authorKind,
             AuthorId = authorId,
+            SubjectUserId = subjectUserId,
             Text = trimmed.Length > TextMaxLength ? trimmed[..TextMaxLength] : trimmed,
             Status = ReportStatus.New,
             CreatedAt = now,

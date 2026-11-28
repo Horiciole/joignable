@@ -41,3 +41,16 @@ internal sealed class AdminAuditLogConfiguration : IEntityTypeConfiguration<Admi
         builder.HasIndex(e => new { e.TargetKind, e.TargetId });
     }
 }
+
+internal sealed class AuditCheckpointConfiguration : IEntityTypeConfiguration<AuditCheckpoint>
+{
+    public void Configure(EntityTypeBuilder<AuditCheckpoint> builder)
+    {
+        builder.ToTable("AuditCheckpoints");
+        builder.HasKey(c => c.Id);
+        builder.Property(c => c.Id).ValueGeneratedNever();
+        builder.Property(c => c.Journal).HasMaxLength(32).IsRequired();
+        builder.Property(c => c.RowHash).IsRequired();
+        builder.HasIndex(c => new { c.Journal, c.LastId });
+    }
+}
