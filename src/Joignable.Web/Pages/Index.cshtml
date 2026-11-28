@@ -7,26 +7,21 @@
 <section class="hero">
   <div class="container hero-grid">
     <div class="stack hero-text">
-      <p class="eyebrow">Gratuit · pilote à Yaoundé</p>
+      <p class="pill">Gratuit · pilote à Yaoundé</p>
       <h1>Joindre les bons proches, vite.</h1>
-      <p class="lead">Accident, malaise, téléphone perdu : quand vous ne pouvez plus répondre, Joignable permet de prévenir les personnes que vous avez choisies. Leurs numéros ne sont jamais publics, et chaque accès vous est signalé.</p>
+      <p class="lead">Accident, malaise, téléphone perdu : quand vous ne pouvez plus répondre, Joignable prévient les personnes que vous avez choisies. Leurs numéros ne sont jamais publics, et chaque accès vous est signalé.</p>
       <div class="actions">
         <a class="btn btn--primary" href="/inscription">Créer mon profil</a>
-        <a class="btn btn--secondary" href="/connexion">Me connecter</a>
+        <a class="btn btn--secondary" href="/#fonctionnement">Voir comment ça marche</a>
       </div>
       @if (!Model.RegistrationOpen)
       {
         <partial name="_Notice" model="@(("Pendant le pilote à Yaoundé, l’inscription se fait sur invitation.", false))" />
       }
-      <ul class="trust">
-        <li>Gratuit</li>
-        <li>Numéros chiffrés</li>
-        <li>Demandeurs identifiés</li>
-        <li>Journal de chaque accès</li>
-      </ul>
     </div>
-    <div class="hero-visual">
-      <svg viewBox="0 0 280 400" role="img" aria-labelledby="mockup-title">
+    <div class="hero-media">
+      <img class="hero-photo" src="~/img/photos/rue-yaounde-640.webp" srcset="/img/photos/rue-yaounde-640.webp 640w, /img/photos/rue-yaounde-1200.webp 1200w" sizes="(min-width: 900px) 560px, 100vw" width="1200" height="799" alt="Une rue animée de Yaoundé, avec des passants, des moto-taxis et des taxis jaunes." fetchpriority="high">
+      <svg class="hero-phone" viewBox="0 0 280 400" role="img" aria-labelledby="mockup-title">
         <title id="mockup-title">Aperçu d’un profil Joignable : Marie N., deux proches à prévenir, bouton « Joindre un proche ».</title>
         <rect x="20" y="10" width="240" height="380" rx="32" fill="#12262b"/>
         <rect x="32" y="22" width="216" height="356" rx="22" fill="#f7f4ec"/>
@@ -51,20 +46,35 @@
   </div>
 </section>
 
-<section class="band" aria-labelledby="probleme">
-  <div class="container split">
-    <h2 id="probleme">Quand quelqu’un ne peut plus répondre, chaque minute compte.</h2>
+<section class="assurances" aria-label="Nos engagements">
+  <ul class="container assurance-list">
+    <li><svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 11c0 5.5-7 10-7 10z"/></svg><span><strong>Gratuit</strong> pour vous et vos proches</span></li>
+    <li><svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><span><strong>Numéros chiffrés</strong>, jamais publics</span></li>
+    <li><svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="9" cy="12" r="2.5"/><path d="M14 10h4M14 14h3"/></svg><span><strong>Demandeurs identifiés</strong> avant tout contact</span></li>
+    <li><svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6h11M9 12h11M9 18h11M4 6h.01M4 12h.01M4 18h.01"/></svg><span><strong>Chaque accès tracé</strong> dans votre journal</span></li>
+  </ul>
+</section>
+
+<section class="section" aria-labelledby="probleme">
+  <div class="container split split--media">
+    <figure class="photo-frame">
+      <img src="~/img/photos/soignantes-640.webp" srcset="/img/photos/soignantes-640.webp 640w, /img/photos/soignantes-1200.webp 1200w" sizes="(min-width: 900px) 540px, 100vw" width="1200" height="800" alt="Deux infirmières remplissent un dossier dans un hôpital au Cameroun." loading="lazy" decoding="async">
+    </figure>
     <div class="stack">
-      <p>Un passant trouve une personne blessée, un soignant reçoit un patient inconscient, un téléphone est retrouvé sans propriétaire : il faut prévenir la famille, mais personne ne connaît les numéros.</p>
-      <p>Afficher ses contacts sur une carte ou un écran verrouillé les expose à n’importe qui. Joignable fait le lien sans rien rendre public.</p>
+      <p class="eyebrow">Le problème</p>
+      <h2 id="probleme">Quand quelqu’un ne peut plus répondre, chaque minute compte.</h2>
+      <p>Un passant trouve une personne blessée, une infirmière accueille un patient inconscient, un téléphone est retrouvé sans propriétaire : il faut prévenir la famille, mais personne ne connaît les numéros.</p>
+      <p>Afficher ses contacts sur une carte ou un écran verrouillé les expose à n’importe qui. Joignable fait le lien, sans rien rendre public.</p>
     </div>
   </div>
 </section>
 
-<section id="fonctionnement" class="section" aria-labelledby="fonctionnement-titre">
+<section id="fonctionnement" class="section section--alt" aria-labelledby="fonctionnement-titre">
   <div class="container stack">
-    <p class="eyebrow">Comment ça marche</p>
-    <h2 id="fonctionnement-titre">Quatre étapes, quelques minutes.</h2>
+    <div class="section-head">
+      <p class="eyebrow">Comment ça marche</p>
+      <h2 id="fonctionnement-titre">Quatre étapes, quelques minutes.</h2>
+    </div>
     <ol class="feature-grid feature-grid--4 numbered">
       <li class="feature"><h3>Créez votre profil</h3><p>Votre numéro est vérifié par un message WhatsApp, ou par SMS si besoin.</p></li>
       <li class="feature"><h3>Ajoutez vos proches</h3><p>Chacun accepte d’être joint et prouve que le numéro est bien le sien.</p></li>
@@ -74,34 +84,40 @@
   </div>
 </section>
 
-<section class="section section--alt" aria-labelledby="pour-qui">
+<section class="section" aria-labelledby="pour-qui">
   <div class="container stack">
-    <p class="eyebrow">Pour qui</p>
-    <h2 id="pour-qui">Trois rôles, des règles claires.</h2>
+    <div class="section-head">
+      <p class="eyebrow">Pour qui</p>
+      <h2 id="pour-qui">Trois rôles, des règles claires.</h2>
+    </div>
     <div class="feature-grid feature-grid--3">
-      <article class="feature card">
+      <article class="feature card role">
+        <span class="icon-badge"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/></svg></span>
         <h3>Vous, titulaire</h3>
         <p>Vous choisissez qui prévenir et dans quel ordre. Vous voyez chaque consultation et pouvez tout supprimer à tout moment.</p>
-        <a href="/inscription">Créer mon profil</a>
+        <a class="link-arrow" href="/inscription">Créer mon profil</a>
       </article>
-      <article class="feature card">
+      <article class="feature card role">
+        <span class="icon-badge"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="9" r="3.5"/><circle cx="17" cy="10" r="2.5"/><path d="M3 20c.8-3.3 3-5 6-5s5.2 1.7 6 5M15 15.5c2.5-.3 4.6 1 5.5 4"/></svg></span>
         <h3>Vos proches</h3>
         <p>Ils acceptent d’être contactés, peuvent passer par un relais qui masque leur numéro, et se retirer quand ils veulent.</p>
-        <a href="/consentement-proche">Ce qu’un proche accepte</a>
+        <a class="link-arrow" href="/consentement-proche">Ce qu’un proche accepte</a>
       </article>
-      <article class="feature card">
+      <article class="feature card role">
+        <span class="icon-badge"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><path d="M14 14h2v2M20 14v6h-6M17 20v-3"/></svg></span>
         <h3>Celui qui vous trouve</h3>
         <p>Il scanne le QR ou saisit votre code, prouve son identité et donne son motif avant d’obtenir un contact.</p>
-        <a href="/c">Saisir un code</a>
+        <a class="link-arrow" href="/c">Saisir un code</a>
       </article>
     </div>
   </div>
 </section>
 
-<section id="securite" class="section" aria-labelledby="securite-titre">
+<section id="securite" class="section section--dark" aria-labelledby="securite-titre">
   <div class="container split">
     <div class="stack">
-      <p class="eyebrow">Sécurité</p>
+      <span class="icon-badge icon-badge--light"><svg class="icon" width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/></svg></span>
+      <p class="eyebrow eyebrow--light">Sécurité</p>
       <h2 id="securite-titre">Vos proches ne sont pas un annuaire.</h2>
       <p class="lead">Joignable est conçu pour qu’un numéro ne sorte que lorsqu’il le faut, vers la bonne personne, et jamais sans trace.</p>
     </div>
@@ -116,20 +132,26 @@
   </div>
 </section>
 
-<section class="section section--alt" aria-labelledby="pilote">
-  <div class="container split">
-    <h2 id="pilote">Un pilote à Yaoundé, avec ses habitants.</h2>
+<section class="section" aria-labelledby="pilote">
+  <div class="container split split--media">
     <div class="stack">
+      <p class="eyebrow">Le pilote</p>
+      <h2 id="pilote">À Yaoundé, avec ses habitants.</h2>
       <p>Le pilote réunit un premier groupe de participants à Yaoundé pour éprouver le service sur le terrain avant de l’ouvrir plus largement.</p>
       <p>Pendant cette phase, l’inscription peut se faire sur invitation. Vos retours nous aident à décider de la suite.</p>
     </div>
+    <figure class="photo-frame">
+      <img src="~/img/photos/yaounde-centre-640.webp" srcset="/img/photos/yaounde-centre-640.webp 640w, /img/photos/yaounde-centre-960.webp 960w" sizes="(min-width: 900px) 540px, 100vw" width="960" height="720" alt="Vue en hauteur du centre de Yaoundé, autour du marché central." loading="lazy" decoding="async">
+    </figure>
   </div>
 </section>
 
-<section id="questions" class="section" aria-labelledby="questions-titre">
+<section id="questions" class="section section--alt" aria-labelledby="questions-titre">
   <div class="container narrow stack">
-    <p class="eyebrow">Questions fréquentes</p>
-    <h2 id="questions-titre">Vous vous demandez peut-être…</h2>
+    <div class="section-head">
+      <p class="eyebrow">Questions fréquentes</p>
+      <h2 id="questions-titre">Vous vous demandez peut-être…</h2>
+    </div>
     <div class="faq">
       <details>
         <summary>Est-ce un service d’urgence ?</summary>
@@ -164,4 +186,12 @@
       <a class="btn btn--outline-light" href="/c">J’ai trouvé un code</a>
     </div>
   </div>
+</section>
+
+<section class="credits" aria-label="Crédits photographiques">
+  <p class="container">Photos sous licence CC BY-SA 4.0, via Wikimedia Commons :
+    <a href="https://commons.wikimedia.org/wiki/File:Messa_09.jpg">gtankam</a> (rue de Yaoundé),
+    <a href="https://commons.wikimedia.org/wiki/File:Deux_infirmi%C3%A8res_au_travail_Cameroun.jpg">John Mbenguè</a> (infirmières),
+    <a href="https://commons.wikimedia.org/wiki/File:Street_next_to_Central_Market_Yaound%C3%A9_2014.JPG">Bdx</a> (centre de Yaoundé, recadrée).
+  </p>
 </section>

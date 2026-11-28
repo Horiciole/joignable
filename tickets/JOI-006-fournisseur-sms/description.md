@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À décider |
+| Statut | En cours |
 | Jalon | M0 — Cadrage |
 | Dépend de | — |
 | Références | Cahier des charges §5 (repli SMS), §12 (coûts)<br>Spécifications techniques §6 (repli SMS), §12 (question ouverte) |

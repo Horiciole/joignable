@@ -290,6 +290,7 @@ L’application lit ses secrets dans `/run/secrets` (un fichier par clé, `__` s
 | `ACME_EMAIL` | contact Let’s Encrypt |
 | `REGISTRATION_OPEN` | `false` pendant le pilote : inscription sur invitation |
 | `SMS_FALLBACK_ENABLED` | active le repli SMS |
+| `SMS_PROVIDER`, `SMS_SENDER`, `SMS_ACCOUNT_ID`, `SMS_BASE_URL`, `SMS_MESSAGING_SERVICE_SID`, `SMS_MONTHLY_CAP` | fournisseur SMS (`None`, `Twilio`, `Vonage`, `Infobip`) et ses réglages ; secret dans `deploy/secrets/sms_secret`. Procédure : [whatsapp-et-sms.md](integrations/whatsapp-et-sms.md) |
 | `REQUESTER_SIGNUP_OPEN` | ouvre l’inscription des demandeurs |
 | `READ_ONLY_MODE` | fige l’application en cas d’incident |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_SECURITY` | serveur d’envoi LWS ; `SMTP_HOST` vide : aucun e-mail n’est envoyé |

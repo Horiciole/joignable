@@ -64,6 +64,13 @@ public sealed class SecondFactorModel(
     {
         if (!admin.CurrentValue.RequireSecondFactor)
         {
+            // Développement : une session ouverte avant de désactiver le second facteur n’a pas la preuve attendue
+            // par la politique d’administration ; on la renouvelle au lieu de boucler.
+            if (User.FindFirst(JoignableClaims.SecondFactor) is null)
+            {
+                await ReissueSessionAsync(cancellationToken);
+            }
+
             return LocalRedirect(SafeReturn());
         }
 

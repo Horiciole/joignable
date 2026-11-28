@@ -27,7 +27,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | Sujet | Décision | Ticket |
 | --- | --- | --- |
 | E-mails | Boîte e-mail LWS en SMTP pour commencer (peu d’utilisateurs pendant le pilote) | [JOI-005](JOI-005-messagerie-email-lws/) |
-| SMS de repli | **À trancher** : opérateur couvrant le Cameroun avec, si possible, un palier gratuit ; en attendant, vérification par WhatsApp seulement | [JOI-006](JOI-006-fournisseur-sms/) |
+| SMS de repli | **À trancher** entre Twilio, Vonage et Infobip (les trois sont branchés, choix par `SMS_PROVIDER`) après un test Orange et MTN ; procédure : [docs/integrations/whatsapp-et-sms.md](../docs/integrations/whatsapp-et-sms.md) | [JOI-006](JOI-006-fournisseur-sms/) |
 | Hébergement | **À trancher** | [JOI-004](JOI-004-hebergement-domaine/) |
 | Captcha | Seuil et parcours en place, captcha simulé en développement ; **prestataire à choisir** | [JOI-043](JOI-043-anti-abus/) |
 | Stockage des pièces d’identité | Volume Docker dédié, fichiers chiffrés par l’application (pilote) | [JOI-030](JOI-030-verification-identite/) |
@@ -45,10 +45,10 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 
 | Ticket | Titre | Statut | Dépend de |
 | --- | --- | --- | --- |
-| [JOI-003](JOI-003-compte-whatsapp-business/) | Compte WhatsApp Business Platform et vérification de l’entreprise | À faire | — |
+| [JOI-003](JOI-003-compte-whatsapp-business/) | Compte WhatsApp Business Platform et vérification de l’entreprise | En cours | — |
 | [JOI-004](JOI-004-hebergement-domaine/) | Hébergeur, serveur et nom de domaine | À décider | JOI-007 |
 | [JOI-005](JOI-005-messagerie-email-lws/) | Envoi d’e-mails par une boîte LWS (SMTP) | En cours | JOI-001 |
-| [JOI-006](JOI-006-fournisseur-sms/) | Choix du fournisseur SMS de repli | À décider | — |
+| [JOI-006](JOI-006-fournisseur-sms/) | Choix du fournisseur SMS de repli | En cours | — |
 | [JOI-007](JOI-007-validation-juridique/) | Validation juridique avant le pilote | À faire | — |
 
 ### M2 — Vérification des numéros

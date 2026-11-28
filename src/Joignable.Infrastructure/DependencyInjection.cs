@@ -17,6 +17,7 @@ using Joignable.Infrastructure.WhatsApp;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 
 namespace Joignable.Infrastructure;
 
@@ -130,14 +131,26 @@ public static class DependencyInjection
         services.AddSingleton<IContactMasker, ContactMasker>();
         services.AddSingleton<IAccessDecisionService, AccessDecisionService>();
 
-        // SMS : fournisseur à choisir (JOI-006). E-mail : SMTP s’il est configuré (JOI-005).
-        // SMS : « Simulated » en développement (boîte /dev/sms), « None » tant que JOI-006 n’a pas choisi de fournisseur.
+        // SMS (JOI-006) : « Simulated » en développement (boîte /dev/sms), « None » sans fournisseur, ou un fournisseur
+        // réel : Twilio, Vonage, Infobip (docs/integrations/whatsapp-et-sms.md). E-mail : SMTP s’il est configuré (JOI-005).
         services.AddSingleton(sp => sp.GetRequiredService<IConfiguration>().GetSection(SmsSettings.SectionName).Get<SmsSettings>() ?? new SmsSettings());
+        services.AddOptions<SmsProviderOptions>()
+            .Bind(configuration.GetSection(SmsProviderOptions.SectionName))
+            .ValidateOnStart();
+        services.AddSingleton<IValidateOptions<SmsProviderOptions>, SmsProviderOptionsValidator>();
         services.AddSingleton<SimulatedSmsSender>();
         services.AddSingleton<NullSmsSender>();
-        services.AddSingleton<ISmsSender>(sp => sp.GetRequiredService<SmsSettings>().Provider == "Simulated"
-            ? sp.GetRequiredService<SimulatedSmsSender>()
-            : sp.GetRequiredService<NullSmsSender>());
+        services.AddHttpClient<TwilioSmsSender>(c => c.Timeout = TimeSpan.FromSeconds(15));
+        services.AddHttpClient<VonageSmsSender>(c => c.Timeout = TimeSpan.FromSeconds(15));
+        services.AddHttpClient<InfobipSmsSender>(c => c.Timeout = TimeSpan.FromSeconds(15));
+        services.AddScoped<ISmsSender>(sp => sp.GetRequiredService<IOptions<SmsProviderOptions>>().Value.Provider switch
+        {
+            "Simulated" => sp.GetRequiredService<SimulatedSmsSender>(),
+            "Twilio" => sp.GetRequiredService<TwilioSmsSender>(),
+            "Vonage" => sp.GetRequiredService<VonageSmsSender>(),
+            "Infobip" => sp.GetRequiredService<InfobipSmsSender>(),
+            _ => sp.GetRequiredService<NullSmsSender>(),
+        });
         services.AddScoped<SmsFallbackService>();
         services.AddOptions<SmtpOptions>()
             .Bind(configuration.GetSection(SmtpOptions.SectionName))

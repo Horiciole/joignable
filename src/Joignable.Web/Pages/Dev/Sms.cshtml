@@ -5,10 +5,25 @@
 }
 <section class="stack">
   <h1>SMS simulés</h1>
-  <p class="help">Page visible en développement uniquement. Le fournisseur simulé n’envoie rien : les 100 derniers SMS sont ici.</p>
+  <p class="help">Page visible en développement uniquement. Fournisseur configuré (<code>Sms:Provider</code>) : <strong data-testid="sms-provider">@Model.Provider</strong>. Avec <code>Simulated</code>, rien ne part : les 100 derniers SMS sont ici.</p>
+
+  @if (Model.Result is not null)
+  {
+    <partial name="_Notice" model="@((Model.Result, Model.Failed))" />
+  }
+
+  <form method="post" asp-page-handler="Test" class="stack" novalidate>
+    <div class="field">
+      <label for="To">Envoyer un SMS de test à</label>
+      <input id="To" name="To" value="@Model.To" type="tel" inputmode="tel" autocomplete="off" placeholder="+237 6…">
+      <p class="help">Passe par le fournisseur configuré : sert à vérifier des identifiants Twilio, Vonage ou Infobip avant la production.</p>
+    </div>
+    <button class="btn btn--secondary" type="submit">Envoyer le SMS de test</button>
+  </form>
+
   @if (Model.Messages.Count == 0)
   {
-    <p class="help">Aucun SMS pour le moment.</p>
+    <p class="help">Aucun SMS simulé pour le moment.</p>
   }
   <ul class="list">
     @foreach (var sms in Model.Messages)

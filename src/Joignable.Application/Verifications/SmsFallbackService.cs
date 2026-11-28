@@ -11,7 +11,10 @@ public sealed class SmsSettings
 {
     public const string SectionName = "Sms";
 
-    /// <summary><c>None</c> (rien n’est envoyé) ou <c>Simulated</c> (développement : boîte <c>/dev/sms</c>).</summary>
+    /// <summary>
+    /// <c>None</c> (rien n’est envoyé), <c>Simulated</c> (développement : boîte <c>/dev/sms</c>) ou un fournisseur réel :
+    /// <c>Twilio</c>, <c>Vonage</c>, <c>Infobip</c> (identifiants : <c>SmsProviderOptions</c> dans l’infrastructure).
+    /// </summary>
     public string Provider { get; set; } = "None";
 
     /// <summary>Plafond mensuel global de SMS (coût) ; alerte au super administrateur à 80 %.</summary>

@@ -13,6 +13,13 @@ cd "$(dirname "$0")/.."
 history_file=".deployed-versions"
 touch "$history_file"
 
+# Secret ajouté après l’installation (fournisseur SMS) : créé vide pour que Docker Compose démarre.
+if [ ! -e deploy/secrets/sms_secret ]; then
+  : > deploy/secrets/sms_secret
+  chmod 644 deploy/secrets/sms_secret
+  echo "Secret créé (vide) : deploy/secrets/sms_secret"
+fi
+
 if [ "${1:-}" = "--rollback" ]; then
   version="$(tail -n 2 "$history_file" | head -n 1)"
   [ -n "$version" ] || { echo "Aucune version précédente connue." >&2; exit 1; }

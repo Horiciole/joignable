@@ -122,6 +122,9 @@ chmod 644 "$SECRETS/smtp_password"
 # Fourni par Meta (JOI-003) : fichier vide tant qu’il n’est pas renseigné, le webhook refuse alors tout.
 [ -e "$SECRETS/whatsapp_app_secret" ] || { : > "$SECRETS/whatsapp_app_secret"; echo "   créé (vide) : whatsapp_app_secret"; }
 chmod 644 "$SECRETS/whatsapp_app_secret"
+# Fourni par le fournisseur SMS (JOI-006) : fichier vide tant que SMS_PROVIDER=None.
+[ -e "$SECRETS/sms_secret" ] || { : > "$SECRETS/sms_secret"; echo "   créé (vide) : sms_secret"; }
+chmod 644 "$SECRETS/sms_secret"
 [ -s "$SECRETS/whatsapp_app_secret" ] || warn "deploy/secrets/whatsapp_app_secret est vide : y mettre le secret de l’application Meta."
 ok "Secrets en place"
 warn "Copiez deploy/secrets/ dans un coffre hors du serveur : sans ces clés, les données chiffrées sont perdues."

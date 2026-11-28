@@ -19,6 +19,7 @@ Le script `scripts/install-prod.sh` les génère s’ils n’existent pas. Pour 
 | `crypto_pepper` | Poivre des codes et jetons : `openssl rand -base64 32` |
 | `smtp_password` | Mot de passe de la boîte d’envoi LWS (`SMTP_USERNAME` dans `.env`). Vide tant que `SMTP_HOST` est vide. |
 | `whatsapp_app_secret` | Secret de l’application Meta (tableau de bord Meta, « Paramètres de l’application ») : clé de la signature `X-Hub-Signature-256`. Vide, le webhook refuse tout. |
+| `sms_secret` | Secret du fournisseur SMS choisi par `SMS_PROVIDER` : Auth Token (Twilio), API secret (Vonage) ou clé d’API (Infobip). Vide tant que `SMS_PROVIDER=None`. Voir [docs/integrations/whatsapp-et-sms.md](../../docs/integrations/whatsapp-et-sms.md). |
 | `whatsapp_verify_token` | Jeton choisi pour l’inscription du webhook chez Meta (`hub.verify_token`) : `openssl rand -base64 24` |
 
 Règles :

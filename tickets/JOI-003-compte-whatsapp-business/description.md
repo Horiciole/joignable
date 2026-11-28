@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | En cours |
 | Jalon | M0 — Cadrage |
 | Dépend de | — |
 | Références | Cahier des charges §5 (prérequis techniques)<br>Spécifications techniques §6 (prérequis Meta), §12 (M0) |

@@ -57,6 +57,12 @@ services:
       Outbox__MaxEmailsPerHour: ${SMTP_MAX_PER_HOUR:-100}
       WhatsApp__PhoneNumberId: ${WHATSAPP_PHONE_NUMBER_ID:-}
       WhatsApp__BusinessNumber: ${WHATSAPP_BUSINESS_NUMBER:-}
+      Sms__Provider: ${SMS_PROVIDER:-None}
+      Sms__Sender: ${SMS_SENDER:-}
+      Sms__AccountId: ${SMS_ACCOUNT_ID:-}
+      Sms__BaseUrl: ${SMS_BASE_URL:-}
+      Sms__MessagingServiceSid: ${SMS_MESSAGING_SERVICE_SID:-}
+      Sms__MonthlyCap: ${SMS_MONTHLY_CAP:-200}
     secrets:
       - source: app_connection_string
         target: ConnectionStrings__Joignable
@@ -76,6 +82,8 @@ services:
         target: WhatsApp__AppSecret
       - source: whatsapp_verify_token
         target: WhatsApp__VerifyToken
+      - source: sms_secret
+        target: Sms__Secret
     volumes:
       # Pièces d’identité, chiffrées par l’application (JOI-030).
       - identity-data:/data/identity
@@ -172,3 +180,5 @@ secrets:
     file: ./deploy/secrets/whatsapp_app_secret
   whatsapp_verify_token:
     file: ./deploy/secrets/whatsapp_verify_token
+  sms_secret:
+    file: ./deploy/secrets/sms_secret
