@@ -3,7 +3,7 @@
 // Aucune page HTML de l’application n’est mise en cache : elles contiennent des données personnelles.
 "use strict";
 
-const CACHE = "joignable-coque-v1";
+const CACHE = "joignable-coque-v2";
 const OFFLINE = "/hors-ligne.html";
 const SHELL = [OFFLINE, "/css/site.css", "/js/site.js", "/fonts/figtree-latin.woff2", "/img/icon.svg", "/manifest.webmanifest"];
 
