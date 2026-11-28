@@ -53,8 +53,10 @@ public sealed class RequireRecentSecondFactorAttribute : Attribute, IAsyncPageFi
         ArgumentNullException.ThrowIfNull(context);
         ArgumentNullException.ThrowIfNull(next);
 
-        var now = context.HttpContext.RequestServices.GetRequiredService<TimeProvider>().GetUtcNow();
-        if (!SecondFactorRedirect.IsRecent(context.HttpContext.User, now, MaxAge))
+        var services = context.HttpContext.RequestServices;
+        var now = services.GetRequiredService<TimeProvider>().GetUtcNow();
+        if (services.GetRequiredService<IOptionsMonitor<AdminOptions>>().CurrentValue.RequireSecondFactor
+            && !SecondFactorRedirect.IsRecent(context.HttpContext.User, now, MaxAge))
         {
             var request = context.HttpContext.Request;
             context.Result = new RedirectResult(

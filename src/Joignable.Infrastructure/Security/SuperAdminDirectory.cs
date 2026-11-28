@@ -17,6 +17,12 @@ public sealed class AdminOptions : IValidatableObject
     /// <summary>Empreintes base64 des numéros : le super administrateur et, au plus, un secours.</summary>
     public string[] SuperAdminPhoneHashes { get; set; } = [];
 
+    /// <summary>
+    /// Second facteur exigé pour l’administration. Faux seulement en développement (refusé au démarrage ailleurs) :
+    /// la session du super administrateur reçoit alors d’office la revendication de second facteur.
+    /// </summary>
+    public bool RequireSecondFactor { get; set; } = true;
+
     /// <summary>Réseaux (CIDR) d’où l’administration est accessible ; vide : partout.</summary>
     public string[] AllowedNetworks { get; set; } = [];
 

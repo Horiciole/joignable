@@ -37,7 +37,7 @@ public static class SessionPolicy
 }
 
 /// <summary>Ouverture et fermeture de session par cookie.</summary>
-public sealed class SessionSignIn(TimeProvider time)
+public sealed class SessionSignIn(TimeProvider time, Microsoft.Extensions.Options.IOptionsMonitor<Joignable.Infrastructure.Security.AdminOptions> admin)
 {
     /// <summary>
     /// Ouvre (ou réémet) la session. <paramref name="secondFactorAt"/> : moment où le second facteur vient
@@ -55,6 +55,12 @@ public sealed class SessionSignIn(TimeProvider time)
             new(JoignableClaims.SecurityStamp, user.SecurityStamp),
         };
         claims.AddRange(user.Roles.Select(r => new Claim(ClaimTypes.Role, r.Role.ToString())));
+        // Développement seulement (Admin:RequireSecondFactor=false) : pas de second facteur pour l’administration.
+        if (secondFactorAt is null && !admin.CurrentValue.RequireSecondFactor && user.HasRole(UserRole.SuperAdmin))
+        {
+            secondFactorAt = time.GetUtcNow();
+        }
+
         if (secondFactorAt is { } at)
         {
             claims.Add(new Claim(JoignableClaims.SecondFactor, at.ToUnixTimeSeconds().ToString(System.Globalization.CultureInfo.InvariantCulture)));

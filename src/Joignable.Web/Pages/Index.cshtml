@@ -2,28 +2,161 @@
 @model IndexModel
 @{
     ViewData["Title"] = "Accueil";
+    ViewData["Wide"] = true;
 }
-<section class="stack">
-  <h1>Joindre les bons proches, vite.</h1>
-  <p class="lead">Déclarez les proches à prévenir si vous devenez injoignable. Leurs numéros ne sont jamais publics : seule une personne identifiée, qui donne son motif, peut les joindre, et chaque accès vous est signalé.</p>
-
-  <div class="actions">
-    <a class="btn btn--primary" href="/inscription">Créer mon profil</a>
-    <a class="btn btn--secondary" href="/connexion">Me connecter</a>
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="stack hero-text">
+      <p class="eyebrow">Pilote à Yaoundé</p>
+      <h1>Joindre les bons proches, vite.</h1>
+      <p class="lead">Accident, malaise, téléphone perdu : quand vous ne pouvez plus répondre, Joignable permet de prévenir les personnes que vous avez choisies. Leurs numéros ne sont jamais publics, et chaque accès vous est signalé.</p>
+      <div class="actions">
+        <a class="btn btn--primary" href="/inscription">Créer mon profil</a>
+        <a class="btn btn--secondary" href="/connexion">Me connecter</a>
+      </div>
+      @if (!Model.RegistrationOpen)
+      {
+        <partial name="_Notice" model="@(("Pendant le pilote à Yaoundé, l’inscription se fait sur invitation.", false))" />
+      }
+      <ul class="trust">
+        <li>Numéros chiffrés</li>
+        <li>Demandeurs identifiés</li>
+        <li>Journal de chaque accès</li>
+      </ul>
+    </div>
+    <div class="hero-visual">
+      <svg viewBox="0 0 280 400" role="img" aria-labelledby="mockup-title">
+        <title id="mockup-title">Aperçu d’un profil Joignable : Marie N., deux proches à prévenir, bouton « Joindre un proche ».</title>
+        <rect x="20" y="10" width="240" height="380" rx="32" fill="#12262b"/>
+        <rect x="32" y="22" width="216" height="356" rx="22" fill="#f7f4ec"/>
+        <rect x="112" y="32" width="56" height="8" rx="4" fill="#ddd8cb"/>
+        <circle cx="140" cy="96" r="30" fill="#e3f1ef"/>
+        <circle cx="140" cy="88" r="10" fill="#0e6b66"/>
+        <path d="M122 114c3-10 10-14 18-14s15 4 18 14" fill="#0e6b66"/>
+        <text x="140" y="152" text-anchor="middle" font-size="16" font-weight="700" fill="#12262b">Marie N.</text>
+        <text x="140" y="172" text-anchor="middle" font-size="11" fill="#4b5a5e">Yaoundé · profil vérifié</text>
+        <rect x="48" y="192" width="184" height="52" rx="12" fill="#fff"/>
+        <circle cx="72" cy="218" r="12" fill="#e3f1ef"/>
+        <text x="92" y="214" font-size="12" font-weight="700" fill="#12262b">Joseph · frère</text>
+        <text x="92" y="230" font-size="10" fill="#4b5a5e">Proche prioritaire</text>
+        <rect x="48" y="252" width="184" height="52" rx="12" fill="#fff"/>
+        <circle cx="72" cy="278" r="12" fill="#e3f1ef"/>
+        <text x="92" y="274" font-size="12" font-weight="700" fill="#12262b">Awa · amie</text>
+        <text x="92" y="290" font-size="10" fill="#4b5a5e">Numéro masqué</text>
+        <rect x="48" y="322" width="184" height="40" rx="12" fill="#0e6b66"/>
+        <text x="140" y="347" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Joindre un proche</text>
+      </svg>
+    </div>
   </div>
-
-  @if (!Model.RegistrationOpen)
-  {
-    <partial name="_Notice" model="@(("Pendant le pilote à Yaoundé, l’inscription se fait sur invitation.", false))" />
-  }
 </section>
 
-<section class="stack">
-  <h2>Comment ça marche</h2>
-  <ol class="steps">
-    <li><strong>Vous créez votre profil</strong> et vérifiez votre numéro par un message WhatsApp.</li>
-    <li><strong>Vous ajoutez vos proches.</strong> Chacun accepte et prouve que le numéro est bien le sien.</li>
-    <li><strong>Vous gardez votre code sur vous</strong>, sur un autocollant QR.</li>
-    <li><strong>En cas de besoin</strong>, une personne identifiée joint votre proche prioritaire. Vous voyez tout dans votre journal.</li>
-  </ol>
+<section class="band" aria-labelledby="probleme">
+  <div class="container split">
+    <h2 id="probleme">Quand quelqu’un ne peut plus répondre, chaque minute compte.</h2>
+    <div class="stack">
+      <p>Un passant trouve une personne blessée, un soignant reçoit un patient inconscient, un téléphone est retrouvé sans propriétaire : il faut prévenir la famille, mais personne ne connaît les numéros.</p>
+      <p>Afficher ses contacts sur une carte ou un écran verrouillé les expose à n’importe qui. Joignable fait le lien sans rien rendre public.</p>
+    </div>
+  </div>
+</section>
+
+<section id="fonctionnement" class="section" aria-labelledby="fonctionnement-titre">
+  <div class="container stack">
+    <p class="eyebrow">Comment ça marche</p>
+    <h2 id="fonctionnement-titre">Quatre étapes, quelques minutes.</h2>
+    <ol class="feature-grid feature-grid--4 numbered">
+      <li class="feature"><h3>Créez votre profil</h3><p>Votre numéro est vérifié par un message WhatsApp, ou par SMS si besoin.</p></li>
+      <li class="feature"><h3>Ajoutez vos proches</h3><p>Chacun accepte d’être joint et prouve que le numéro est bien le sien.</p></li>
+      <li class="feature"><h3>Gardez votre code sur vous</h3><p>Un autocollant QR pour le téléphone, le portefeuille ou le casque.</p></li>
+      <li class="feature"><h3>En cas de besoin</h3><p>Une personne identifiée joint votre proche prioritaire. Vous êtes prévenu.</p></li>
+    </ol>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="pour-qui">
+  <div class="container stack">
+    <p class="eyebrow">Pour qui</p>
+    <h2 id="pour-qui">Trois rôles, des règles claires.</h2>
+    <div class="feature-grid feature-grid--3">
+      <article class="feature card">
+        <h3>Vous, titulaire</h3>
+        <p>Vous choisissez qui prévenir et dans quel ordre. Vous voyez chaque consultation et pouvez tout supprimer à tout moment.</p>
+        <a href="/inscription">Créer mon profil</a>
+      </article>
+      <article class="feature card">
+        <h3>Vos proches</h3>
+        <p>Ils acceptent d’être contactés, peuvent passer par un relais qui masque leur numéro, et se retirer quand ils veulent.</p>
+        <a href="/consentement-proche">Ce qu’un proche accepte</a>
+      </article>
+      <article class="feature card">
+        <h3>Celui qui vous trouve</h3>
+        <p>Il scanne le QR ou saisit votre code, prouve son identité et donne son motif avant d’obtenir un contact.</p>
+        <a href="/c">Saisir un code</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="securite" class="section" aria-labelledby="securite-titre">
+  <div class="container split">
+    <div class="stack">
+      <p class="eyebrow">Sécurité</p>
+      <h2 id="securite-titre">Vos proches ne sont pas un annuaire.</h2>
+      <p class="lead">Joignable est conçu pour qu’un numéro ne sorte que lorsqu’il le faut, vers la bonne personne, et jamais sans trace.</p>
+    </div>
+    <ul class="checklist">
+      <li><strong>Chiffrement</strong> des numéros et adresses e-mail, en base comme dans les sauvegardes.</li>
+      <li><strong>Demandeurs vérifiés</strong> : pièce d’identité contrôlée, motif obligatoire, engagement sur l’honneur.</li>
+      <li><strong>Un seul contact révélé</strong> à la fois, en commençant par le proche prioritaire.</li>
+      <li><strong>Journal de chaque accès</strong>, protégé contre la modification et consultable par vous.</li>
+      <li><strong>Limites anti-abus</strong> et signalement d’un accès suspect en un geste.</li>
+      <li><strong>Durées de conservation courtes</strong> : les données inutiles sont effacées automatiquement.</li>
+    </ul>
+  </div>
+</section>
+
+<section class="section section--alt" aria-labelledby="pilote">
+  <div class="container split">
+    <h2 id="pilote">Un pilote à Yaoundé, avec ses habitants.</h2>
+    <div class="stack">
+      <p>Le pilote réunit un premier groupe de participants à Yaoundé pour éprouver le service sur le terrain avant de l’ouvrir plus largement.</p>
+      <p>Pendant cette phase, l’inscription peut se faire sur invitation. Vos retours nous aident à décider de la suite.</p>
+    </div>
+  </div>
+</section>
+
+<section id="questions" class="section" aria-labelledby="questions-titre">
+  <div class="container narrow stack">
+    <p class="eyebrow">Questions fréquentes</p>
+    <h2 id="questions-titre">Vous vous demandez peut-être…</h2>
+    <div class="faq">
+      <details>
+        <summary>Est-ce un service d’urgence ?</summary>
+        <p>Non. Joignable aide à prévenir vos proches ; il ne remplace ni les secours, ni la police, ni les hôpitaux. En cas de danger immédiat, appelez les secours.</p>
+      </details>
+      <details>
+        <summary>Qui peut voir le numéro de mes proches ?</summary>
+        <p>Personne sur la page publique. Seul un demandeur dont l’identité a été vérifiée, qui donne un motif, obtient un contact à la fois. Votre proche peut aussi choisir un relais qui ne montre jamais son numéro.</p>
+      </details>
+      <details>
+        <summary>Faut-il un smartphone ?</summary>
+        <p>Pour créer votre profil, oui, avec WhatsApp ou à défaut la réception de SMS. Vos proches n’ont besoin que d’un téléphone qui reçoit des messages.</p>
+      </details>
+      <details>
+        <summary>Puis-je supprimer mon profil ?</summary>
+        <p>Oui, à tout moment depuis vos réglages. Vous pouvez aussi télécharger toutes vos données avant de partir.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section class="cta-band" aria-labelledby="cta-titre">
+  <div class="container stack">
+    <h2 id="cta-titre">Prêt à rester joignable ?</h2>
+    <p>Quelques minutes suffisent pour que les bonnes personnes soient prévenues le jour où il le faudra.</p>
+    <div class="actions">
+      <a class="btn btn--light" href="/inscription">Créer mon profil</a>
+      <a class="btn btn--outline-light" href="/c">J’ai trouvé un code</a>
+    </div>
+  </div>
 </section>

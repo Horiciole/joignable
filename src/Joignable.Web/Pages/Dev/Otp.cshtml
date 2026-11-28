@@ -6,6 +6,7 @@
 <section class="stack">
   <h1>Second facteur simulé</h1>
   <p class="help">Page visible en développement uniquement : code TOTP courant de chaque super administrateur (valable 30 secondes).</p>
+  <p class="help">Pour ne pas avoir de second facteur du tout en développement : <code>Admin:RequireSecondFactor=false</code> (réglage par défaut d’<code>appsettings.Development.json</code>).</p>
   @if (Model.Admins.Count == 0)
   {
     <p class="help">Aucun super administrateur : connectez-vous avec le numéro désigné dans <code>Admin:SuperAdminPhoneHashes</code>.</p>

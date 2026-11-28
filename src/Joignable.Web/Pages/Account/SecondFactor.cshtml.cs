@@ -24,7 +24,8 @@ public sealed class SecondFactorModel(
     SessionSignIn sessions,
     IDataProtectionProvider protection,
     IMemoryCache cache,
-    TimeProvider time) : PageModel
+    TimeProvider time,
+    Microsoft.Extensions.Options.IOptionsMonitor<Joignable.Infrastructure.Security.AdminOptions> admin) : PageModel
 {
     public const int MaxFailures = 5;
     private static readonly TimeSpan EnrollmentLifetime = TimeSpan.FromMinutes(15);
@@ -61,6 +62,11 @@ public sealed class SecondFactorModel(
 
     public async Task<IActionResult> OnGetAsync(CancellationToken cancellationToken)
     {
+        if (!admin.CurrentValue.RequireSecondFactor)
+        {
+            return LocalRedirect(SafeReturn());
+        }
+
         var user = await users.FindByIdAsync(UserId, cancellationToken);
         if (user?.TotpSecretEnc is null)
         {

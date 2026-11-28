@@ -342,6 +342,8 @@ public sealed partial class AdminTests(JoignableFactory factory) : IClassFixture
             builder.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection([new KeyValuePair<string, string?>(key, value)]));
 
         public void Services(Action<IServiceCollection> configure) => builder.ConfigureServices(configure);
+
+        public void Environment(string name) => Microsoft.AspNetCore.Hosting.HostingAbstractionsWebHostBuilderExtensions.UseEnvironment(builder, name);
     }
 
     /// <summary>Compte les déchiffrements de coordonnées (hors clés Data Protection).</summary>
@@ -513,4 +515,33 @@ public sealed partial class AdminTests(JoignableFactory factory) : IClassFixture
             Assert.Equal(phone, scope.ServiceProvider.GetRequiredService<UserContacts>().ReadPhone(user));
         }
     }
+
+    [Fact]
+    public async Task SecondFacteurDesactiveEnDeveloppement_AdministrationSansCode()
+    {
+        var phone = NewPhone();
+        await using var instance = Start([], configure: b =>
+        {
+            b.Environment("Development");
+            b.Setting("Admin:SuperAdminPhoneHashes:0", HashOf(phone));
+            b.Setting("Admin:RequireSecondFactor", "false");
+        });
+        var browser = await LogInAsync(instance, phone);
+
+        Assert.Equal(HttpStatusCode.OK, (await AdminAsync(browser)).StatusCode);
+        var target = await CreateHolderAsync(instance, NewPhone());
+        Assert.Equal(HttpStatusCode.OK, (await browser.GetAsync(new Uri($"/admin/coordonnees/{target}", UriKind.Relative))).StatusCode);
+        Assert.Equal("/admin", (await browser.GetAsync(new Uri("/compte/second-facteur", UriKind.Relative))).Headers.Location?.OriginalString);
+    }
+
+    [Fact]
+    public void SecondFacteurDesactive_RefuseHorsDeveloppement()
+    {
+        using var app = factory.WithWebHostBuilder(b =>
+            b.ConfigureAppConfiguration((_, c) => c.AddInMemoryCollection([new KeyValuePair<string, string?>("Admin:RequireSecondFactor", "false")])));
+
+        var error = Assert.ThrowsAny<Exception>(() => app.Server);
+        Assert.Contains("réservé au développement", error.ToString(), StringComparison.Ordinal);
+    }
 }
+

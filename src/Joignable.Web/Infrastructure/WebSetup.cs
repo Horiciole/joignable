@@ -97,6 +97,10 @@ internal static class WebSetup
         services.Configure<Joignable.Web.Security.CaptchaOptions>(configuration.GetSection(Joignable.Web.Security.CaptchaOptions.SectionName));
         services.AddScoped<Joignable.Web.Security.CaptchaGate>();
         services.AddScoped<Microsoft.AspNetCore.Authorization.IAuthorizationHandler, VerifiedRequesterHandler>();
+        // Second facteur désactivable seulement en développement : vérifié au démarrage, sur la configuration finale.
+        services.AddSingleton<Microsoft.Extensions.Options.IValidateOptions<Joignable.Infrastructure.Security.AdminOptions>>(
+            new SecondFactorOnlyOptionalInDevelopment(environment.IsDevelopment()));
+
         if (environment.IsProduction() && configuration["Sms:Provider"] == "Simulated")
         {
             throw new InvalidOperationException("Sms:Provider=Simulated est réservé au développement et aux tests.");
@@ -218,4 +222,14 @@ internal static class WebSetup
 
         return app;
     }
+}
+
+/// <summary>Refuse <c>Admin:RequireSecondFactor=false</c> hors développement.</summary>
+internal sealed class SecondFactorOnlyOptionalInDevelopment(bool isDevelopment)
+    : Microsoft.Extensions.Options.IValidateOptions<Joignable.Infrastructure.Security.AdminOptions>
+{
+    public Microsoft.Extensions.Options.ValidateOptionsResult Validate(string? name, Joignable.Infrastructure.Security.AdminOptions options) =>
+        options is { RequireSecondFactor: false } && !isDevelopment
+            ? Microsoft.Extensions.Options.ValidateOptionsResult.Fail("Admin:RequireSecondFactor=false est réservé au développement.")
+            : Microsoft.Extensions.Options.ValidateOptionsResult.Success;
 }

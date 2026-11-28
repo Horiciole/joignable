@@ -20,6 +20,7 @@ docker compose "${env_file[@]}" -f compose.dev.yaml up -d --wait
 dotnet build --nologo -v quiet
 ASPNETCORE_ENVIRONMENT=Development ASPNETCORE_URLS="$url" \
   Features__RegistrationOpen=true Features__RequesterSignupOpen=true Features__SmsFallbackEnabled=true \
+  Admin__RequireSecondFactor=true \
   dotnet run --no-build --no-launch-profile --project src/Joignable.Web >"$log" 2>&1 &
 app=$!
 trap 'kill $app 2>/dev/null || true' EXIT

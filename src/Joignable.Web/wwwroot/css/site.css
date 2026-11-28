@@ -819,3 +819,373 @@ svg {
   border: 1px solid var(--brume);
   border-radius: var(--rayon-champ);
 }
+
+/* =====================================================================
+   En-tête, navigation et pied de page du site (version « site web »)
+   ===================================================================== */
+
+.app-header,
+.app-footer {
+  max-width: calc(1120px + 2 * var(--gouttiere));
+}
+
+.header-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 16px;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+
+.nav-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--hauteur-tactile);
+  padding: 0 12px;
+  border-radius: 12px;
+  color: var(--lagune-profonde);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.nav-link:hover {
+  background: var(--lagune-claire);
+}
+
+.nav-link--desktop {
+  display: none;
+}
+
+/* Onglets du titulaire : barre fixe en bas sur mobile… */
+.tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 20;
+}
+
+body.has-tabbar {
+  padding-bottom: calc(72px + env(safe-area-inset-bottom));
+}
+
+/* Pied de page */
+.app-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-top: 32px;
+}
+
+.footer-grid {
+  display: grid;
+  gap: 24px;
+}
+
+.footer-col {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.footer-col a {
+  color: var(--texte-secondaire);
+}
+
+.footer-title {
+  color: var(--encre);
+  font-weight: 700;
+}
+
+.footer-legal {
+  padding-top: 16px;
+  border-top: 1px solid var(--brume);
+}
+
+@media (min-width: 900px) {
+  .nav-link--desktop {
+    display: inline-flex;
+  }
+
+  /* … et dans l’en-tête, en haut, sur grand écran. */
+  .tabbar {
+    position: static;
+    display: flex;
+    gap: 4px;
+    min-height: 0;
+    padding: 0;
+    background: none;
+    border: 0;
+  }
+
+  .tabbar a {
+    flex-direction: row;
+    gap: 8px;
+    min-height: var(--hauteur-tactile);
+    padding: 0 14px;
+    border-radius: 12px;
+    font-size: 0.9375rem;
+  }
+
+  .tabbar a:hover {
+    background: var(--lagune-claire);
+  }
+
+  .tabbar a[aria-current="page"] {
+    background: var(--lagune-claire);
+  }
+
+  body.has-tabbar {
+    padding-bottom: 0;
+  }
+
+  .footer-grid {
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+}
+
+/* =====================================================================
+   Page d’accueil : site vitrine en pleine largeur
+   ===================================================================== */
+
+.page--wide {
+  max-width: none;
+  padding: 0;
+  gap: 0;
+}
+
+.container {
+  width: 100%;
+  max-width: calc(1120px + 2 * var(--gouttiere));
+  margin-inline: auto;
+  padding-inline: max(var(--gouttiere), env(safe-area-inset-left)) max(var(--gouttiere), env(safe-area-inset-right));
+}
+
+.narrow {
+  max-width: calc(760px + 2 * var(--gouttiere));
+}
+
+.eyebrow {
+  color: var(--lagune);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.hero {
+  padding-block: 24px 48px;
+}
+
+.hero-grid,
+.split {
+  display: grid;
+  gap: 32px;
+  align-items: center;
+}
+
+.hero h1 {
+  font-size: clamp(2.25rem, 7vw, 3.5rem);
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+.hero-visual svg {
+  display: block;
+  width: min(100%, 300px);
+  height: auto;
+  margin-inline: auto;
+}
+
+.trust {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+  padding: 0;
+  list-style: none;
+  color: var(--texte-secondaire);
+  font-size: 0.9375rem;
+}
+
+.trust li::before,
+.checklist li::before {
+  content: "✓";
+  margin-right: 8px;
+  color: var(--lagune);
+  font-weight: 700;
+}
+
+.section,
+.band {
+  padding-block: 56px;
+}
+
+.band {
+  background: var(--lagune-profonde);
+  color: var(--blanc);
+}
+
+.band h2 {
+  color: var(--blanc);
+}
+
+.section--alt {
+  background: var(--blanc);
+}
+
+.feature-grid {
+  display: grid;
+  gap: 16px;
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.feature {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.section--alt .card {
+  background: var(--sable);
+}
+
+.numbered {
+  counter-reset: etape;
+}
+
+.numbered .feature {
+  padding: 20px;
+  border-radius: var(--rayon-carte, 16px);
+  background: var(--blanc);
+  counter-increment: etape;
+}
+
+.numbered .feature::before {
+  content: counter(etape);
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--lagune-claire);
+  color: var(--lagune-profonde);
+  font-weight: 700;
+}
+
+.checklist {
+  display: grid;
+  gap: 14px;
+  padding: 0;
+  list-style: none;
+}
+
+.faq {
+  display: grid;
+  gap: 12px;
+}
+
+.faq details {
+  padding: 16px 20px;
+  border-radius: 16px;
+  background: var(--blanc);
+}
+
+.faq summary {
+  min-height: 28px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.faq details p {
+  margin-top: 12px;
+}
+
+.cta-band {
+  padding-block: 56px;
+  background: var(--lagune);
+  color: var(--blanc);
+  text-align: center;
+}
+
+.cta-band h2 {
+  color: var(--blanc);
+}
+
+.cta-band .actions {
+  justify-content: center;
+}
+
+.btn--light {
+  background: var(--blanc);
+  color: var(--lagune-profonde);
+}
+
+.btn--outline-light {
+  border: 2px solid var(--blanc);
+  background: transparent;
+  color: var(--blanc);
+}
+
+@media (min-width: 600px) {
+  .feature-grid--3,
+  .feature-grid--4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 900px) {
+  .hero {
+    padding-block: 48px 80px;
+  }
+
+  .hero-grid {
+    grid-template-columns: 1.2fr 1fr;
+  }
+
+  .split {
+    grid-template-columns: 1fr 1fr;
+    gap: 64px;
+    align-items: start;
+  }
+
+  .section,
+  .band,
+  .cta-band {
+    padding-block: 88px;
+  }
+
+  .feature-grid--3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .feature-grid--4 {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .cta-band .actions .btn {
+    flex: 0 0 auto;
+  }
+}
+
+@media (min-width: 900px) {
+  .page--wide h2 {
+    font-size: 2rem;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+  }
+}
+
+.footer-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 20px;
+}

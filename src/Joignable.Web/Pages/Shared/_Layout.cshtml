@@ -1,9 +1,16 @@
 <!DOCTYPE html>
+@{
+    var isHolder = User.IsInRole(nameof(Joignable.Domain.Enums.UserRole.Holder));
+    var isAdmin = User.IsInRole(nameof(Joignable.Domain.Enums.UserRole.SuperAdmin));
+    var signedIn = User.Identity?.IsAuthenticated == true;
+    var wide = ViewData["Wide"] is true;
+}
 <html lang="fr">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#0E6B66">
+  <meta name="description" content="Joignable permet de joindre vite les proches d’une personne injoignable ou en détresse, sans rendre leurs numéros publics.">
   <title>@(ViewData["Title"] is string t ? $"{t} · joignable" : "joignable")</title>
   <link rel="preload" href="~/fonts/figtree-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="~/css/site.css" asp-append-version="true">
@@ -12,27 +19,87 @@
   <script src="~/js/site.js" asp-append-version="true" defer></script>
   @await RenderSectionAsync("Head", required: false)
 </head>
-<body>
+<body class="@(isHolder ? "has-tabbar" : "")">
   <a class="skip-link" href="#contenu">Aller au contenu</a>
   <header class="app-header">
-    <a class="brand" href="/" aria-label="joignable, accueil">
-      <partial name="_Logo" model="false" />
-      <span class="brand-name">joignable</span>
-    </a>
+    <div class="header-bar">
+      <a class="brand" href="/" aria-label="joignable, accueil">
+        <partial name="_Logo" model="false" />
+        <span class="brand-name">joignable</span>
+      </a>
+
+      @if (isHolder)
+      {
+        @* Titulaire : onglets en bas sur mobile, en haut à partir de 900 px (CSS). *@
+        <partial name="_TabBar" />
+      }
+      else if (signedIn)
+      {
+        <nav class="site-nav" aria-label="Compte">
+          @if (isAdmin)
+          {
+            <a class="nav-link" href="/admin">Administration</a>
+          }
+          <a class="nav-link" href="/deconnexion">Me déconnecter</a>
+        </nav>
+      }
+      else
+      {
+        <nav class="site-nav" aria-label="Site">
+          <a class="nav-link nav-link--desktop" href="/#fonctionnement">Comment ça marche</a>
+          <a class="nav-link nav-link--desktop" href="/#securite">Sécurité</a>
+          <a class="nav-link nav-link--desktop" href="/#questions">Questions</a>
+          <a class="nav-link" href="/connexion">Me connecter</a>
+          <a class="btn btn--primary btn--small nav-link--desktop" href="/inscription">Créer mon profil</a>
+        </nav>
+      }
+    </div>
   </header>
 
-  <main id="contenu" class="page">
+  <main id="contenu" class="@(wide ? "page page--wide" : "page")">
     @RenderBody()
   </main>
 
-  @if (User.IsInRole(nameof(Joignable.Domain.Enums.UserRole.Holder)))
-  {
-    <partial name="_TabBar" />
-  }
-
   <footer class="app-footer">
-    <p>Joignable n’est pas un service d’urgence officiel et ne remplace ni la police, ni les hôpitaux.</p>
-    <p><a href="/cgu">Conditions d’utilisation</a> · <a href="/confidentialite">Confidentialité</a></p>
+    @if (signedIn)
+    {
+      <nav aria-label="Textes" class="footer-inline">
+        <a href="/cgu">Conditions d’utilisation</a>
+        <a href="/confidentialite">Confidentialité</a>
+      </nav>
+    }
+    else
+    {
+    <div class="footer-grid">
+      <div class="stack footer-about">
+        <a class="brand" href="/" aria-label="joignable, accueil">
+          <partial name="_Logo" model="false" />
+          <span class="brand-name">joignable</span>
+        </a>
+        <p>Joindre les bons proches, vite. En pilote à Yaoundé.</p>
+      </div>
+      <nav aria-label="Découvrir" class="footer-col">
+        <p class="footer-title">Découvrir</p>
+        <a href="/#fonctionnement">Comment ça marche</a>
+        <a href="/#securite">Sécurité</a>
+        <a href="/#questions">Questions fréquentes</a>
+      </nav>
+      <nav aria-label="Utiliser" class="footer-col">
+        <p class="footer-title">Utiliser</p>
+        <a href="/inscription">Créer mon profil</a>
+        <a href="/connexion">Me connecter</a>
+        <a href="/c">Saisir un code</a>
+        <a href="/demandeur">Faire une demande</a>
+      </nav>
+      <nav aria-label="Textes" class="footer-col">
+        <p class="footer-title">Textes</p>
+        <a href="/cgu">Conditions d’utilisation</a>
+        <a href="/confidentialite">Confidentialité</a>
+        <a href="/consentement-proche">Consentement du proche</a>
+      </nav>
+    </div>
+    }
+    <p class="footer-legal">Joignable n’est pas un service d’urgence officiel et ne remplace ni la police, ni les hôpitaux. En cas de danger immédiat, appelez les secours.</p>
   </footer>
   @await RenderSectionAsync("Scripts", required: false)
 </body>
