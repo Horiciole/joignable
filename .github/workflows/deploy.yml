@@ -1,0 +1,64 @@
+# Déploiement continu (JOI-045) : la recette suit main après une CI verte ; la production attend une validation
+# manuelle (environnement GitHub « production » avec relecteurs obligatoires). Chaque serveur exécute
+# scripts/deploy.sh <sha> : images GHCR, migrations, redémarrage, vérification de /sante, retour arrière automatique.
+#
+# Secrets par environnement GitHub (recette, production) : DEPLOY_HOST, DEPLOY_USER, DEPLOY_SSH_KEY,
+# DEPLOY_KNOWN_HOSTS ; variable DEPLOY_PATH (dossier du dépôt sur le serveur, par défaut /opt/joignable).
+name: Déploiement
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "SHA à déployer (images GHCR)"
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy
+  cancel-in-progress: false
+
+jobs:
+  recette:
+    name: Recette
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-24.04
+    environment: recette
+    steps:
+      - name: Déploiement par SSH
+        env:
+          VERSION: ${{ github.event.inputs.version || github.event.workflow_run.head_sha }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/joignable' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_PATH' && git fetch --quiet origin main && git checkout --quiet '$VERSION' && sudo scripts/deploy.sh '$VERSION'"
+
+  production:
+    name: Production
+    needs: recette
+    runs-on: ubuntu-24.04
+    environment: production
+    steps:
+      - name: Déploiement par SSH
+        env:
+          VERSION: ${{ github.event.inputs.version || github.event.workflow_run.head_sha }}
+          DEPLOY_HOST: ${{ secrets.DEPLOY_HOST }}
+          DEPLOY_USER: ${{ secrets.DEPLOY_USER }}
+          DEPLOY_PATH: ${{ vars.DEPLOY_PATH || '/opt/joignable' }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "${{ secrets.DEPLOY_SSH_KEY }}" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "${{ secrets.DEPLOY_KNOWN_HOSTS }}" > ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_deploy "$DEPLOY_USER@$DEPLOY_HOST" \
+            "cd '$DEPLOY_PATH' && git fetch --quiet origin main && git checkout --quiet '$VERSION' && sudo scripts/deploy.sh '$VERSION'"

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | En cours |
 | Jalon | M6 — Pilote fermé |
 | Dépend de | [JOI-048](../JOI-048-revue-securite/), [JOI-045](../JOI-045-deploiement-continu/), [JOI-046](../JOI-046-sauvegardes-supervision/), [JOI-007](../JOI-007-validation-juridique/) |
 | Références | Cahier des charges §12 (démarrage), §13 (phase 1)<br>Spécifications techniques §12 (M6) |

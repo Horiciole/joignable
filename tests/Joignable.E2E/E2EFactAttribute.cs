@@ -19,3 +19,16 @@ public sealed class E2EFactAttribute : FactAttribute
 
     public static Uri BaseUrl => new(Environment.GetEnvironmentVariable(BaseUrlVariable)!);
 }
+
+/// <summary>Variante paramétrée de <see cref="E2EFactAttribute"/>.</summary>
+[AttributeUsage(AttributeTargets.Method)]
+public sealed class E2ETheoryAttribute : TheoryAttribute
+{
+    public E2ETheoryAttribute()
+    {
+        if (string.IsNullOrWhiteSpace(Environment.GetEnvironmentVariable(E2EFactAttribute.BaseUrlVariable)))
+        {
+            Skip = $"Définir {E2EFactAttribute.BaseUrlVariable} pour lancer les parcours complets.";
+        }
+    }
+}

@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M5 — Administration et durcissement |
 | Dépend de | [JOI-042](../JOI-042-consultation-coordonnees-cles/), [JOI-043](../JOI-043-anti-abus/) |
 | Références | Spécifications techniques §10, §11 (non-régression de sécurité)<br>Spécifications techniques §12 (M5 : liste de contrôle de sécurité) |
@@ -24,4 +24,4 @@ Vérifier systématiquement les protections avant d’ouvrir le pilote.
 
 ## Critères d’acceptation
 
-- [ ] Liste de contrôle remplie et jointe à ce ticket.
+- [x] Liste de contrôle remplie et jointe à ce ticket.

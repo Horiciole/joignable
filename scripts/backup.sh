@@ -24,9 +24,19 @@ docker compose exec -T db pg_dump -U postgres -d joignable --format=custom \
 mv "$file.tmp" "$file"
 echo "Sauvegarde écrite : $file"
 
+# Pièces d’identité (JOI-046) : déjà chiffrées par l’application, archivées et chiffrées une seconde fois.
+ids="$BACKUP_DIR/daily/joignable-identity-$stamp.tar.age"
+if docker volume inspect joignable_identity-data >/dev/null 2>&1; then
+  docker run --rm -v joignable_identity-data:/data:ro alpine:3.20 tar -C /data -cf - . \
+    | age -r "$BACKUP_AGE_RECIPIENT" > "$ids.tmp"
+  mv "$ids.tmp" "$ids"
+  echo "Pièces d’identité : $ids"
+fi
+
 # Le dimanche, une copie hebdomadaire.
 if [ "$(date -u +%u)" = "7" ]; then
   cp "$file" "$BACKUP_DIR/weekly/"
+  [ -f "$ids" ] && cp "$ids" "$BACKUP_DIR/weekly/"
 fi
 
 # Rotation (noms de fichiers produits par ce script, sans caractères spéciaux).
@@ -35,4 +45,11 @@ ls -1t "$BACKUP_DIR"/daily/*.age 2>/dev/null | tail -n +8 | xargs -r rm -f
 # shellcheck disable=SC2012
 ls -1t "$BACKUP_DIR"/weekly/*.age 2>/dev/null | tail -n +5 | xargs -r rm -f
 
-# TODO (M5) : copier "$file" hors du serveur (rclone, s3cmd…) une fois le prestataire choisi.
+# Copie hors du serveur, chez un autre prestataire (JOI-046) : un « remote » rclone configuré sur le serveur
+# (rclone config), par exemple un stockage objet compatible S3. Les fichiers sont déjà chiffrés.
+if [ -n "${BACKUP_RCLONE_REMOTE:-}" ]; then
+  rclone copy "$BACKUP_DIR" "$BACKUP_RCLONE_REMOTE" --include "*.age" --max-age 8d
+  echo "Copie hors du serveur : $BACKUP_RCLONE_REMOTE"
+else
+  echo "ATTENTION : BACKUP_RCLONE_REMOTE est vide, aucune copie hors du serveur." >&2
+fi

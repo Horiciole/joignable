@@ -77,3 +77,12 @@
     button.addEventListener("click", function () { window.print(); });
   });
 })();
+
+// Application installable (JOI-047) : service worker de la coque statique.
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", function () {
+    navigator.serviceWorker.register("/sw.js").catch(function () {
+      // Sans service worker, l’application fonctionne normalement.
+    });
+  });
+}

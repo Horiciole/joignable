@@ -29,7 +29,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | E-mails | Boîte e-mail LWS en SMTP pour commencer (peu d’utilisateurs pendant le pilote) | [JOI-005](JOI-005-messagerie-email-lws/) |
 | SMS de repli | **À trancher** : opérateur couvrant le Cameroun avec, si possible, un palier gratuit ; en attendant, vérification par WhatsApp seulement | [JOI-006](JOI-006-fournisseur-sms/) |
 | Hébergement | **À trancher** | [JOI-004](JOI-004-hebergement-domaine/) |
-| Captcha | **À trancher** | [JOI-043](JOI-043-anti-abus/) |
+| Captcha | Seuil et parcours en place, captcha simulé en développement ; **prestataire à choisir** | [JOI-043](JOI-043-anti-abus/) |
 | Stockage des pièces d’identité | Volume Docker dédié, fichiers chiffrés par l’application (pilote) | [JOI-030](JOI-030-verification-identite/) |
 
 ## Tableau des tickets
@@ -101,13 +101,13 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | [JOI-042](JOI-042-consultation-coordonnees-cles/) | Consultation journalisée des coordonnées et protection des clés | Terminé | JOI-040 |
 | [JOI-043](JOI-043-anti-abus/) | Détection d’abus, limites de débit complètes et captcha | Terminé | JOI-033, JOI-038 |
 | [JOI-044](JOI-044-retention-integrite/) | Rétention, purges et intégrité des journaux | Terminé | JOI-035, JOI-030, JOI-007 |
-| [JOI-045](JOI-045-deploiement-continu/) | Déploiement continu sur la recette et la production | À faire | JOI-004 |
-| [JOI-046](JOI-046-sauvegardes-supervision/) | Sauvegardes hors serveur, restauration testée et supervision | À faire | JOI-004 |
-| [JOI-047](JOI-047-pwa-performance-accessibilite/) | Application installable, performance et accessibilité mesurées | À faire | JOI-037 |
-| [JOI-048](JOI-048-revue-securite/) | Revue de sécurité avant le pilote | À faire | JOI-042, JOI-043 |
+| [JOI-045](JOI-045-deploiement-continu/) | Déploiement continu sur la recette et la production | En cours | JOI-004 |
+| [JOI-046](JOI-046-sauvegardes-supervision/) | Sauvegardes hors serveur, restauration testée et supervision | En cours | JOI-004 |
+| [JOI-047](JOI-047-pwa-performance-accessibilite/) | Application installable, performance et accessibilité mesurées | Terminé | JOI-037 |
+| [JOI-048](JOI-048-revue-securite/) | Revue de sécurité avant le pilote | Terminé | JOI-042, JOI-043 |
 
 ### M6 — Pilote fermé
 
 | Ticket | Titre | Statut | Dépend de |
 | --- | --- | --- | --- |
-| [JOI-050](JOI-050-pilote-yaounde/) | Pilote fermé à Yaoundé | À faire | JOI-048, JOI-045, JOI-046, JOI-007 |
+| [JOI-050](JOI-050-pilote-yaounde/) | Pilote fermé à Yaoundé | En cours | JOI-048, JOI-045, JOI-046, JOI-007 |

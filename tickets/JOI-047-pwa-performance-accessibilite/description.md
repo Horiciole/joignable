@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | Terminé |
 | Jalon | M5 — Administration et durcissement |
 | Dépend de | [JOI-037](../JOI-037-journal-titulaire/) |
 | Références | Spécifications techniques §9 (application installable, objectifs de performance, matrice de test) |
@@ -25,4 +25,4 @@ Atteindre les budgets du §9 et rendre l’application installable.
 
 ## Critères d’acceptation
 
-- [ ] Rapport de mesure joint à `implementation.md` ; budgets vérifiés en CI.
+- [x] Rapport de mesure joint à `implementation.md` ; budgets vérifiés en CI.

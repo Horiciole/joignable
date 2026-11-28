@@ -2,7 +2,7 @@
 
 | | |
 | --- | --- |
-| Statut | À faire |
+| Statut | En cours |
 | Jalon | M5 — Administration et durcissement |
 | Dépend de | [JOI-004](../JOI-004-hebergement-domaine/) |
 | Références | Spécifications techniques §11 (exploitation) |

@@ -22,6 +22,14 @@
     <li class="list-item"><a class="list-body" href="/admin/signalements">Signalements à instruire</a> <strong data-testid="reports-open">@Model.ReportsOpen</strong></li>
   </ul>
 
+  <h2>Suivi du pilote (30 jours)</h2>
+  <ul class="list">
+    @foreach (var (label, value) in Model.PilotStats)
+    {
+      <li class="list-item"><span class="list-body">@label</span> <strong>@value</strong></li>
+    }
+  </ul>
+
   <h2>Dernières actions d’administration</h2>
   @if (Model.RecentActions.Count == 0)
   {

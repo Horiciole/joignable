@@ -50,6 +50,9 @@ jobs:
             exit 1
           fi
 
+      - name: Budgets de poids (CSS, JavaScript, première page)
+        run: scripts/check-budgets.sh
+
       - name: Vérification du modèle EF (aucune migration manquante)
         run: dotnet ef migrations has-pending-model-changes -p src/Joignable.Infrastructure -s src/Joignable.Infrastructure -c Release --no-build
 
@@ -89,27 +92,15 @@ jobs:
         with:
           global-json-file: global.json
 
-      - name: Base de données
-        run: docker compose -f compose.dev.yaml up -d --wait
-
       - name: Compilation et navigateur
         run: |
           dotnet tool restore
           dotnet build Joignable.sln
           dotnet tool run pwsh tests/Joignable.E2E/bin/Debug/net10.0/playwright.ps1 install --with-deps chromium
 
-      - name: Démarrage de l’application
-        run: |
-          nohup dotnet run --project src/Joignable.Web --no-build > app.log 2>&1 &
-          for i in $(seq 1 60); do curl -sf http://localhost:5080/sante && break; sleep 2; done
+      - name: Parcours complets, tous services simulés (PostgreSQL, Mailpit, WhatsApp, SMS, second facteur)
+        run: scripts/e2e.sh
 
-      - name: Tests de parcours
-        env:
-          JOIGNABLE_E2E_BASE_URL: http://localhost:5080
-        run: dotnet test tests/Joignable.E2E --no-build
-
-      - if: failure()
-        run: cat app.log
 
   docker:
     name: Images Docker
@@ -150,5 +141,4 @@ jobs:
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
-  # Déploiement : recette automatique depuis main, production après validation manuelle
-  # (spécifications §11). À brancher quand l’hébergeur sera choisi (question ouverte §12).
+  # Déploiement : voir .github/workflows/deploy.yml (JOI-045).
