@@ -51,7 +51,7 @@ jobs:
           fi
 
       - name: Vérification du modèle EF (aucune migration manquante)
-        run: dotnet ef migrations has-pending-model-changes -p src/Joignable.Infrastructure -s src/Joignable.Infrastructure -c Release --no-build
+        run: dotnet ef migrations has-pending-model-changes -p src/Joignable.Infrastructure -s src/Joignable.Infrastructure --configuration Release --no-build
 
       - uses: actions/upload-artifact@v4
         if: always()
@@ -66,9 +66,12 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      # Outil en ligne de commande plutôt que gitleaks-action, qui exige une licence
+      # pour les dépôts d’une organisation.
+      - name: Gitleaks
+        run: >
+          docker run --rm -v "$PWD:/repo" ghcr.io/gitleaks/gitleaks:v8.28.0
+          git /repo --redact --no-banner --verbose
 
   scripts:
     name: Scripts shell
