@@ -1,6 +1,6 @@
 # JOI-008 — Intégration continue en échec
 
-**Statut :** En cours
+**Statut :** Terminé
 
 ## Contexte
 
@@ -12,4 +12,4 @@ Obtenir une CI verte.
 
 ## Critères d’acceptation
 
-- [ ] tous les travaux de la CI passent sur la demande de fusion.
+- [x] tous les travaux de la CI passent sur la demande de fusion.

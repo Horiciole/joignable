@@ -40,7 +40,7 @@ Le dossier [`_exemple/`](_exemple/) montre un ticket rempli. Pour en créer un, 
 | --- | --- | --- | --- |
 | [JOI-001](JOI-001-mise-en-place-depot/) | Mise en place du dépôt et fondations techniques | Terminé | — |
 | [JOI-002](JOI-002-robustesse-installation-dev/) | Robustesse du script d’installation de développement | Terminé | JOI-001 |
-| [JOI-008](JOI-008-ci-en-echec/) | Intégration continue en échec | En cours | JOI-001 |
+| [JOI-008](JOI-008-ci-en-echec/) | Intégration continue en échec | Terminé | JOI-001 |
 
 ### M0 — Cadrage
 
