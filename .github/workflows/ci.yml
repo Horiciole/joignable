@@ -22,7 +22,7 @@ jobs:
     name: Compilation et tests
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -63,7 +63,7 @@ jobs:
     name: Analyse de secrets
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
       # Outil en ligne de commande plutôt que gitleaks-action, qui exige une licence
@@ -77,7 +77,7 @@ jobs:
     name: Scripts shell
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - run: shellcheck -x scripts/*.sh deploy/postgres/init/*.sh
 
   e2e:
@@ -86,7 +86,7 @@ jobs:
     needs: build-test
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - uses: actions/setup-dotnet@v4
         with:
@@ -122,7 +122,7 @@ jobs:
       contents: read
       packages: write
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: docker/setup-buildx-action@v3
 
       - name: Nom des images (le registre exige des minuscules)
