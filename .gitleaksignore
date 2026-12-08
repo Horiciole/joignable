@@ -1,0 +1,3 @@
+# Clés de DÉVELOPPEMENT volontairement publiques (voir l'en-tête du fichier signalé).
+# La production lit ses clés dans deploy/secrets/, non versionné.
+39ac2aa7385d3b3532fee5356ff9abe8dd012c5d:src/Joignable.Web/appsettings.Development.json:generic-api-key:23
