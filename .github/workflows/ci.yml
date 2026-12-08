@@ -53,7 +53,7 @@ jobs:
       - name: Vérification du modèle EF (aucune migration manquante)
         run: dotnet ef migrations has-pending-model-changes -p src/Joignable.Infrastructure -s src/Joignable.Infrastructure --configuration Release --no-build
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: resultats-tests
